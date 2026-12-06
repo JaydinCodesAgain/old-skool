@@ -28,7 +28,6 @@ export const SITE_CONFIG = {
   },
   navLinks: [
     { label: "Home", href: "/" },
-    { label: "What We Do", href: "/#ecosystem" },
     { label: "Academy", href: "/academy" },
     { label: "R.E.A.C.H.", href: "/reach" },
     { label: "Subsidiaries", href: "/subsidiaries" },

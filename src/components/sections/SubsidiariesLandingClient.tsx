@@ -731,9 +731,8 @@ export function SubsidiariesLandingClient() {
         className="scroll-mt-40 py-14 sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <div className="space-y-10 lg:col-span-7">
-              <AnimatePresence mode="wait">
+          <div className="space-y-10">
+            <AnimatePresence mode="wait">
                 <motion.div
                   key={`scope-${activePillar}`}
                   initial={prefersReduced ? false : { opacity: 0, y: 16 }}
@@ -773,14 +772,24 @@ export function SubsidiariesLandingClient() {
                     </div>
 
                     {selectedServices.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedServices([])}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#653819]/20 bg-white px-3.5 py-1.5 text-xs font-bold text-[#653819] transition-colors hover:border-[#FE5000] hover:text-[#FE5000] cursor-pointer"
-                      >
-                        <X className="h-3.5 w-3.5" strokeWidth={2.2} />
-                        <span>Clear ({selectedServices.length})</span>
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <a
+                          href="#quote"
+                          style={{ backgroundColor: theme.accent }}
+                          className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold text-white shadow-xs transition-opacity hover:opacity-95"
+                        >
+                          <span>Quote {selectedServices.length} Selected</span>
+                          <ArrowDown className="h-3.5 w-3.5" strokeWidth={2.2} />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedServices([])}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#653819]/20 bg-white px-3.5 py-1.5 text-xs font-bold text-[#653819] transition-colors hover:border-[#FE5000] hover:text-[#FE5000] cursor-pointer"
+                        >
+                          <X className="h-3.5 w-3.5" strokeWidth={2.2} />
+                          <span>Clear ({selectedServices.length})</span>
+                        </button>
+                      </div>
                     )}
                   </div>
 
@@ -968,118 +977,6 @@ export function SubsidiariesLandingClient() {
                   </div>
                 </motion.div>
               </AnimatePresence>
-            </div>
-
-            <section
-              id="quote"
-              aria-labelledby="quote-form-heading"
-              className="scroll-mt-40 lg:col-span-5"
-            >
-              <div
-                className="card-editorial overflow-hidden rounded-3xl border-2 bg-white transition-colors duration-500 lg:sticky lg:top-[164px]"
-                style={{ borderColor: theme.accent }}
-              >
-                <div
-                  className="flex items-center justify-between gap-3 px-6 py-4 text-white transition-colors duration-500"
-                  style={{ backgroundColor: theme.accentDark }}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="rounded-xl bg-white px-2.5 py-1.5 shadow-sm">
-                      <BrandLogo
-                        variant={currentSubsidiary.logoVariant}
-                        className="h-10 w-auto"
-                        imgClassName="h-10 w-auto"
-                      />
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-bold tracking-[0.14em] text-white/70 uppercase">
-                        Direct Service Estimate
-                      </p>
-                      <p className="font-display text-sm font-bold text-white sm:text-base">
-                        {currentSubsidiary.shortName}
-                      </p>
-                    </div>
-                  </div>
-                  <a
-                    href={SITE_CONFIG.contact.phoneHref}
-                    className="hidden text-xs font-bold text-white/85 hover:text-white sm:inline"
-                  >
-                    {SITE_CONFIG.contact.phoneDisplay}
-                  </a>
-                </div>
-
-                <div className="p-6 sm:p-7">
-                  <h2
-                    id="quote-form-heading"
-                    className="font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
-                  >
-                    Request a Free Quote
-                  </h2>
-                  <p className="mt-1.5 text-sm text-[#4B5563]">
-                    Tell us your Cape Town suburb and scope — or tap services on
-                    the left to pre-fill automatically.
-                  </p>
-
-                  <AnimatePresence>
-                    {selectedServices.length > 0 && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        className="mt-4 overflow-hidden"
-                      >
-                        <div
-                          className="rounded-2xl p-3.5"
-                          style={{ backgroundColor: theme.accentSoft }}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              className="text-[10px] font-bold tracking-[0.14em] uppercase"
-                              style={{ color: theme.accent }}
-                            >
-                              Selected Scope ({selectedServices.length})
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setSelectedServices([])}
-                              className="text-[11px] font-bold text-[#4B5563] underline hover:text-[#1C1E21] cursor-pointer"
-                            >
-                              Reset
-                            </button>
-                          </div>
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {selectedServices.map((svc) => (
-                              <button
-                                key={svc}
-                                type="button"
-                                onClick={() => toggleServiceSelection(svc)}
-                                className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1C1E21] shadow-2xs ring-1 ring-black/5 hover:bg-[#FFF1EA] cursor-pointer"
-                              >
-                                <span className="max-w-[190px] truncate">
-                                  {svc}
-                                </span>
-                                <X className="h-3 w-3 text-[#653819]" strokeWidth={2.2} />
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  <div className="mt-5">
-                    <ServiceQuoteForm
-                      key={activePillar}
-                      defaultSubsidiary={PILLAR_TO_FORM_LABEL[activePillar]}
-                      sourcePage={`/subsidiaries?pillar=${activePillar}`}
-                      selectedServices={selectedServices}
-                      accentColor={theme.accent}
-                      lockSubsidiary
-                    />
-                  </div>
-                </div>
-              </div>
-            </section>
           </div>
         </div>
       </ScrollPhaseSection>
@@ -1327,6 +1224,151 @@ export function SubsidiariesLandingClient() {
           </div>
         </div>
       </ScrollPhaseSection>
+
+      {/* 6. REQUEST A FREE QUOTE — CLEAN FULL-WIDTH SECTION ABOVE FOOTER */}
+      <section
+        id="quote"
+        aria-labelledby="quote-form-heading"
+        className="scroll-mt-32 border-t border-[#653819]/15 py-16 sm:py-22 transition-colors duration-500"
+        style={{ backgroundColor: theme.pageCanvas }}
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border-2 bg-white shadow-xl transition-colors duration-500" style={{ borderColor: theme.accent }}>
+            {/* Top Division Header Bar */}
+            <div
+              className="flex flex-wrap items-center justify-between gap-4 px-6 py-5 text-white transition-colors duration-500 sm:px-9"
+              style={{ backgroundColor: theme.accentDark }}
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="rounded-xl bg-white px-3 py-1.5 shadow-sm">
+                  <BrandLogo
+                    variant={currentSubsidiary.logoVariant}
+                    className="h-10 w-auto"
+                    imgClassName="h-10 w-auto"
+                  />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold tracking-[0.14em] text-white/75 uppercase">
+                    Direct Service Estimate
+                  </p>
+                  <p className="font-display text-lg font-bold text-white">
+                    {currentSubsidiary.name}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
+                <a
+                  href={SITE_CONFIG.contact.phoneHref}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-2 text-white transition-colors hover:bg-white/20"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                  <span>{SITE_CONFIG.contact.phoneDisplay}</span>
+                </a>
+                <a
+                  href={`mailto:${currentSubsidiary.contactEmail ?? SITE_CONFIG.contact.email}`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-2 text-white transition-colors hover:bg-white/20"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  <span>{currentSubsidiary.contactEmail ?? SITE_CONFIG.contact.email}</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Spacious 12-Col Body: Left Context + Right Quote Form */}
+            <div className="grid grid-cols-1 gap-8 p-6 sm:p-9 lg:grid-cols-12">
+              <div className="space-y-5 lg:col-span-4">
+                <div>
+                  <p
+                    className="text-xs font-bold tracking-[0.16em] uppercase"
+                    style={{ color: theme.accent }}
+                  >
+                    Fast, Honest Pricing
+                  </p>
+                  <h2
+                    id="quote-form-heading"
+                    className="mt-1.5 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
+                  >
+                    Request a Free Quote
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+                    Share your Cape Town suburb, preferred date, and job scope — or select services
+                    in the scope builder above to pre-fill automatically.
+                  </p>
+                </div>
+
+                <AnimatePresence>
+                  {selectedServices.length > 0 && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="overflow-hidden"
+                    >
+                      <div
+                        className="rounded-2xl p-4"
+                        style={{ backgroundColor: theme.accentSoft }}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className="text-[10px] font-bold tracking-[0.14em] uppercase"
+                            style={{ color: theme.accent }}
+                          >
+                            Selected Scope ({selectedServices.length})
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedServices([])}
+                            className="text-[11px] font-bold text-[#4B5563] underline hover:text-[#1C1E21] cursor-pointer"
+                          >
+                            Reset
+                          </button>
+                        </div>
+                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                          {selectedServices.map((svc) => (
+                            <button
+                              key={svc}
+                              type="button"
+                              onClick={() => toggleServiceSelection(svc)}
+                              className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1C1E21] shadow-2xs ring-1 ring-black/5 hover:bg-[#FFF1EA] cursor-pointer"
+                            >
+                              <span className="max-w-[180px] truncate">{svc}</span>
+                              <X className="h-3 w-3 text-[#653819]" strokeWidth={2.2} />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <div className="rounded-2xl border border-[#E2DDD5] bg-[#F8F5F0]/75 p-4 text-xs text-[#4B5563] space-y-2">
+                  <p className="flex items-center gap-2 font-bold text-[#1C1E21]">
+                    <Clock className="h-4 w-4 text-[#FE5000]" />
+                    <span>Operating Hours</span>
+                  </p>
+                  <p>{SITE_CONFIG.contact.hours}</p>
+                  <p className="pt-1 text-[11px]">
+                    Every job booked supports supervised R.E.A.C.H. youth training across Cape
+                    Town.
+                  </p>
+                </div>
+              </div>
+
+              <div className="lg:col-span-8">
+                <ServiceQuoteForm
+                  key={activePillar}
+                  defaultSubsidiary={PILLAR_TO_FORM_LABEL[activePillar]}
+                  sourcePage={`/subsidiaries?pillar=${activePillar}`}
+                  selectedServices={selectedServices}
+                  accentColor={theme.accent}
+                  lockSubsidiary
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

@@ -14,8 +14,8 @@ export const REACH_STEPS: ReachStep[] = [
   {
     letter: "R",
     number: "01",
-    title: "Recruit Local",
-    shortTitle: "Recruit Local",
+    title: "Recruit Locally",
+    shortTitle: "Recruit Locally",
     summary:
       "Sourcing driven youth and community talent from Std 8 / Grade 10 upwards directly from the neighbourhoods we serve.",
     details: [

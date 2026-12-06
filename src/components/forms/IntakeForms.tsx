@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { motion, AnimatePresence } from "motion/react";
 import {
   CheckCircle2,
@@ -16,6 +16,42 @@ import { MagneticButton } from "@/components/ui/MagneticButton";
 import { trackEvent } from "@/lib/analytics";
 import { SITE_CONFIG } from "@/data/site-config";
 import { SPRING_PHYSICS } from "@/components/motion/MotionPrimitives";
+import { z } from "zod";
+import {
+  learnerApplicationSchema,
+  generalContactSchema,
+  type LearnerFormData,
+  type GeneralContactFormData,
+} from "@/lib/validation";
+
+async function submitToApi(payload: Record<string, unknown>): Promise<{
+  ok: boolean;
+  id?: string;
+  error?: string;
+}> {
+  try {
+    const res = await fetch("/api/submissions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.ok) {
+      return {
+        ok: false,
+        error:
+          json.error ||
+          "Could not submit your request right now. Please try WhatsApp or call us.",
+      };
+    }
+    return { ok: true, id: json.id };
+  } catch {
+    return {
+      ok: false,
+      error: "Network error. Please check your connection or contact us via WhatsApp.",
+    };
+  }
+}
 
 const inputBase =
   "w-full min-h-11 rounded-sm border border-[#E2DDD5] bg-[#F8F5F0]/70 px-3.5 py-2.5 text-sm text-[#1C1E21] placeholder:text-[#4B5563]/65 transition-colors focus:border-[#FE5000] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FE5000]/20";
@@ -82,23 +118,6 @@ function SuccessPanel({
 /* ============================================================================
    1. LEARNER APPLICATION FORM (LP1 / Contact)
    ============================================================================ */
-const learnerSchema = z.object({
-  fullName: z.string().min(2, "Please enter your full name."),
-  phone: z
-    .string()
-    .min(9, "Enter a valid South African phone or WhatsApp number."),
-  localArea: z.string().min(2, "Please enter your suburb or local area."),
-  gradePassed: z.enum([
-    "Std 8 / Grade 10",
-    "Grade 11",
-    "Matric / Grade 12",
-    "Post-School",
-  ]),
-  trackOfInterest: z.string().min(1, "Please select a training track."),
-});
-
-type LearnerFormData = z.infer<typeof learnerSchema>;
-
 export function LearnerApplicationForm({
   isGeneralContact = false,
   compact = false,
@@ -107,21 +126,36 @@ export function LearnerApplicationForm({
   compact?: boolean;
 }) {
   const [submitted, setSubmitted] = useState(false);
+  const [referenceId, setReferenceId] = useState<string | undefined>();
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<LearnerFormData>({
-    resolver: zodResolver(learnerSchema),
+    resolver: zodResolver(learnerApplicationSchema),
     defaultValues: {
+      type: "learner",
       gradePassed: "Std 8 / Grade 10",
       trackOfInterest: "Business Dev & Work Readiness",
+      isUnder18: false,
+      popiaConsent: undefined,
+      website: "",
     },
   });
 
-  const onSubmit = (data: LearnerFormData) => {
+  const isUnder18 = watch("isUnder18");
+
+  const onSubmit = async (data: LearnerFormData) => {
+    setSubmitError(null);
+    const result = await submitToApi({ ...data, type: "learner" });
+    if (!result.ok) {
+      setSubmitError(result.error || "Submission failed.");
+      return;
+    }
     trackEvent("lp1_learner_application_submit", {
       gradePassed: data.gradePassed,
       trackOfInterest: data.trackOfInterest,
@@ -131,6 +165,7 @@ export function LearnerApplicationForm({
         enquiryType: "learner_application",
       });
     }
+    setReferenceId(result.id);
     setSubmitted(true);
   };
 
@@ -251,6 +286,92 @@ export function LearnerApplicationForm({
             <FieldError message={errors.trackOfInterest?.message} />
           </div>
 
+          {/* Under-18 parent/guardian consent */}
+          <div className="rounded-xl border border-[#E2DDD5] bg-[#F8F5F0]/60 p-3.5 space-y-3">
+            <label className="flex items-start gap-2.5 text-xs font-medium text-[#1C1E21] cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] text-[#FE5000] focus:ring-[#FE5000]"
+                {...register("isUnder18")}
+              />
+              <span>
+                I am under 18 years old (parent or guardian details required for enrolment).
+              </span>
+            </label>
+
+            {isUnder18 && (
+              <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="guardian-name" className={labelBase}>
+                    Parent / Guardian Name *
+                  </label>
+                  <input
+                    id="guardian-name"
+                    type="text"
+                    placeholder="Full name"
+                    className={inputBase}
+                    {...register("guardianName")}
+                  />
+                  <FieldError message={errors.guardianName?.message} />
+                </div>
+                <div>
+                  <label htmlFor="guardian-phone" className={labelBase}>
+                    Parent / Guardian Phone *
+                  </label>
+                  <input
+                    id="guardian-phone"
+                    type="tel"
+                    placeholder="082 000 0000"
+                    className={inputBase}
+                    {...register("guardianPhone")}
+                  />
+                  <FieldError message={errors.guardianPhone?.message} />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* POPIA consent */}
+          <div>
+            <label className="flex items-start gap-2.5 text-xs text-[#4B5563] cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] text-[#FE5000] focus:ring-[#FE5000]"
+                {...register("popiaConsent")}
+              />
+              <span>
+                I consent to Old School processing my application details in line with the{" "}
+                <Link
+                  href="/privacy"
+                  className="font-semibold text-[#653819] underline underline-offset-2 hover:text-[#FE5000]"
+                >
+                  POPIA Privacy Notice
+                </Link>
+                . *
+              </span>
+            </label>
+            <FieldError message={errors.popiaConsent?.message} />
+          </div>
+
+          {/* Honeypot */}
+          <input
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+            {...register("website")}
+          />
+
+          {submitError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#DC4400]/30 bg-[#FFF1EA] px-3.5 py-2.5 text-xs font-medium text-[#DC4400]"
+            >
+              {submitError}
+            </div>
+          )}
+
           <MagneticButton
             type="submit"
             variant="primary"
@@ -259,7 +380,7 @@ export function LearnerApplicationForm({
             className="w-full"
           >
             <Send className="h-4 w-4" strokeWidth={1.75} />
-            <span>Submit Learner Application</span>
+            <span>{isSubmitting ? "Submitting..." : "Submit Learner Application"}</span>
           </MagneticButton>
         </motion.form>
       )}
@@ -274,12 +395,19 @@ const quoteSchema = z.object({
   subsidiary: z.string().min(1, "Please pick a service pillar."),
   location: z.string().min(2, "Please provide your Cape Town suburb/area."),
   propertyType: z.enum(["Residential Home", "Commercial / Office", "Estate / Complex"]),
+  preferredDate: z.string().optional(),
   scope: z.string().min(10, "Tell us a quick sentence about the job scope."),
   contactName: z.string().min(2, "Please enter your name."),
   contactPhone: z.string().min(9, "Please enter your phone or WhatsApp number."),
+  popiaConsent: z.literal(true, {
+    errorMap: () => ({
+      message: "Please accept the privacy notice to submit your quote request.",
+    }),
+  }),
+  website: z.string().max(0).optional(),
 });
 
-type QuoteFormData = z.infer<typeof quoteSchema>;
+type LocalQuoteFormData = z.infer<typeof quoteSchema>;
 
 export function ServiceQuoteForm({
   defaultSubsidiary = "Old S Green (Greenery & Home Maintenance)",
@@ -297,6 +425,9 @@ export function ServiceQuoteForm({
   lockSubsidiary?: boolean;
 }) {
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [photoFile, setPhotoFile] = useState<{ name: string; size: number } | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   const {
     register,
@@ -305,15 +436,18 @@ export function ServiceQuoteForm({
     watch,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<QuoteFormData>({
+  } = useForm<LocalQuoteFormData>({
     resolver: zodResolver(quoteSchema),
     defaultValues: {
       subsidiary: defaultSubsidiary,
       propertyType: "Residential Home",
+      preferredDate: "",
       scope:
         selectedServices.length > 0
           ? `Interested in: ${selectedServices.join(", ")}.`
           : "",
+      popiaConsent: undefined,
+      website: "",
     },
   });
 
@@ -335,7 +469,25 @@ export function ServiceQuoteForm({
     }.${watchedScope ? ` Scope: ${watchedScope}` : ""}`
   )}`;
 
-  const onSubmit = (data: QuoteFormData) => {
+  const onSubmit = async (data: LocalQuoteFormData) => {
+    setSubmitError(null);
+    const result = await submitToApi({
+      type: "quote",
+      fullName: data.contactName,
+      phone: data.contactPhone,
+      pillar: data.subsidiary,
+      suburb: data.location,
+      preferredDate: data.preferredDate || "",
+      notes: `[${data.propertyType}] ${data.scope}`,
+      photoName: photoFile?.name,
+      photoSize: photoFile?.size,
+      popiaConsent: data.popiaConsent,
+      website: data.website || "",
+    });
+    if (!result.ok) {
+      setSubmitError(result.error || "Could not submit your quote request.");
+      return;
+    }
     trackEvent("lp2_service_quote_submit", {
       subsidiary: data.subsidiary,
       location: data.location,
@@ -505,6 +657,90 @@ export function ServiceQuoteForm({
           </div>
 
           <div className="flex flex-col gap-2.5 sm:flex-row">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="quote-date" className={labelBase}>
+                Preferred Date (Optional)
+              </label>
+              <input
+                id="quote-date"
+                type="date"
+                className={inputBase}
+                {...register("preferredDate")}
+              />
+            </div>
+            <div>
+              <label htmlFor="quote-photo" className={labelBase}>
+                Supporting Photo (Optional, max 5MB)
+              </label>
+              <input
+                id="quote-photo"
+                type="file"
+                accept="image/*"
+                className="w-full min-h-11 rounded-sm border border-[#E2DDD5] bg-[#F8F5F0]/70 px-3 py-2 text-xs text-[#4B5563] file:mr-3 file:rounded file:border-0 file:bg-[#1C1E21] file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-white"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  setPhotoError(null);
+                  if (!file) {
+                    setPhotoFile(null);
+                    return;
+                  }
+                  if (!file.type.startsWith("image/")) {
+                    setPhotoError("Please select an image file (JPG, PNG, WebP).");
+                    setPhotoFile(null);
+                    return;
+                  }
+                  if (file.size > 5 * 1024 * 1024) {
+                    setPhotoError("Photo must be under 5MB.");
+                    setPhotoFile(null);
+                    return;
+                  }
+                  setPhotoFile({ name: file.name, size: file.size });
+                }}
+              />
+              {photoError && <FieldError message={photoError} />}
+            </div>
+          </div>
+
+          <div>
+            <label className="flex items-start gap-2.5 text-xs text-[#4B5563] cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] text-[#FE5000] focus:ring-[#FE5000]"
+                {...register("popiaConsent")}
+              />
+              <span>
+                I consent to Old School using these details to prepare my quote in line with the{" "}
+                <Link
+                  href="/privacy"
+                  className="font-semibold text-[#653819] underline underline-offset-2 hover:text-[#FE5000]"
+                >
+                  POPIA Privacy Notice
+                </Link>
+                . *
+              </span>
+            </label>
+            <FieldError message={errors.popiaConsent?.message} />
+          </div>
+
+          <input
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+            {...register("website")}
+          />
+
+          {submitError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#DC4400]/30 bg-[#FFF1EA] px-3.5 py-2.5 text-xs font-medium text-[#DC4400]"
+            >
+              {submitError}
+            </div>
+          )}
+
             {accentColor ? (
               <motion.button
                 type="submit"
@@ -572,6 +808,12 @@ const partnerSchema = z.object({
   ]),
   brief: z.string().min(10, "Share a short note on your goals or funding needs."),
   preferredCallDate: z.string().optional(),
+  popiaConsent: z.literal(true, {
+    errorMap: () => ({
+      message: "Please accept the privacy notice to submit your enquiry.",
+    }),
+  }),
+  website: z.string().max(0).optional(),
 });
 
 type PartnerFormData = z.infer<typeof partnerSchema>;
@@ -584,6 +826,7 @@ export function PartnerFundingForm({
   isGeneralContact?: boolean;
 }) {
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
     register,
@@ -594,10 +837,29 @@ export function PartnerFundingForm({
     resolver: zodResolver(partnerSchema),
     defaultValues: {
       partnershipModel: defaultModel,
+      popiaConsent: undefined,
+      website: "",
     },
   });
 
-  const onSubmit = (data: PartnerFormData) => {
+  const onSubmit = async (data: PartnerFormData) => {
+    setSubmitError(null);
+    const looksLikeEmail = data.contactEmailOrPhone.includes("@");
+    const result = await submitToApi({
+      type: "partner",
+      fullName: `${data.contactPerson} (${data.role})`,
+      companyName: data.organisationName,
+      phone: looksLikeEmail ? "000000000" : data.contactEmailOrPhone,
+      email: looksLikeEmail ? data.contactEmailOrPhone : SITE_CONFIG.contact.email,
+      interestArea: data.partnershipModel,
+      notes: `${data.brief}${data.preferredCallDate ? ` | Preferred call: ${data.preferredCallDate}` : ""} | Contact: ${data.contactEmailOrPhone}`,
+      popiaConsent: data.popiaConsent,
+      website: data.website || "",
+    });
+    if (!result.ok) {
+      setSubmitError(result.error || "Could not submit your brief.");
+      return;
+    }
     trackEvent("lp3_partner_funding_submit", {
       partnershipModel: data.partnershipModel,
     });
@@ -740,6 +1002,45 @@ export function PartnerFundingForm({
             <FieldError message={errors.brief?.message} />
           </div>
 
+          <div>
+            <label className="flex items-start gap-2.5 text-xs text-[#4B5563] cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] text-[#FE5000] focus:ring-[#FE5000]"
+                {...register("popiaConsent")}
+              />
+              <span>
+                I consent to Old School processing my enquiry details in line with the{" "}
+                <Link
+                  href="/privacy"
+                  className="font-semibold text-[#653819] underline underline-offset-2 hover:text-[#FE5000]"
+                >
+                  POPIA Privacy Notice
+                </Link>
+                . *
+              </span>
+            </label>
+            <FieldError message={errors.popiaConsent?.message} />
+          </div>
+
+          <input
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+            {...register("website")}
+          />
+
+          {submitError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#DC4400]/30 bg-[#FFF1EA] px-3.5 py-2.5 text-xs font-medium text-[#DC4400]"
+            >
+              {submitError}
+            </div>
+          )}
+
           <MagneticButton
             type="submit"
             variant="primary"
@@ -748,8 +1049,247 @@ export function PartnerFundingForm({
             className="w-full"
           >
             <Send className="h-4 w-4" strokeWidth={1.75} />
-            <span>Book Strategy &amp; Partnership Call</span>
+            <span>{isSubmitting ? "Sending..." : "Book Strategy & Partnership Call"}</span>
           </MagneticButton>
+        </motion.form>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* ============================================================================
+   4. STANDARD GENERAL CONTACT FORM (/contact)
+   ============================================================================ */
+export function GeneralContactForm() {
+  const [submitted, setSubmitted] = useState(false);
+  const [referenceId, setReferenceId] = useState<string | undefined>();
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<GeneralContactFormData>({
+    resolver: zodResolver(generalContactSchema),
+    defaultValues: {
+      type: "contact",
+      enquiryType: "General Business Enquiry",
+      company: "",
+      popiaConsent: undefined,
+      website: "",
+    },
+  });
+
+  const onSubmit = async (data: GeneralContactFormData) => {
+    setSubmitError(null);
+    const result = await submitToApi({ ...data, type: "contact" });
+    if (!result.ok) {
+      setSubmitError(result.error || "Could not send your message.");
+      return;
+    }
+    trackEvent("general_enquiry_submit", {
+      enquiryType: data.enquiryType,
+    });
+    setReferenceId(result.id);
+    setSubmitted(true);
+  };
+
+  return (
+    <AnimatePresence mode="wait">
+      {submitted ? (
+        <SuccessPanel
+          key="success"
+          title="Message Sent Successfully"
+          message={`Thank you for contacting Old School Business Development.${
+            referenceId ? ` Reference: ${referenceId}.` : ""
+          } Charles Carstens or the relevant division lead will respond within 1 business day.`}
+          onReset={() => {
+            reset();
+            setReferenceId(undefined);
+            setSubmitted(false);
+          }}
+        />
+      ) : (
+        <motion.form
+          key="form"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          className="space-y-5"
+        >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="contact-name" className={labelBase}>
+                Full Name *
+              </label>
+              <input
+                id="contact-name"
+                type="text"
+                autoComplete="name"
+                placeholder="Your full name"
+                className={inputBase}
+                {...register("fullName")}
+              />
+              <FieldError message={errors.fullName?.message} />
+            </div>
+
+            <div>
+              <label htmlFor="contact-company" className={labelBase}>
+                Business / Organisation (Optional)
+              </label>
+              <input
+                id="contact-company"
+                type="text"
+                autoComplete="organization"
+                placeholder="Company or organisation name"
+                className={inputBase}
+                {...register("company")}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="contact-email" className={labelBase}>
+                Email Address *
+              </label>
+              <input
+                id="contact-email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@company.co.za"
+                className={inputBase}
+                {...register("email")}
+              />
+              <FieldError message={errors.email?.message} />
+            </div>
+
+            <div>
+              <label htmlFor="contact-phone" className={labelBase}>
+                Phone / WhatsApp *
+              </label>
+              <input
+                id="contact-phone"
+                type="tel"
+                autoComplete="tel"
+                placeholder="082 000 0000"
+                className={inputBase}
+                {...register("phone")}
+              />
+              <FieldError message={errors.phone?.message} />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="contact-topic" className={labelBase}>
+              How Can We Help? *
+            </label>
+            <select
+              id="contact-topic"
+              className={inputBase}
+              {...register("enquiryType")}
+            >
+              <option value="General Business Enquiry">
+                General Business Enquiry
+              </option>
+              <option value="Subsidiary Service Quote (Old S Green / HOP n Drop / GCWR)">
+                Subsidiary Service Quote (Old S Green / HOP n Drop / GCWR)
+              </option>
+              <option value="Business Dev Academy & R.E.A.C.H.">
+                Business Dev Academy &amp; R.E.A.C.H. Programme
+              </option>
+              <option value="IT Solutions & SME Funding">
+                IT Solutions &amp; SME Business Funding
+              </option>
+              <option value="Corporate Partnership / CSI Sponsorship">
+                Corporate Partnership / CSI Sponsorship
+              </option>
+            </select>
+            <FieldError message={errors.enquiryType?.message} />
+          </div>
+
+          <div>
+            <label htmlFor="contact-message" className={labelBase}>
+              Your Message *
+            </label>
+            <textarea
+              id="contact-message"
+              rows={5}
+              placeholder="Tell us about your project, service requirement, business enquiry, or how we can assist..."
+              className={inputBase}
+              {...register("message")}
+            />
+            <FieldError message={errors.message?.message} />
+          </div>
+
+          <div>
+            <label className="flex items-start gap-2.5 text-xs text-[#4B5563] cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] text-[#FE5000] focus:ring-[#FE5000]"
+                {...register("popiaConsent")}
+              />
+              <span>
+                I consent to Old School Business Development processing my enquiry in line with the{" "}
+                <Link
+                  href="/privacy"
+                  className="font-semibold text-[#653819] underline underline-offset-2 hover:text-[#FE5000]"
+                >
+                  POPIA Privacy Notice
+                </Link>
+                . *
+              </span>
+            </label>
+            <FieldError message={errors.popiaConsent?.message} />
+          </div>
+
+          <input
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+            {...register("website")}
+          />
+
+          {submitError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#DC4400]/30 bg-[#FFF1EA] px-3.5 py-2.5 text-xs font-medium text-[#DC4400]"
+            >
+              {submitError}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <MagneticButton
+              type="submit"
+              variant="primary"
+              size="lg"
+              disabled={isSubmitting}
+              className="flex-1 sm:flex-none"
+            >
+              <Send className="h-4 w-4" strokeWidth={1.75} />
+              <span>{isSubmitting ? "Sending Message..." : "Send Message"}</span>
+            </MagneticButton>
+
+            <MagneticButton
+              href={SITE_CONFIG.contact.whatsappHref}
+              external
+              variant="green"
+              size="lg"
+              onClick={() =>
+                trackEvent("whatsapp_cta_click", {
+                  sourcePage: "/contact#general-form",
+                })
+              }
+            >
+              <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
+              <span>Chat on WhatsApp</span>
+            </MagneticButton>
+          </div>
         </motion.form>
       )}
     </AnimatePresence>
