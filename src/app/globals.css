@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+:root {
+  /* Primary Orange (Accents — PMS 021 C; Accessible CTA & text fills >= 4.5:1 WCAG AA) */
+  --color-brand-orange: #FE5000;
+  --color-brand-orange-cta: #C43B00;
+  --color-brand-orange-hover: #A63100;
+  --color-brand-orange-soft: #FFF1EA;
+
+  /* Growth Green (Agriculture, active status, empowerment — PMS 336 C) */
+  --color-brand-green: #006747;
+  --color-brand-green-light: #0A875F;
+  --color-brand-green-soft: #E6F2EE;
+
+  /* Heritage Brown (Proof bands, structural warmth, footer — PMS 483 C) */
+  --color-brand-brown: #653819;
+  --color-brand-brown-dark: #2C180B;
+  --color-brand-brown-soft: #F5EFEA;
+
+  /* Neutrals & Surfaces */
+  --color-canvas: #F7F3EC;
+  --color-surface: #FFFFFF;
+  --color-ink: #1C1E21;
+  --color-muted: #4B5563;
+  --color-border: #E2DDD5;
+}
+
+@theme inline {
+  --color-brand-orange: var(--color-brand-orange);
+  --color-brand-orange-hover: var(--color-brand-orange-hover);
+  --color-brand-orange-soft: var(--color-brand-orange-soft);
+  --color-brand-green: var(--color-brand-green);
+  --color-brand-green-light: var(--color-brand-green-light);
+  --color-brand-green-soft: var(--color-brand-green-soft);
+  --color-brand-brown: var(--color-brand-brown);
+  --color-brand-brown-dark: var(--color-brand-brown-dark);
+  --color-brand-brown-soft: var(--color-brand-brown-soft);
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+  --color-border: var(--color-border);
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono-accent: var(--font-plus-jakarta), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.024em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-brand-orange);
+    outline-offset: 2px;
+  }
+}
+
+/* Tactile fine archival paper grain overlay */
+.paper-grain {
+  position: relative;
+}
+
+.paper-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
+
+/* Modern Heritage Editorial Surfaces */
+.glass-parchment {
+  background: rgba(248, 245, 240, 0.9);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.card-editorial {
+  box-shadow:
+    0 1px 2px rgba(44, 24, 11, 0.04),
+    0 12px 32px -14px rgba(44, 24, 11, 0.1);
+}
+
+.card-editorial-hover {
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease;
+}
+
+.card-editorial-hover:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 4px 12px rgba(44, 24, 11, 0.06),
+    0 24px 48px -18px rgba(44, 24, 11, 0.16);
+}
+
+/* Editorial tactile surface rules */
+.bg-heritage-grid {
+  background-image:
+    linear-gradient(to right, rgba(101, 56, 25, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(101, 56, 25, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-heritage-dots {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(101, 56, 25, 0.11) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* Tactile button press and crisp editorial sheen */
+.btn-tactile {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-tactile:active {
+  transform: translateY(1px);
+}
+
+@keyframes sheen-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.26) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.btn-sheen:hover::after {
+  animation: sheen-sweep 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Dual-track infinite marquee */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+/* Subtle horizontal scroll container cue */
+.editorial-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #653819 #E2DDD5;
+}
+
+.editorial-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.editorial-scroll::-webkit-scrollbar-track {
+  background: #E2DDD5;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb {
+  background: #653819;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+  }
+  .btn-sheen:hover::after {
+    animation: none;
+  }
+  .card-editorial-hover:hover {
+    transform: none;
+  }
+}
