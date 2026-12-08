@@ -8,13 +8,11 @@ import {
   Clock,
   CheckCircle2,
   ChevronDown,
-  LogIn,
-  X,
-  UserCheck,
   MessageCircle,
   ArrowRight,
   GraduationCap,
   Briefcase,
+  Info,
 } from "lucide-react";
 import { COURSES, COURSE_TRACKS, type CourseTrack } from "@/data/courses";
 import { SITE_CONFIG } from "@/data/site-config";
@@ -30,10 +28,6 @@ export function CoursesHubClient() {
   const [expandedSyllabusId, setExpandedSyllabusId] = useState<string | null>(
     null
   );
-  const [portalOpen, setPortalOpen] = useState(false);
-  const [portalEmail, setPortalEmail] = useState("");
-  const [portalCode, setPortalCode] = useState("");
-  const [signedInLearner, setSignedInLearner] = useState<string | null>(null);
 
   const filteredCourses =
     activeTrack === "All Tracks"
@@ -46,14 +40,6 @@ export function CoursesHubClient() {
       sourcePage: "/courses",
       trackFilter: track,
     });
-  };
-
-  const handlePortalSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const displayName = portalEmail.trim()
-      ? portalEmail.split("@")[0].replace(/[._-]/g, " ")
-      : "R.E.A.C.H. Learner";
-    setSignedInLearner(displayName);
   };
 
   return (
@@ -72,64 +58,58 @@ export function CoursesHubClient() {
                 <span className="text-[#006747]">Real Work</span>
               </h1>
               <p className="mt-4 text-base leading-relaxed text-[#4B5563] sm:text-lg">
-                Browse our open public catalogue of Std 8 / Grade 10+ friendly
+                Browse our open public catalogue of Grade 10+ friendly
                 modules across Business Dev, Agriculture, Logistics, Cleaning
-                Operations, and IT Basics. Every track connects directly to live
-                on-the-job placement.
+                Operations, and IT Basics. Modules combine practical training
+                and assessment with supervised workplace exposure where active
+                project schedules allow.
               </p>
             </div>
 
-            {/* Learner Sign-In / Student Portal CTA Card */}
-            <div className="w-full border border-[#E2DDD5] bg-white p-5 lg:w-auto lg:min-w-[320px]">
-              {signedInLearner ? (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-10 w-10 items-center justify-center bg-[#E6F2EE] text-[#006747]">
-                        <UserCheck className="h-5 w-5" strokeWidth={1.75} />
-                      </span>
-                      <div>
-                        <p className="text-[10px] font-bold tracking-[0.12em] text-[#006747] uppercase">
-                          Learner Access Requested
-                        </p>
-                        <p className="font-display text-base font-bold capitalize text-[#1C1E21]">
-                          Welcome, {signedInLearner}
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setSignedInLearner(null)}
-                      className="text-xs font-semibold text-[#653819] underline hover:text-[#FE5000] cursor-pointer"
-                    >
-                      Sign out
-                    </button>
-                  </div>
-                  <div className="border border-[#E2DDD5] bg-[#F8F5F0] px-3.5 py-2.5 text-xs text-[#4B5563]">
-                    Your cohort schedule and module workbook links are issued directly by your R.E.A.C.H. coordinator upon intake confirmation.
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
+            {/* Honest Enrolled Learner Coordination Card */}
+            <div className="w-full rounded-xl border border-[#E2DDD5] bg-white p-5 lg:w-auto lg:max-w-[360px]">
+              <div className="space-y-3">
+                <div className="flex items-start gap-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E6F2EE] text-[#006747]">
+                    <Info className="h-4 w-4" strokeWidth={2} />
+                  </span>
                   <div>
                     <p className="text-[11px] font-bold tracking-wider text-[#653819] uppercase">
                       Already Enrolled?
                     </p>
-                    <p className="text-sm font-semibold text-[#1C1E21]">
-                      Access your cohort schedule &amp; field check-ins.
+                    <p className="mt-0.5 text-sm font-bold text-[#1C1E21]">
+                      Cohort schedules &amp; workbooks
                     </p>
                   </div>
-                  <MagneticButton
-                    type="button"
-                    variant="brown"
-                    size="sm"
-                    onClick={() => setPortalOpen(true)}
-                  >
-                    <LogIn className="h-4 w-4" strokeWidth={1.75} />
-                    <span>Learner Sign-In / Student Portal</span>
-                  </MagneticButton>
                 </div>
-              )}
+                <p className="text-xs leading-relaxed text-[#4B5563]">
+                  Active cohort timetables, site check-in instructions, and
+                  module materials are issued directly by your R.E.A.C.H.
+                  coordinator via WhatsApp once your intake is confirmed.
+                </p>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <MagneticButton
+                    href={SITE_CONFIG.contact.whatsappHref}
+                    external
+                    variant="green"
+                    size="sm"
+                    onClick={() =>
+                      trackEvent("whatsapp_cta_click", {
+                        sourcePage: "/courses#enrolled-access",
+                      })
+                    }
+                  >
+                    <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
+                    <span>Message Coordinator</span>
+                  </MagneticButton>
+                  <Link
+                    href="/academy#apply"
+                    className="inline-flex min-h-10 items-center px-2 text-xs font-bold text-[#653819] underline underline-offset-4 hover:text-[#C43B00]"
+                  >
+                    Apply for next intake →
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -238,14 +218,14 @@ export function CoursesHubClient() {
 
                     {/* Tags */}
                     <div className="mt-4 flex flex-wrap gap-2">
-                      <span className="inline-flex items-center gap-1 border border-[#FE5000]/30 bg-[#FFF1EA] px-2.5 py-1 text-[11px] font-bold text-[#FE5000]">
+                      <span className="inline-flex items-center gap-1 border border-[#C43B00]/30 bg-[#FFF1EA] px-2.5 py-1 text-[11px] font-bold text-[#A63100]">
                         <GraduationCap className="h-3.5 w-3.5" strokeWidth={1.75} />
                         {course.entryLevel}
                       </span>
                       {course.includesPlacement && (
                         <span className="inline-flex items-center gap-1 border border-[#006747]/30 bg-[#E6F2EE] px-2.5 py-1 text-[11px] font-bold text-[#006747]">
                           <Briefcase className="h-3.5 w-3.5" strokeWidth={1.75} />
-                          Includes On-the-Job Placement
+                          Supervised Practical Placement*
                         </span>
                       )}
                     </div>
@@ -305,7 +285,7 @@ export function CoursesHubClient() {
 
                     <div className="mt-auto pt-5">
                       <Link
-                        href="/academy#apply"
+                        href={`/academy?track=${encodeURIComponent(course.track)}#apply`}
                         className="btn-tactile inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-sm border border-[#E2DDD5] bg-[#F8F5F0] px-4 py-2.5 text-sm font-bold text-[#1C1E21] hover:border-[#C43B00] hover:bg-[#C43B00] hover:text-white"
                       >
                         <span>Apply for this Track</span>
@@ -318,6 +298,12 @@ export function CoursesHubClient() {
             })}
           </AnimatePresence>
         </motion.div>
+
+        <p className="mt-6 text-xs leading-relaxed text-[#4B5563]">
+          *Supervised practical placement inside Old School operating crews is subject to learner
+          attendance, safety compliance, practical assessment readiness, and active project
+          schedules. Training and supervised work experience do not guarantee permanent employment.
+        </p>
       </section>
 
       {/* 4. HOW TO ACCESS & LEARNER SUPPORT STRIP */}
@@ -373,8 +359,8 @@ export function CoursesHubClient() {
                   Need WhatsApp Help?
                 </p>
                 <p className="text-xs leading-relaxed text-[#F5EFEA]/80">
-                  Unsure which track fits your strengths or need help signing
-                  in? Message Charles directly on WhatsApp.
+                  Unsure which track fits your strengths or need your cohort
+                  schedule? Message Charles directly on WhatsApp.
                 </p>
                 <MagneticButton
                   href={SITE_CONFIG.contact.whatsappHref}
@@ -395,105 +381,6 @@ export function CoursesHubClient() {
           </div>
         </KineticReveal>
       </section>
-
-      {/* STUDENT PORTAL SIGN-IN MODAL */}
-      <AnimatePresence>
-        {portalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setPortalOpen(false)}
-              className="absolute inset-0 bg-[#2C180B]/60"
-            />
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="portal-modal-title"
-              initial={{ opacity: 0, scale: 0.96, y: 8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 8 }}
-              transition={SPRING_PHYSICS}
-              className="relative z-10 w-full max-w-md border-2 border-[#2C180B] bg-white p-6 shadow-2xl sm:p-7"
-            >
-              <button
-                type="button"
-                onClick={() => setPortalOpen(false)}
-                aria-label="Close portal sign-in"
-                className="absolute top-4 right-4 p-1.5 text-[#4B5563] hover:bg-[#F8F5F0] hover:text-[#1C1E21] cursor-pointer"
-              >
-                <X className="h-5 w-5" strokeWidth={1.75} />
-              </button>
-
-              <span className="inline-block bg-[#FFF1EA] px-3 py-1 text-[11px] font-bold text-[#FE5000] uppercase">
-                Student Portal Access
-              </span>
-              <h2
-                id="portal-modal-title"
-                className="mt-3 font-display text-2xl font-bold text-[#1C1E21]"
-              >
-                Sign In to Your Learner Hub
-              </h2>
-              <p className="mt-1.5 text-sm text-[#4B5563]">
-                Enter your email or learner code to view your intake coordination details.
-              </p>
-
-              <form
-                onSubmit={(e) => {
-                  handlePortalSubmit(e);
-                  setPortalOpen(false);
-                }}
-                className="mt-5 space-y-4"
-              >
-                <div>
-                  <label
-                    htmlFor="portal-email"
-                    className="mb-1.5 block text-xs font-bold text-[#1C1E21] uppercase"
-                  >
-                    Learner Email or Phone
-                  </label>
-                  <input
-                    id="portal-email"
-                    type="text"
-                    required
-                    value={portalEmail}
-                    onChange={(e) => setPortalEmail(e.target.value)}
-                    placeholder="e.g. lerato@learner.co.za"
-                    className="w-full rounded-xl border border-[#E2DDD5] bg-[#F8F5F0]/60 px-4 py-3 text-sm focus:border-[#FE5000] focus:bg-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="portal-code"
-                    className="mb-1.5 block text-xs font-bold text-[#1C1E21] uppercase"
-                  >
-                    Cohort Access Code
-                  </label>
-                  <input
-                    id="portal-code"
-                    type="password"
-                    required
-                    value={portalCode}
-                    onChange={(e) => setPortalCode(e.target.value)}
-                    placeholder="e.g. REACH-2026"
-                    className="w-full rounded-xl border border-[#E2DDD5] bg-[#F8F5F0]/60 px-4 py-3 text-sm focus:border-[#FE5000] focus:bg-white focus:outline-none"
-                  />
-                </div>
-
-                <MagneticButton
-                  type="submit"
-                  variant="primary"
-                  size="md"
-                  className="w-full"
-                >
-                  <span>Enter Student Portal</span>
-                </MagneticButton>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

@@ -1,17 +1,24 @@
-import React, { Suspense } from "react";
+import React from "react";
 import type { Metadata } from "next";
 import { SubsidiariesLandingClient } from "@/components/sections/SubsidiariesLandingClient";
+import { resolveSubsidiaryPillar } from "@/lib/validation";
 
 export const metadata: Metadata = {
-  title: "Subsidiaries & Operational Services | Old S Green, Hop & Drop & GCWR",
+  title: "Services & Operating Divisions | Old S Green, HOP n Drop & GCWR",
   description:
-    "Dependable Cape Town teams for garden & home maintenance (Old S Green), commercial & residential moving (Hop & Drop), and garage cleaning & waste recycling (GCWR) — funding R.E.A.C.H. youth training on every job.",
+    "Dependable Cape Town teams for garden & home maintenance (Old S Green), commercial & residential moving (HOP n Drop), and garage cleaning & waste recycling (GCWR) — supporting R.E.A.C.H. youth training on every job.",
+  alternates: {
+    canonical: "/subsidiaries",
+  },
 };
 
-export default function SubsidiariesPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F8F5F0]" />}>
-      <SubsidiariesLandingClient />
-    </Suspense>
-  );
+export default async function SubsidiariesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ pillar?: string; division?: string }>;
+}) {
+  const params = await searchParams;
+  const initialPillar = resolveSubsidiaryPillar(params.pillar ?? params.division);
+
+  return <SubsidiariesLandingClient initialPillar={initialPillar} />;
 }

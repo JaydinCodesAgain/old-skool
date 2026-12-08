@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+export const LEARNER_TRACK_OPTIONS = [
+  "Business Dev & Work Readiness",
+  "Agriculture & Maintenance (Old S Green)",
+  "Logistics & Moving (HOP n Drop)",
+  "Cleaning & Recycling Operations (GCWR)",
+  "IT Basics & Digital Support",
+] as const;
+
 export const learnerApplicationSchema = z
   .object({
     type: z.literal("learner"),
@@ -11,7 +19,7 @@ export const learnerApplicationSchema = z
       .max(25),
     localArea: z.string().trim().min(2, "Please enter your suburb or local area.").max(100),
     gradePassed: z.enum([
-      "Std 8 / Grade 10",
+      "Grade 10",
       "Grade 11",
       "Matric / Grade 12",
       "Post-School",
@@ -20,6 +28,7 @@ export const learnerApplicationSchema = z
     isUnder18: z.boolean(),
     guardianName: z.string().trim().max(120).optional(),
     guardianPhone: z.string().trim().max(25).optional(),
+    guardianConsent: z.boolean().optional(),
     popiaConsent: z.literal(true, {
       errorMap: () => ({
         message: "Please confirm you have read and accept the POPIA privacy notice.",
@@ -43,6 +52,14 @@ export const learnerApplicationSchema = z
           message: "Parent or guardian contact number is required for applicants under 18.",
         });
       }
+      if (data.guardianConsent !== true) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["guardianConsent"],
+          message:
+            "Parent or guardian awareness and consent confirmation is required for applicants under 18.",
+        });
+      }
     }
   });
 
@@ -61,6 +78,9 @@ export const serviceQuoteSchema = z.object({
     .optional()
     .or(z.literal("")),
   pillar: z.string().trim().min(1, "Please select a service.").max(120),
+  propertyType: z
+    .enum(["Residential Home", "Commercial / Office", "Estate / Complex"])
+    .optional(),
   suburb: z.string().trim().min(2, "Please enter your suburb / area in Cape Town.").max(100),
   preferredDate: z.string().trim().max(40).optional().or(z.literal("")),
   notes: z
@@ -81,11 +101,17 @@ export const serviceQuoteSchema = z.object({
 export const partnerEnquirySchema = z.object({
   type: z.literal("partner").default("partner"),
   fullName: z.string().trim().min(2, "Please enter your name.").max(120),
-  companyName: z.string().trim().min(2, "Please enter your business or organisation name.").max(140),
+  role: z.string().trim().min(2, "Please share your role or title.").max(100).optional(),
+  companyName: z
+    .string()
+    .trim()
+    .min(2, "Please enter your business or organisation name.")
+    .max(140),
   phone: z.string().trim().min(9, "Enter a valid contact number.").max(25),
   email: z.string().trim().email("Enter a valid business email address."),
   interestArea: z.string().trim().min(1, "Please select an area of interest.").max(120),
-  notes: z.string().trim().min(5, "Please tell us briefly how we can help.").max(2000),
+  preferredCallDate: z.string().trim().max(40).optional().or(z.literal("")),
+  notes: z.string().trim().min(10, "Please tell us briefly how we can help.").max(2000),
   popiaConsent: z.literal(true, {
     errorMap: () => ({
       message: "Please accept the privacy notice to submit your enquiry.",
@@ -98,7 +124,7 @@ export const generalContactSchema = z.object({
   type: z.literal("contact"),
   fullName: z.string().trim().min(2, "Please enter your full name.").max(120),
   company: z.string().trim().max(140).optional().or(z.literal("")),
-  email: z.string().trim().email("Please enter a valid email address."),
+  email: z.string().trim().email("Enter a valid email address."),
   phone: z
     .string()
     .trim()
@@ -135,3 +161,31 @@ export type LearnerFormData = z.infer<typeof learnerApplicationSchema>;
 export type QuoteFormData = z.infer<typeof serviceQuoteSchema>;
 export type PartnerFormData = z.infer<typeof partnerEnquirySchema>;
 export type GeneralContactFormData = z.infer<typeof generalContactSchema>;
+
+export function resolveSubsidiaryPillar(
+  raw?: string | null
+): "greenery" | "hopndrop" | "garage" | "waste" {
+  const normalized = (raw || "").trim().toLowerCase();
+  if (
+    normalized === "hopndrop" ||
+    normalized === "hop-n-drop" ||
+    normalized === "logistics"
+  ) {
+    return "hopndrop";
+  }
+  if (
+    normalized === "garage" ||
+    normalized === "gcwr" ||
+    normalized === "garage-cleaning"
+  ) {
+    return "garage";
+  }
+  if (
+    normalized === "waste" ||
+    normalized === "waste-recycling" ||
+    normalized === "recycling"
+  ) {
+    return "waste";
+  }
+  return "greenery";
+}

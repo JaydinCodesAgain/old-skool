@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { ItPartnershipsLandingClient } from "@/components/sections/ItPartnershipsLandingClient";
 
 export const metadata: Metadata = {
-  title: "IT Solutions, Flexible SME Funding & Corporate Partnerships",
+  title: "Business Support, IT Solutions & Funding Introductions",
   description:
-    "Smart SME IT solutions, Business Funding with Breathing Room (5-day repayment cycles & flexible terms), and structured R.E.A.C.H. CSI / B-BBEE empowerment partnerships.",
+    "Practical SME IT systems, cloud & CRM workflows, business advisory, transparent South African lending partner introductions, and structured R.E.A.C.H. CSI partnerships.",
+  alternates: {
+    canonical: "/it-partnerships",
+  },
 };
 
 export default function ItPartnershipsPage() {

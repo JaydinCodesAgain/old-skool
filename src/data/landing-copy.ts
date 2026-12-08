@@ -1,6 +1,6 @@
 export const LANDING_COPY = {
   academy: {
-    heroBadge: "Now Recruiting: Std 8 / Grade 10+",
+    heroBadge: "Now Recruiting: Grade 10+",
     heroHeadline: "Turn Your Grade 10+ Into Real Skills and a Paycheck.",
     heroSubheadline:
       "Skip endless theory. Join the Old School Business Dev Academy & R.E.A.C.H. programme for structured practical training paired directly with paid, real-world placement inside our active operating teams.",

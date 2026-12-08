@@ -6,13 +6,16 @@ export const metadata: Metadata = {
   title: "Privacy Notice & POPIA Information",
   description:
     "How Old School Business Development & Academy collects, uses, and protects personal information in line with South African privacy principles.",
+  alternates: {
+    canonical: "/privacy",
+  },
 };
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-screen bg-[#F8F5F0] pt-28 pb-20 text-[#1C1E21]">
+    <div className="min-h-screen bg-[#F8F5F0] pt-12 pb-20 text-[#1C1E21] sm:pt-16">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <p className="text-xs font-bold tracking-[0.14em] text-[#FE5000] uppercase">
+        <p className="text-xs font-bold tracking-[0.14em] text-[#A63100] uppercase">
           Privacy &amp; Data Protection
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
@@ -61,7 +64,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-display text-xl font-bold">3. Under-18 Learner Applicants</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
-              Because the Academy accepts applicants from Std 8 / Grade 10 upwards, some applicants
+              Because the Academy accepts applicants from Grade 10 upwards, some applicants
               may be under 18 years of age. Where an applicant is a minor, parent or guardian contact
               details and consent are required before enrolment can proceed. Learner records are
               never published publicly.
@@ -101,14 +104,14 @@ export default function PrivacyPage() {
         </div>
 
         <div className="mt-8 flex flex-wrap gap-4 text-sm">
-          <Link href="/" className="font-semibold text-[#653819] hover:text-[#FE5000]">
+          <Link href="/" className="font-semibold text-[#653819] hover:text-[#C43B00]">
             ← Back to Home
           </Link>
-          <Link href="/contact" className="font-semibold text-[#653819] hover:text-[#FE5000]">
+          <Link href="/contact" className="font-semibold text-[#653819] hover:text-[#C43B00]">
             Contact Us
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

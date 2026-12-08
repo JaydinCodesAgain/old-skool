@@ -4,7 +4,7 @@ export const SITE_CONFIG = {
   tagline: "Traditional values with modern creative thinking.",
   ethos:
     "Professional, never rigid; traditional in our dealings, never boring in our approach.",
-  url: "https://www.old-school.co.za",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.old-school.co.za",
   homeHeroPhoto: {
     src: "/images/greenery-team.jpg",
     alt: "Two people pruning a garden and doing exterior maintenance at a home",
@@ -28,10 +28,11 @@ export const SITE_CONFIG = {
   },
   navLinks: [
     { label: "Home", href: "/" },
+    { label: "Services", href: "/subsidiaries" },
+    { label: "Business Support", href: "/it-partnerships" },
     { label: "Academy", href: "/academy" },
     { label: "R.E.A.C.H.", href: "/reach" },
-    { label: "Subsidiaries", href: "/subsidiaries" },
-    { label: "IT & Funding", href: "/it-partnerships" },
+    { label: "Our Work", href: "/experience" },
     { label: "Contact", href: "/contact" },
   ],
   footerColumns: {
@@ -42,15 +43,16 @@ export const SITE_CONFIG = {
       { label: "Learner Application (Gr 10+)", href: "/academy#apply" },
     ],
     subsidiaries: [
-      { label: "Old S Green (Greenery & Home)", href: "/subsidiaries?pillar=greenery" },
-      { label: "HOP n Drop (Logistics & Moves)", href: "/subsidiaries?pillar=hopndrop" },
-      { label: "Garage Cleaning (GCWR)", href: "/subsidiaries?pillar=garage" },
-      { label: "Waste Cleaning & Recycling", href: "/subsidiaries?pillar=waste" },
+      { label: "All Operating Divisions", href: "/subsidiaries" },
+      { label: "Old S Green (Greenery & Home)", href: "/services/old-s-green" },
+      { label: "HOP n Drop (Logistics & Moves)", href: "/services/hop-n-drop" },
+      { label: "Garage Cleaning (GCWR)", href: "/services/gcwr" },
+      { label: "Waste Cleaning & Recycling", href: "/services/waste-recycling" },
       { label: "Request a Service Quote", href: "/subsidiaries#quote" },
     ],
     partners: [
-      { label: "IT Solutions & Flexible Funding", href: "/it-partnerships" },
-      { label: "Experience & Track Record", href: "/experience" },
+      { label: "Business Support, IT & Funding", href: "/it-partnerships" },
+      { label: "Our Work & Track Record", href: "/experience" },
       { label: "RLabs & SOAR/SOAK Collaborations", href: "/experience#partners" },
       { label: "Work With Old School", href: "/contact" },
     ],
@@ -69,7 +71,7 @@ export const SITE_CONFIG = {
     {
       figure: "Gr 10+",
       label: "Accessible Academy Entry Point",
-      detail: "Structured practical training open from Std 8 / Grade 10 upwards",
+      detail: "Structured practical training open from Grade 10 upwards",
     },
     {
       figure: "5-Day",

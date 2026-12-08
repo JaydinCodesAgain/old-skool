@@ -72,6 +72,12 @@ export function Header() {
   const isNavItemActive = (href: string) => {
     if (href === "/") return pathname === "/";
     if (href.startsWith("/#")) return false;
+    if (href === "/subsidiaries" && pathname.startsWith("/services/")) {
+      return true;
+    }
+    if (href === "/academy" && pathname.startsWith("/courses")) {
+      return true;
+    }
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
@@ -129,7 +135,7 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold tracking-tight transition-colors xl:px-3.5 xl:text-sm ${
+                className={`relative inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-semibold tracking-tight transition-colors xl:px-3.5 xl:text-sm ${
                   active
                     ? "text-white"
                     : "text-[#1C1E21] hover:text-[#C43B00]"

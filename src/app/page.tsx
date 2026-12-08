@@ -7,7 +7,10 @@ export const metadata: Metadata = {
       "Old School Business Development | Building Businesses. Developing People.",
   },
   description:
-    "Old School Business Development connects SME advisory, practical youth skills training through the Academy and R.E.A.C.H., active local subsidiaries (Old S Green, HOP n Drop, GCWR), IT solutions, and flexible business funding in Cape Town.",
+    "Old School Business Development connects SME advisory, practical youth skills training through the Academy and R.E.A.C.H., active local subsidiaries (Old S Green, HOP n Drop, GCWR), IT solutions, and business funding introductions in Cape Town.",
+  alternates: {
+    canonical: "/",
+  },
 };
 
 export default function HomePage() {

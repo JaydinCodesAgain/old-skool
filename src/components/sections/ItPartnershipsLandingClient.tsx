@@ -7,8 +7,10 @@ import {
   ArrowDown,
   ArrowRight,
   Check,
+  Info,
   Phone,
   Quote,
+  ShieldCheck,
 } from "lucide-react";
 import { PartnerFundingForm } from "@/components/forms/IntakeForms";
 import { ScrollParallaxMedia } from "@/components/motion/MotionPrimitives";
@@ -28,53 +30,76 @@ type PartnershipModelValue =
 
 const FUNDING_FACTS = [
   {
+    label: "Our Role",
+    value: "Advisor & Introducer",
+    note: "We prepare & introduce; lenders underwrite",
+  },
+  {
     label: "Repayment Cadence",
     value: "Weekly · Bi-Weekly · Monthly",
-    note: "Flexible options via SA lending partners",
+    note: "Options vary by third-party lending partner",
   },
   {
-    label: "Trading Protection",
-    value: "5-Day (Mon–Fri) Cycles",
-    note: "Structured around weekday trading cashflow",
-  },
-  {
-    label: "Public Holidays",
-    value: "No double-debit traps",
-    note: "Available on select lending structures",
+    label: "Trading Alignment",
+    value: "5-Day (Mon–Fri) Options",
+    note: "Available on select partner structures",
   },
   {
     label: "Advisory Lead",
     value: SITE_CONFIG.contact.founderName,
-    note: "Direct commercial & funding introductions",
+    note: "Direct commercial & funding readiness",
   },
 ];
 
 const CAPABILITY_PILLARS = [
   {
-    code: "01 · DIGITAL ENABLEMENT",
-    title: "IT Solutions & Practical SME Systems",
+    code: "01 · TECHNOLOGY & DIGITAL ENABLEMENT",
+    title: "IT Solutions, Cloud Systems & Workflow Automation",
     summary:
-      "Clear, maintainable business technology that removes daily admin friction without enterprise bloat.",
+      "Practical business technology services that remove daily operational friction — built for South African SMEs without enterprise bloat.",
     outcomes: [
-      "Cloud workspace setup, shared documents & client trackers",
-      "Sales CRM workflows, quoting templates & operational reporting",
-      "Office device, email & Wi-Fi support for growing teams",
-      "Practical digital enablement aligned with real staff workflows",
+      "Cloud workspaces, business email & structured shared file systems",
+      "CRM setup, quoting templates & everyday workflow automation",
+      "Office device, connectivity & practical day-to-day IT support",
+      "Digital enablement aligned with how your team actually trades",
     ],
     accent: "#653819",
   },
   {
-    code: "02 · WORKING CAPITAL",
-    title: "Business Funding With Breathing Room",
+    code: "02 · ADVISORY & FUNDING INTRODUCTIONS",
+    title: "Business Advisory & Flexible Funding Introductions",
     summary:
-      "Flexible funding accessed through trusted South African lending partners — structured around trading cashflow rather than rigid bank rules.",
+      "Hands-on commercial advisory paired with introductions to South African business lending partners — helping prepare your business before you apply.",
     outcomes: [
-      "Weekly, bi-weekly, or monthly repayment options",
-      "5-day repayment cycles (Mon–Fri) protecting weekend trading cashflow",
-      "No double debits after public holidays on select lending structures",
-      "Revolving access & refinancing backed by hands-on business advisory",
+      "Sales strategy, quoting discipline & practical business analysis",
+      "Funding readiness preparation prior to lender submission",
+      "Introductions to South African lending partners offering flexible repayment structures",
+      "Clear walkthrough of lender terms, fees & cashflow fit before you sign",
     ],
-    accent: "#FE5000",
+    accent: "#C43B00",
+  },
+];
+
+const FUNDING_DISCLOSURES = [
+  {
+    title: "Advisor & Introducer — Not the Lender",
+    detail:
+      "Old School Business Development acts as a commercial business advisor and funding introducer. We do not issue credit directly, hold deposits, or act as a registered bank or lender.",
+  },
+  {
+    title: "Application Requirements & Preparation",
+    detail:
+      "Lending partners typically require verifiable trading history, recent business bank statements, and company registration documentation. Exact requirements depend on the lender and facility type.",
+  },
+  {
+    title: "Independent Lender Assessment & Approval",
+    detail:
+      "All credit assessments, affordability checks, underwriting, and final approval decisions are made independently by the relevant third-party lending partner. Submission does not guarantee approval.",
+  },
+  {
+    title: "Fees, Costs & Terms Before You Commit",
+    detail:
+      "Interest rates, repayment schedules (including weekday-aligned structures where offered), initiation or service fees, and full terms & conditions are disclosed directly by the lending partner before any agreement is signed.",
   },
 ];
 
@@ -113,7 +138,7 @@ const PARTNERSHIP_MODELS: Array<{
     subtitle:
       "Direct CSI and Skills Development budgets into visible Cape Town training and live workplace placements.",
     bullets: [
-      "Fund Std 8 / Grade 10+ local learner cohorts",
+      "Fund Grade 10+ local learner cohorts",
       "Direct placement inside active operating subsidiaries",
       "Structured cohort progress & completion reporting",
       "Aligned with tangible community economic participation",
@@ -187,12 +212,12 @@ export function ItPartnershipsLandingClient() {
               id="it-hero-heading"
               className="mt-4 font-display text-4xl leading-[1.04] font-extrabold text-white sm:text-5xl lg:text-[3.65rem]"
             >
-              IT Solutions &amp; Business Funding.
+              Business Support, IT &amp; Funding Introductions.
             </h1>
 
             <p className="mt-4 max-w-lg text-base leading-relaxed text-[#F7F3EC]/90 sm:text-lg">
-              Practical systems for growing businesses and flexible funding
-              introductions built around how you trade.
+              Hands-on business advisory, practical cloud and CRM systems, and
+              transparent introductions to South African lending partners.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -225,12 +250,12 @@ export function ItPartnershipsLandingClient() {
             <div className="shrink-0 lg:w-44">
               <h2
                 id="funding-facts-heading"
-                className="font-sans text-[11px] font-bold tracking-[0.16em] text-[#FE5000] uppercase"
+                className="font-sans text-[11px] font-bold tracking-[0.16em] text-[#A63100] uppercase"
               >
-                Cashflow-First Funding Principles
+                Funding Introduction Overview
               </h2>
               <p className="mt-1 text-xs leading-snug text-[#4B5563]">
-                Subject to lending partner assessment.
+                Approval &amp; terms subject to independent lending partner assessment.
               </p>
             </div>
 
@@ -324,181 +349,204 @@ export function ItPartnershipsLandingClient() {
               </article>
             ))}
           </div>
+
+          {/* Transparent Funding Process & Regulatory Role Clarification */}
+          <div className="mt-10 rounded-2xl border border-[#653819]/20 bg-white p-6 sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2DDD5] pb-5">
+              <div className="max-w-2xl">
+                <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-[#653819] uppercase">
+                  <ShieldCheck className="h-4 w-4 text-[#006747]" />
+                  <span>Funding Process &amp; Transparency</span>
+                </p>
+                <h3 className="mt-1.5 font-display text-2xl font-bold text-[#1C1E21]">
+                  How Old School&apos;s funding introductions work.
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
+                  We believe business owners deserve plain-English clarity about who assesses their
+                  application, what is required, and how lending terms are set.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5EFEA] px-3.5 py-1.5 text-xs font-bold text-[#653819]">
+                <Info className="h-3.5 w-3.5 text-[#C43B00]" />
+                <span>Advisor &amp; Introducer Only</span>
+              </span>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {FUNDING_DISCLOSURES.map((item) => (
+                <div
+                  key={item.title}
+                  className="rounded-xl border border-[#E2DDD5] bg-[#F8F5F0]/75 p-4 sm:p-5"
+                >
+                  <h4 className="font-display text-base font-bold text-[#1C1E21]">
+                    {item.title}
+                  </h4>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563] sm:text-sm">
+                    {item.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 4. PARTNERSHIP MODELS + DIRECT EXECUTIVE INTAKE */}
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* LEFT: 3 Engagement Models + Verified Client Voices */}
-          <div className="space-y-14 lg:col-span-7">
-            <section
-              id="models"
-              aria-labelledby="models-heading"
-              className="scroll-mt-32"
+      {/* 4. ENGAGEMENT MODELS + CLIENT ENDORSEMENTS + FULL-WIDTH BOTTOM FORM */}
+      <div className="mx-auto max-w-7xl space-y-16 px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        {/* 3 Engagement Models — Full-Width 3-Column Grid */}
+        <section
+          id="models"
+          aria-labelledby="models-heading"
+          className="scroll-mt-28"
+        >
+          <div className="max-w-2xl">
+            <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] text-[#006747] uppercase">
+              <span aria-hidden="true" className="h-[2px] w-6 bg-[#006747]" />
+              <span>Engagement Architecture</span>
+            </p>
+            <h2
+              id="models-heading"
+              className="mt-3 font-display text-3xl leading-[1.08] font-extrabold text-[#1C1E21] sm:text-4xl"
             >
-              <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] text-[#006747] uppercase">
-                <span
-                  aria-hidden="true"
-                  className="h-[2px] w-6 bg-[#006747]"
-                />
-                <span>Engagement Architecture</span>
-              </p>
-              <h2
-                id="models-heading"
-                className="mt-3 font-display text-3xl leading-[1.08] font-extrabold text-[#1C1E21] sm:text-4xl"
-              >
-                Three structured ways to work with Old School.
-              </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563] sm:text-base">
-                Select an engagement model below to pre-select it in the direct
-                leadership brief.
-              </p>
-
-              <div className="mt-7 space-y-4">
-                {PARTNERSHIP_MODELS.map((model) => {
-                  const isSelected = selectedModel === model.modelValue;
-                  return (
-                    <button
-                      key={model.id}
-                      type="button"
-                      onClick={() => setSelectedModel(model.modelValue)}
-                      aria-pressed={isSelected}
-                      className={`block w-full rounded-2xl border text-left transition-all cursor-pointer ${
-                        isSelected
-                          ? "border-[#FE5000] bg-white shadow-sm ring-1 ring-[#FE5000]"
-                          : "border-[#E2DDD5] bg-white hover:border-[#653819]"
-                      }`}
-                    >
-                      <div className="p-6 sm:p-7">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DDD5] pb-3.5">
-                          <div className="flex items-center gap-3">
-                            <span
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg font-display text-sm font-extrabold text-white"
-                              style={{ backgroundColor: model.accent }}
-                            >
-                              {model.number}
-                            </span>
-                            <span className="text-xs font-bold tracking-[0.12em] text-[#653819] uppercase">
-                              {model.tag}
-                            </span>
-                          </div>
-                          {isSelected && (
-                            <span className="rounded-full bg-[#FFF1EA] px-3 py-1 text-[11px] font-bold text-[#FE5000] uppercase">
-                              Selected in Form
-                            </span>
-                          )}
-                        </div>
-
-                        <h3 className="mt-4 font-display text-xl font-bold text-[#1C1E21] sm:text-2xl">
-                          {model.title}
-                        </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
-                          {model.subtitle}
-                        </p>
-
-                        <ul className="mt-5 grid grid-cols-1 gap-2.5 border-t border-[#E2DDD5] pt-4 sm:grid-cols-2">
-                          {model.bullets.map((bullet) => (
-                            <li
-                              key={bullet}
-                              className="flex items-start gap-2 text-xs font-medium leading-relaxed text-[#1C1E21]"
-                            >
-                              <Check
-                                className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                                style={{ color: model.accent }}
-                                strokeWidth={2.5}
-                              />
-                              <span>{bullet}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Real Client Endorsements */}
-            <section aria-labelledby="executive-trust-heading">
-              <div className="flex items-end justify-between gap-4 border-b border-[#E2DDD5] pb-4">
-                <div>
-                  <p className="text-xs font-bold tracking-[0.16em] text-[#653819] uppercase">
-                    Client Endorsements
-                  </p>
-                  <h2
-                    id="executive-trust-heading"
-                    className="mt-1.5 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
-                  >
-                    Verified voices from South African business leaders.
-                  </h2>
-                </div>
-                <Link
-                  href="/experience"
-                  className="hidden items-center gap-1 text-xs font-bold text-[#FE5000] underline underline-offset-4 sm:inline-flex"
-                >
-                  <span>Full Track Record</span>
-                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
-                </Link>
-              </div>
-
-              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-                {TESTIMONIALS.slice(0, 2).map((item) => (
-                  <blockquote
-                    key={item.company}
-                    className="card-editorial flex flex-col justify-between rounded-2xl border border-[#E2DDD5] bg-white p-6"
-                  >
-                    <div>
-                      <Quote
-                        className="h-5 w-5 text-[#FE5000]"
-                        strokeWidth={1.8}
-                      />
-                      <p className="mt-3 font-display text-base font-bold leading-snug text-[#1C1E21]">
-                        &ldquo;{item.highlight}&rdquo;
-                      </p>
-                      <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563]">
-                        {item.quote}
-                      </p>
-                    </div>
-                    <footer className="mt-5 border-t border-[#E2DDD5] pt-3.5 text-xs">
-                      <span className="block font-bold text-[#1C1E21]">
-                        {item.author}
-                      </span>
-                      <span className="text-[#653819]">{item.company}</span>
-                    </footer>
-                  </blockquote>
-                ))}
-              </div>
-            </section>
+              Three structured ways to work with Old School.
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563] sm:text-base">
+              Select an engagement model below to pre-select it in the
+              partnership brief at the bottom of this page.
+            </p>
           </div>
 
-          {/* RIGHT: Sticky Direct Executive Brief Form */}
-          <section
-            id="partner-intake"
-            aria-labelledby="partner-form-heading"
-            className="scroll-mt-32 lg:col-span-5"
-          >
-            <div className="card-editorial rounded-2xl border-2 border-[#2C180B] bg-white p-6 sm:p-8 lg:sticky lg:top-28">
-              <div className="flex items-center justify-between gap-2 border-b border-[#E2DDD5] pb-4">
-                <span className="rounded-md bg-[#2C180B] px-3 py-1 text-xs font-bold tracking-[0.12em] text-white uppercase">
-                  Direct Leadership Brief
-                </span>
-                <a
-                  href={SITE_CONFIG.contact.phoneHref}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#653819] hover:text-[#FE5000]"
+          <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
+            {PARTNERSHIP_MODELS.map((model) => {
+              const isSelected = selectedModel === model.modelValue;
+              return (
+                <button
+                  key={model.id}
+                  type="button"
+                  onClick={() => setSelectedModel(model.modelValue)}
+                  aria-pressed={isSelected}
+                  className={`flex h-full flex-col justify-between rounded-2xl border p-6 text-left transition-all cursor-pointer sm:p-7 ${
+                    isSelected
+                      ? "border-[#C43B00] bg-white shadow-sm ring-1 ring-[#C43B00]"
+                      : "border-[#E2DDD5] bg-white hover:border-[#653819]/45"
+                  }`}
                 >
-                  <Phone className="h-3.5 w-3.5" strokeWidth={2} />
-                  <span>{SITE_CONFIG.contact.phoneDisplay}</span>
-                </a>
-              </div>
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DDD5] pb-3.5">
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg font-display text-sm font-extrabold text-white"
+                          style={{ backgroundColor: model.accent }}
+                        >
+                          {model.number}
+                        </span>
+                        <span className="text-[11px] font-bold tracking-[0.12em] text-[#653819] uppercase">
+                          {model.tag}
+                        </span>
+                      </div>
+                      {isSelected && (
+                        <span className="rounded-full bg-[#FFF1EA] px-2.5 py-0.5 text-[10px] font-bold text-[#A63100] uppercase">
+                          Selected
+                        </span>
+                      )}
+                    </div>
 
+                    <h3 className="mt-4 font-display text-xl font-bold text-[#1C1E21]">
+                      {model.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+                      {model.subtitle}
+                    </p>
+                  </div>
+
+                  <ul className="mt-5 space-y-2 border-t border-[#E2DDD5] pt-4">
+                    {model.bullets.map((bullet) => (
+                      <li
+                        key={bullet}
+                        className="flex items-start gap-2 text-xs font-medium leading-relaxed text-[#1C1E21]"
+                      >
+                        <Check
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                          style={{ color: model.accent }}
+                          strokeWidth={2.5}
+                        />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Real Client Endorsements — Full Width */}
+        <section aria-labelledby="executive-trust-heading">
+          <div className="flex items-end justify-between gap-4 border-b border-[#E2DDD5] pb-4">
+            <div>
+              <p className="text-xs font-bold tracking-[0.16em] text-[#653819] uppercase">
+                Client Endorsements
+              </p>
+              <h2
+                id="executive-trust-heading"
+                className="mt-1.5 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
+              >
+                Verified voices from South African business leaders.
+              </h2>
+            </div>
+            <Link
+              href="/experience"
+              className="hidden items-center gap-1 text-xs font-bold text-[#A63100] underline underline-offset-4 sm:inline-flex"
+            >
+              <span>Full Track Record</span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+            </Link>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {TESTIMONIALS.slice(0, 2).map((item) => (
+              <blockquote
+                key={item.company}
+                className="card-editorial flex flex-col justify-between rounded-2xl border border-[#E2DDD5] bg-white p-6 sm:p-7"
+              >
+                <div>
+                  <Quote className="h-5 w-5 text-[#C43B00]" strokeWidth={1.8} />
+                  <p className="mt-3 font-display text-lg font-bold leading-snug text-[#1C1E21]">
+                    &ldquo;{item.highlight}&rdquo;
+                  </p>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563]">
+                    {item.quote}
+                  </p>
+                </div>
+                <footer className="mt-5 border-t border-[#E2DDD5] pt-3.5 text-xs">
+                  <span className="block font-bold text-[#1C1E21]">
+                    {item.author}
+                  </span>
+                  <span className="text-[#653819]">{item.company}</span>
+                </footer>
+              </blockquote>
+            ))}
+          </div>
+        </section>
+
+        {/* FULL-WIDTH BOTTOM DIRECT LEADERSHIP BRIEF FORM */}
+        <section
+          id="partner-intake"
+          aria-labelledby="partner-form-heading"
+          className="scroll-mt-28"
+        >
+          <div className="rounded-3xl border border-[#E2DDD5] bg-white p-6 shadow-xs sm:p-10 lg:p-12">
+            <div className="border-b border-[#E2DDD5] pb-6">
+              <p className="text-xs font-bold tracking-[0.14em] text-[#653819] uppercase">
+                Direct Leadership Brief · 1 Business Day Response
+              </p>
               <h2
                 id="partner-form-heading"
-                className="mt-4 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
+                className="mt-1.5 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
               >
                 Discuss a Project or Partnership
               </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#4B5563]">
                 Your brief goes straight to{" "}
                 <strong className="text-[#1C1E21]">
                   {SITE_CONFIG.contact.founderName}
@@ -506,15 +554,51 @@ export function ItPartnershipsLandingClient() {
                 . Expect a direct response within one business day.
               </p>
 
-              <div className="mt-6">
-                <PartnerFundingForm
-                  key={selectedModel}
-                  defaultModel={selectedModel}
-                />
+              <div className="mt-4 flex flex-wrap gap-2">
+                {PARTNERSHIP_MODELS.map((model) => {
+                  const isSelected = selectedModel === model.modelValue;
+                  return (
+                    <button
+                      key={`form-pill-${model.id}`}
+                      type="button"
+                      onClick={() => setSelectedModel(model.modelValue)}
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                        isSelected
+                          ? "border-[#2C180B] bg-[#2C180B] text-white"
+                          : "border-[#E2DDD5] bg-[#F7F3EC] text-[#4B5563] hover:border-[#653819]/40 hover:text-[#1C1E21]"
+                      }`}
+                    >
+                      {model.tag}
+                    </button>
+                  );
+                })}
               </div>
             </div>
-          </section>
-        </div>
+
+            <div className="mt-7">
+              <PartnerFundingForm
+                key={selectedModel}
+                defaultModel={selectedModel}
+              />
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2DDD5] pt-4 text-xs text-[#4B5563]">
+              <span className="inline-flex items-center gap-1.5">
+                <Phone className="h-3.5 w-3.5 text-[#C43B00]" strokeWidth={2} />
+                <span>
+                  Prefer a direct call?{" "}
+                  <a
+                    href={SITE_CONFIG.contact.phoneHref}
+                    className="font-semibold text-[#1C1E21] underline decoration-[#653819]/35 underline-offset-4 hover:text-[#C43B00]"
+                  >
+                    {SITE_CONFIG.contact.phoneDisplay}
+                  </a>
+                </span>
+              </span>
+              <span>{SITE_CONFIG.contact.hours}</span>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

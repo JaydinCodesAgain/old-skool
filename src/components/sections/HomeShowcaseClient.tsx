@@ -27,6 +27,50 @@ const PRIMARY_ROUTES = [
   },
 ] as const;
 
+const ECOSYSTEM_PILLARS = [
+  {
+    number: "01",
+    eyebrow: "Business Development",
+    title: "Advisory, IT Systems & Funding Introductions",
+    who: "For South African SMEs, founders & corporate CSI partners",
+    summary:
+      "Hands-on commercial strategy, practical cloud & CRM workflows, and transparent introductions to third-party business lending partners.",
+    links: [
+      { label: "Explore Business Support", href: "/it-partnerships" },
+      { label: "Sponsor R.E.A.C.H. learners", href: "/it-partnerships#models" },
+    ],
+    accent: "#653819",
+  },
+  {
+    number: "02",
+    eyebrow: "Commercial Operations",
+    title: "Four Supervised Cape Town Service Crews",
+    who: "For homeowners, residential estates, landlords & businesses",
+    summary:
+      "Dependable local crews delivering garden & home maintenance, insured moves, garage clear-outs, and responsible waste & eWaste recycling.",
+    links: [
+      { label: "Old S Green", href: "/services/old-s-green" },
+      { label: "HOP n Drop", href: "/services/hop-n-drop" },
+      { label: "Garage Cleaning (GCWR)", href: "/services/gcwr" },
+      { label: "Waste & Recycling", href: "/services/waste-recycling" },
+    ],
+    accent: "#006747",
+  },
+  {
+    number: "03",
+    eyebrow: "Youth Development",
+    title: "Old School Academy & R.E.A.C.H. Programme",
+    who: "For local youth from Grade 10 upwards & parents",
+    summary:
+      "Structured practical business, trade, logistics, cleaning, and IT training paired with supervised real-world exposure inside our operating crews.",
+    links: [
+      { label: "Apply to the Academy", href: "/academy#apply" },
+      { label: "Browse training modules", href: "/courses" },
+    ],
+    accent: "#A63100",
+  },
+] as const;
+
 const FEATURED_QUOTE = TESTIMONIALS[1]; // Jean Beaumont, Essence Hair and Beauty
 const HERO_PHOTO = SITE_CONFIG.homeHeroPhoto;
 const LINK_FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#006747]";
@@ -92,8 +136,9 @@ export function HomeShowcaseClient() {
               Developing people.
             </span>
           </h1>
-          <p className="mt-5 max-w-[28rem] text-base leading-relaxed sm:text-lg">
-            We support businesses, provide local crews, and train young people in Cape Town.
+          <p className="mt-5 max-w-[32rem] text-base leading-relaxed sm:text-lg">
+            A connected Cape Town ecosystem uniting SME business support, four
+            supervised service crews, and practical youth skills training.
           </p>
         </div>
       </section>
@@ -130,6 +175,73 @@ export function HomeShowcaseClient() {
           })}
         </ul>
       </nav>
+
+      <section
+        aria-labelledby="home-ecosystem-overview-heading"
+        className="border-b border-[#DED8CD] bg-white"
+      >
+        <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-14 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold tracking-[0.15em] text-[#653819] uppercase">
+              One Connected Ecosystem
+            </p>
+            <h2
+              id="home-ecosystem-overview-heading"
+              className="mt-2 font-display text-2xl leading-tight font-extrabold text-[#1C1E21] sm:text-3xl"
+            >
+              Three interconnected divisions working under one roof.
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563] sm:text-base">
+              Commercial services fund and host live workplace training, while
+              business advisory and corporate partnerships help local enterprises
+              and Cape Town youth grow together.
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {ECOSYSTEM_PILLARS.map((pillar) => (
+              <article
+                key={pillar.number}
+                className="flex flex-col justify-between rounded-xl border border-[#E2DDD5] bg-[#F7F3EC]/60 p-6"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 border-b border-[#E2DDD5] pb-3">
+                    <span
+                      className="text-xs font-bold tracking-[0.14em] uppercase"
+                      style={{ color: pillar.accent }}
+                    >
+                      {pillar.number} · {pillar.eyebrow}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-xl font-bold text-[#1C1E21]">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs font-semibold text-[#653819]">
+                    {pillar.who}
+                  </p>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563]">
+                    {pillar.summary}
+                  </p>
+                </div>
+
+                <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#E2DDD5] pt-4">
+                  {pillar.links.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`inline-flex min-h-9 items-center gap-1 text-xs font-bold underline decoration-current/40 underline-offset-4 transition-colors hover:decoration-current ${LINK_FOCUS}`}
+                      style={{ color: pillar.accent }}
+                    >
+                      <span>{item.label}</span>
+                      <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                    </Link>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section
         aria-labelledby="home-proof-heading"

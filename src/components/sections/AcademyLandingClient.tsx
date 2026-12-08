@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowDown,
   ArrowRight,
@@ -19,16 +19,18 @@ import {
   Clock,
   GraduationCap,
   Handshake,
-  MapPin,
   MessageCircle,
-  ShieldCheck,
 } from "lucide-react";
 import { COURSES, type CourseTrack } from "@/data/courses";
 import { SITE_CONFIG } from "@/data/site-config";
 import { trackEvent } from "@/lib/analytics";
-import { BrandLogo } from "@/components/ui/BrandLogo";
 import { LearnerApplicationForm } from "@/components/forms/IntakeForms";
-import { SPRING_PHYSICS } from "@/components/motion/MotionPrimitives";
+import {
+  EDITORIAL_EASE,
+  MaskedTextLines,
+  SPRING_PHYSICS,
+  ScrollParallaxMedia,
+} from "@/components/motion/MotionPrimitives";
 
 const VALUE_PILLARS = [
   {
@@ -63,34 +65,34 @@ const VALUE_PILLARS = [
 const PROGRAMME_OVERVIEW = [
   {
     icon: GraduationCap,
-    title: "Eligibility & Entry",
+    title: "Eligibility & Enrolment Requirements",
     detail:
-      "Open to motivated local learners from Std 8 / Grade 10 upwards (including Grade 11, Matric, and post-school youth). Parent or guardian consent is required for applicants under 18.",
+      "Open to motivated local learners from Grade 10 upwards (including Grade 11, Matric, and post-school youth). No CV is required online; parent or legal guardian details and verified consent are required before enrolment for applicants under 18.",
   },
   {
     icon: Calendar,
-    title: "Delivery & Intake Dates",
+    title: "Duration, Schedules & Intakes",
     detail:
-      "Delivered in Cape Town through structured practical workshops combined with supervised field exposure. Upcoming cohort dates and daily schedules are confirmed upon application.",
+      "Individual practical modules run over 2 to 4 weeks across workshops and supervised site rotations in Cape Town. Exact upcoming intake dates and daily training schedules are confirmed directly by our coordinator upon application.",
   },
   {
     icon: Award,
     title: "Fees, Sponsorships & Completion",
     detail:
-      "Programme fee structures, sponsored cohort seats, and completion documentation are confirmed per intake cycle. Speak with our team regarding corporate CSI seat sponsorships.",
+      "Programme fee structures and available corporate CSI-sponsored seats are confirmed per intake cycle before enrolment. Learners receive Old School completion documentation reflecting completed modules and practical hours (confirm any formal accreditation requirements directly with our team).",
   },
   {
     icon: Briefcase,
-    title: "Practical Work Placements",
+    title: "Training vs. Placement & Employment",
     detail:
-      "Eligible learners gain supervised real-world experience inside Old School subsidiaries. Placements are conditional on attendance, conduct, assessment readiness, and active project schedules.",
+      "Structured training and practical assessment prepare learners for supervised workplace exposure inside Old School subsidiaries (subject to attendance, conduct, assessment readiness, and active project schedules). Training and supervised placement build experience and references, but do not constitute guaranteed permanent employment.",
   },
 ];
 
 const ELIGIBILITY_ITEMS = [
   {
     id: "grade",
-    label: "Completed Std 8 / Grade 10, Grade 11, Matric, or post-school",
+    label: "Completed Grade 10, Grade 11, Matric, or post-school",
     detail: "No university degree or expensive prior qualification required to begin.",
   },
   {
@@ -171,14 +173,45 @@ const TRACK_TABS: Array<{
   },
 ];
 
+const TRACK_TO_FORM_OPTION: Record<Exclude<CourseTrack, "All Tracks">, string> = {
+  "Business Dev": "Business Dev & Work Readiness",
+  "Agriculture (Old S Green)": "Agriculture & Maintenance (Old S Green)",
+  "Logistics (HOP n Drop)": "Logistics & Moving (HOP n Drop)",
+  "Cleaning Operations": "Cleaning & Recycling Operations (GCWR)",
+  "IT Basics": "IT Basics & Digital Support",
+};
+
+function resolveInitialTrack(
+  raw?: string
+): Exclude<CourseTrack, "All Tracks"> {
+  const val = (raw || "").trim().toLowerCase();
+  if (val.includes("agri") || val.includes("green")) {
+    return "Agriculture (Old S Green)";
+  }
+  if (val.includes("log") || val.includes("hop")) {
+    return "Logistics (HOP n Drop)";
+  }
+  if (val.includes("clean") || val.includes("gcwr") || val.includes("waste")) {
+    return "Cleaning Operations";
+  }
+  if (val.includes("it") || val.includes("digital")) {
+    return "IT Basics";
+  }
+  return "Business Dev";
+}
+
 const ACADEMY_FAQS = [
   {
     q: "Do I need Matric to apply for the Old School Academy?",
-    a: "No. The Academy welcomes motivated local learners from Std 8 / Grade 10 upwards, including Grade 11, Matric, and post-school youth.",
+    a: "No. The Academy welcomes motivated local learners from Grade 10 upwards, including Grade 11, Matric, and post-school youth.",
   },
   {
-    q: "Is training classroom-only or will learners do practical work?",
-    a: "Training is built around practical execution. Tracks connect to supervised, real-world exposure inside Old School's active operating crews — Old S Green, HOP n Drop, GCWR Cleaning, and SME IT teams — subject to attendance and project availability.",
+    q: "What is the difference between training, supervised work experience, and employment?",
+    a: "Learners begin with structured practical training and skills assessment. Learners who meet attendance, safety, and assessment standards may be activated into supervised practical work alongside Old School crews (Old S Green, HOP n Drop, GCWR, or IT teams) as client projects allow. While strong performers can build references and progress toward ongoing roles or independent work, enrolment does not guarantee permanent employment.",
+  },
+  {
+    q: "How long do modules run, and what about fees or sponsorships?",
+    a: "Individual practical modules typically span 2 to 4 weeks. Upcoming intake dates, daily schedules, any applicable fees, and corporate-sponsored seat availability are confirmed directly by our R.E.A.C.H. coordinator before you commit to enrolment.",
   },
   {
     q: "How does the Academy connect to R.E.A.C.H.?",
@@ -186,18 +219,27 @@ const ACADEMY_FAQS = [
   },
   {
     q: "Can a parent or guardian apply on behalf of an under-18 learner?",
-    a: "Yes. Parents and guardians are encouraged to get involved. For applicants under 18, parent or guardian contact details and consent are collected as part of the application process.",
+    a: "Yes. Parents and guardians are encouraged to get involved. For applicants under 18, parent or legal guardian contact details and explicit consent are required, and our coordinator verifies consent directly with the guardian before enrolment proceeds.",
   },
   {
     q: "How can a business sponsor learners or partner with the Academy?",
-    a: "Businesses and CSI teams can fund learner seats, co-deliver skills workshops, or book our operating subsidiaries to generate live work hours. Visit our IT & Partnerships page or contact Charles Carstens directly.",
+    a: "Businesses and CSI teams can fund learner seats, co-deliver skills workshops, or book our operating subsidiaries to generate live work hours. Visit our Business Support page or contact Charles Carstens directly.",
   },
 ];
 
-export function AcademyLandingClient() {
+export function AcademyLandingClient({
+  initialTrackParam,
+}: {
+  initialTrackParam?: string;
+}) {
+  const prefersReduced = useReducedMotion();
+  const initialTrack = resolveInitialTrack(initialTrackParam);
   const [selectedTrack, setSelectedTrack] = useState<
     Exclude<CourseTrack, "All Tracks">
-  >("Business Dev");
+  >(initialTrack);
+  const [formTrack, setFormTrack] = useState<string>(
+    TRACK_TO_FORM_OPTION[initialTrack]
+  );
   const [checkedEligibility, setCheckedEligibility] = useState<string[]>([
     "grade",
     "local",
@@ -218,138 +260,131 @@ export function AcademyLandingClient() {
 
   return (
     <div className="bg-[#F8F5F0] text-[#1C1E21]">
-      {/* 1. BUSINESS-ORIENTED, MARKETING-FOCUSED HERO WITH AUTHENTIC PHOTOGRAPHY */}
-      <section className="relative overflow-hidden border-b border-[#653819]/20 bg-[#1E1108] text-[#F8F5F0]">
+      {/* 1. FULL-WIDTH PHOTOGRAPHIC HERO BANNER WITH PARALLAX */}
+      <section
+        aria-labelledby="academy-hero-heading"
+        className="relative isolate flex min-h-[460px] w-full items-end overflow-hidden border-b border-[#653819]/25 bg-[#1E1108] text-[#F8F5F0] sm:min-h-[520px] lg:min-h-[560px]"
+      >
+        <ScrollParallaxMedia
+          strength={18}
+          disableOnMobile
+          className="absolute inset-0 z-0 h-full w-full"
+        >
+          <Image
+            src="/images/reach-community.jpg"
+            alt="Old School Business Development Academy learners and community training in Cape Town"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[66%_28%] sm:object-[60%_28%]"
+          />
+        </ScrollParallaxMedia>
+
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-35"
-          style={{
-            background:
-              "radial-gradient(circle at 78% 22%, rgba(254,80,0,0.42) 0%, rgba(30,17,8,0) 58%)",
-          }}
+          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-[#1A0F07]/95 via-[#1A0F07]/76 to-[#1A0F07]/28 md:bg-gradient-to-r md:from-[#1A0F07]/95 md:via-[#1A0F07]/75 md:via-56% md:to-[#1A0F07]/20"
         />
-        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#FE5000]/45 bg-[#FE5000]/15 px-3.5 py-1 text-xs font-bold tracking-[0.14em] text-[#FFB88C] uppercase">
-                <span>Old School Business Development Academy · Cape Town</span>
-              </div>
 
-              <h1 className="mt-5 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.35rem]">
-                Developing practical talent.{" "}
-                <span className="text-[#FE5000]">Building sustainable businesses.</span>
-              </h1>
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+          <div className="max-w-2xl">
+            <motion.p
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
+              className="inline-flex items-center gap-2.5 text-xs font-bold tracking-[0.16em] text-[#FFB085] uppercase"
+            >
+              <span aria-hidden="true" className="h-[2px] w-7 bg-[#FE5000]" />
+              <span>Old School Business Development Academy · Cape Town</span>
+            </motion.p>
 
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#F8F5F0]/80 sm:text-lg">
-                Bridging the gap between local potential and real workplace readiness. Our Academy
-                equips Cape Town youth from{" "}
-                <strong className="font-semibold text-white">Std 8 / Grade 10+</strong> with
-                industry-aligned business, trade, logistics, and digital skills — backed by live
-                operational crews and corporate R.E.A.C.H. partnerships.
-              </p>
+            <h1
+              id="academy-hero-heading"
+              className="mt-4 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.4rem]"
+            >
+              <MaskedTextLines
+                delayStart={0.08}
+                lines={[
+                  <span key="ac1">Developing practical talent.</span>,
+                  <span key="ac2" className="text-[#FF8A4C]">
+                    Building sustainable businesses.
+                  </span>,
+                ]}
+              />
+            </h1>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <a
-                  href="#apply"
-                  className="btn-sheen inline-flex min-h-12 items-center gap-2 rounded-full bg-[#FE5000] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#FE5000]/25 transition-colors hover:bg-[#DC4400] sm:text-base"
-                >
-                  <span>Apply for Next Intake</span>
-                  <ArrowDown className="h-4 w-4" strokeWidth={2.2} />
-                </a>
+            <motion.p
+              initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.24, ease: EDITORIAL_EASE }}
+              className="mt-4 max-w-xl text-base leading-relaxed text-[#F8F5F0]/90 sm:text-lg"
+            >
+              Bridging the gap between local potential and real workplace readiness. Our Academy
+              equips Cape Town youth from{" "}
+              <strong className="font-semibold text-white">Grade 10+</strong> with
+              industry-aligned business, trade, logistics, and digital skills — backed by live
+              operational crews and corporate R.E.A.C.H. partnerships.
+            </motion.p>
 
-                <Link
-                  href="/it-partnerships"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:bg-white hover:text-[#1E1108]"
-                >
-                  <Handshake className="h-4 w-4" strokeWidth={2} />
-                  <span>Sponsor a Cohort</span>
-                </Link>
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.34, ease: EDITORIAL_EASE }}
+              className="mt-7 flex flex-wrap items-center gap-3"
+            >
+              <a
+                href="#apply"
+                className="btn-sheen btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C43B00] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-colors hover:bg-[#A63100] sm:text-base"
+              >
+                <span>Apply for Next Intake</span>
+                <ArrowDown className="h-4 w-4" strokeWidth={2.2} />
+              </a>
 
-                <Link
-                  href="/courses"
-                  onClick={() =>
-                    trackEvent("course_platform_entry", {
-                      sourcePage: "/academy",
-                      trackFilter: "All Tracks",
-                    })
-                  }
-                  className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold text-[#FFB88C] underline underline-offset-4 hover:text-white"
-                >
-                  <span>Browse {COURSES.length} Modules</span>
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
-                </Link>
-              </div>
+              <Link
+                href="/it-partnerships"
+                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full border border-white/40 bg-[#1A0F07]/45 px-6 py-3 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:border-white hover:bg-white hover:text-[#1E1108]"
+              >
+                <Handshake className="h-4 w-4" strokeWidth={2} />
+                <span>Sponsor a Cohort</span>
+              </Link>
 
-              {/* 4 Key Credibility Facts */}
-              <div className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {[
-                  { k: "Entry Point", v: "Std 8 / Grade 10+" },
-                  { k: "Curriculum", v: "5 Career Tracks" },
-                  { k: "Live Exposure", v: "4 Operating Crews" },
-                  { k: "Framework", v: "5-Stage R.E.A.C.H." },
-                ].map((item) => (
-                  <div
-                    key={item.k}
-                    className="rounded-2xl border border-white/12 bg-white/[0.06] px-4 py-3 backdrop-blur-xs"
-                  >
-                    <p className="text-[10px] font-bold tracking-[0.12em] text-[#FFB88C] uppercase">
-                      {item.k}
-                    </p>
-                    <p className="mt-0.5 text-sm font-bold text-white">{item.v}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Right: Editorial Photo Showcase */}
-            <div className="lg:col-span-5">
-              <div className="rounded-3xl border border-white/15 bg-white/[0.06] p-3 shadow-2xl">
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl">
-                  <Image
-                    src="/images/reach-community.jpg"
-                    alt="Old School Business Development Academy learners and community training in Cape Town"
-                    fill
-                    priority
-                    sizes="(min-width: 1024px) 480px, 100vw"
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1E1108]/70 via-transparent to-transparent" />
-                  <div className="absolute top-3 right-3 rounded-xl bg-white px-2.5 py-1.5 shadow-md">
-                    <BrandLogo
-                      variant="reach"
-                      className="h-9 w-auto"
-                      imgClassName="h-9 w-auto"
-                    />
-                  </div>
-                  <div className="absolute right-4 bottom-3.5 left-4">
-                    <p className="text-[11px] font-bold tracking-[0.12em] text-[#FFB88C] uppercase">
-                      R.E.A.C.H. Empowerment Engine
-                    </p>
-                    <p className="mt-0.5 text-xs font-medium text-white/95">
-                      Recruit Locally · Equip · Activate · Create Earning · Hand Value Back
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 text-[#1C1E21]">
-                  <div>
-                    <p className="font-display text-sm font-bold text-[#1C1E21]">
-                      Real Skills. Real Supervision. Real Pathways.
-                    </p>
-                    <p className="text-xs text-[#4B5563]">
-                      Serving learners, families &amp; CSI partners in Cape Town
-                    </p>
-                  </div>
-                  <Link
-                    href="/reach"
-                    className="shrink-0 rounded-full bg-[#FFF1EA] px-3 py-1.5 text-xs font-bold text-[#FE5000] transition-colors hover:bg-[#FE5000] hover:text-white"
-                  >
-                    R.E.A.C.H. →
-                  </Link>
-                </div>
-              </div>
-            </div>
+              <Link
+                href="/courses"
+                onClick={() =>
+                  trackEvent("course_platform_entry", {
+                    sourcePage: "/academy",
+                    trackFilter: "All Tracks",
+                  })
+                }
+                className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold text-[#FFB88C] underline underline-offset-4 hover:text-white"
+              >
+                <span>Browse {COURSES.length} Modules</span>
+                <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+              </Link>
+            </motion.div>
           </div>
+        </div>
+      </section>
+
+      {/* KEY CREDIBILITY STRIP */}
+      <section aria-label="Academy highlights" className="border-b border-[#E2DDD5] bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:divide-x sm:divide-[#E2DDD5]">
+            {[
+              { k: "Entry Point", v: "Grade 10+" },
+              { k: "Curriculum", v: "5 Career Tracks" },
+              { k: "Live Exposure", v: "4 Operating Crews" },
+              { k: "Framework", v: "5-Stage R.E.A.C.H." },
+            ].map((item, idx) => (
+              <div key={item.k} className={idx > 0 ? "sm:pl-5" : ""}>
+                <dt className="text-[11px] font-bold tracking-[0.12em] text-[#653819] uppercase">
+                  {item.k}
+                </dt>
+                <dd className="mt-0.5 font-display text-base font-bold text-[#1C1E21]">
+                  {item.v}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -377,35 +412,45 @@ export function AcademyLandingClient() {
           </div>
 
           <div className="mt-9 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {VALUE_PILLARS.map((pillar) => (
-              <article
+            {VALUE_PILLARS.map((pillar, idx) => (
+              <motion.div
                 key={pillar.title}
-                className="group flex flex-col overflow-hidden rounded-3xl border border-[#E2DDD5] bg-[#F8F5F0]/60 transition-all hover:-translate-y-1 hover:bg-white hover:shadow-lg"
+                initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: 0.58,
+                  delay: idx * 0.08,
+                  ease: EDITORIAL_EASE,
+                }}
+                className="group h-full"
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden">
-                  <Image
-                    src={pillar.image}
-                    alt={pillar.imageAlt}
-                    fill
-                    sizes="(min-width: 768px) 33vw, 100vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <span
-                    className="absolute top-3 left-3 rounded-full px-3 py-1 text-[11px] font-bold tracking-wider text-white uppercase shadow-xs"
-                    style={{ backgroundColor: pillar.accent }}
-                  >
-                    {pillar.tag}
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <h3 className="font-display text-xl font-bold text-[#1C1E21]">
-                    {pillar.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
-                    {pillar.description}
-                  </p>
-                </div>
-              </article>
+                <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#E2DDD5] bg-[#F8F5F0]/60 transition-[transform,box-shadow,background-color] duration-300 ease-out group-hover:-translate-y-1 group-hover:bg-white group-hover:shadow-lg">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden">
+                    <Image
+                      src={pillar.image}
+                      alt={pillar.imageAlt}
+                      fill
+                      sizes="(min-width: 768px) 33vw, 100vw"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    />
+                    <span
+                      className="absolute top-3 left-3 rounded-full px-3 py-1 text-[11px] font-bold tracking-wider text-white uppercase shadow-xs"
+                      style={{ backgroundColor: pillar.accent }}
+                    >
+                      {pillar.tag}
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
+                    <h3 className="font-display text-xl font-bold text-[#1C1E21]">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+                      {pillar.description}
+                    </p>
+                  </div>
+                </article>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -569,6 +614,9 @@ export function AcademyLandingClient() {
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2DDD5] pt-5">
                   <a
                     href="#apply"
+                    onClick={() =>
+                      setFormTrack(TRACK_TO_FORM_OPTION[activeTrackMeta.track])
+                    }
                     className="btn-sheen inline-flex min-h-11 items-center gap-2 rounded-full bg-[#C43B00] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#A63100]"
                   >
                     <span>Apply for {activeTrackMeta.short}</span>
@@ -576,7 +624,7 @@ export function AcademyLandingClient() {
                   </a>
                   <Link
                     href="/reach"
-                    className="text-xs font-bold text-[#653819] underline underline-offset-4 hover:text-[#FE5000]"
+                    className="text-xs font-bold text-[#653819] underline underline-offset-4 hover:text-[#C43B00]"
                   >
                     See the 5-stage R.E.A.C.H. model →
                   </Link>
@@ -668,225 +716,217 @@ export function AcademyLandingClient() {
         </div>
       </section>
 
-      {/* 5. LEARNER JOURNEY + ELIGIBILITY + FAQ + STANDARD APPLICATION PANEL */}
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Left Column: 3-Step Learner Journey, Eligibility Self-Check & FAQ */}
-          <div className="space-y-12 lg:col-span-7">
-            {/* 3-Step Learner Journey */}
-            <section aria-labelledby="learner-journey-heading">
-              <p className="text-xs font-bold tracking-[0.16em] text-[#006747] uppercase">
-                03 — How Enrolment Works
-              </p>
-              <h2
-                id="learner-journey-heading"
-                className="mt-2 font-display text-3xl font-extrabold text-[#1C1E21]"
-              >
-                From application to live work in three clear steps.
-              </h2>
-
-              <ol className="mt-6 space-y-3.5">
-                {[
-                  {
-                    step: "01",
-                    title: "Submit Your Application & Friendly Check-In",
-                    desc: "Complete the short application form on this page (no CV required). Our coordinator contacts you via WhatsApp or phone to confirm upcoming intake dates and guardian details where needed.",
-                    accent: "#653819",
-                  },
-                  {
-                    step: "02",
-                    title: "Hands-On Skills & Commercial Readiness",
-                    desc: "Develop practical trade, logistics, cleaning, business, or IT foundations alongside supportive mentors focused on safety, reliability, and client care.",
-                    accent: "#FE5000",
-                  },
-                  {
-                    step: "03",
-                    title: "Supervised Activation on Real Client Jobs",
-                    desc: "Apply your skills on live Cape Town projects with Old S Green, HOP n Drop, GCWR, or IT teams — building real references and earning pathways.",
-                    accent: "#006747",
-                  },
-                ].map((item) => (
-                  <li
-                    key={item.step}
-                    className="flex items-start gap-4 rounded-2xl border border-[#E2DDD5] bg-white p-5 shadow-2xs"
-                  >
-                    <span
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-lg font-extrabold text-white"
-                      style={{ backgroundColor: item.accent }}
-                    >
-                      {item.step}
-                    </span>
-                    <div>
-                      <h3 className="font-display text-xl font-bold text-[#1C1E21]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            {/* Interactive Eligibility Self-Check */}
-            <section aria-labelledby="eligibility-heading">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold tracking-[0.16em] text-[#653819] uppercase">
-                    04 — Quick Self-Check
-                  </p>
-                  <h2
-                    id="eligibility-heading"
-                    className="mt-1 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
-                  >
-                    Are you ready to apply?
-                  </h2>
-                </div>
-                <span className="rounded-full border border-[#006747] bg-[#E6F2EE] px-3.5 py-1 text-xs font-bold text-[#006747]">
-                  {checkedEligibility.length}/{ELIGIBILITY_ITEMS.length} Ready
-                </span>
-              </div>
-
-              <div className="mt-4 space-y-2.5">
-                {ELIGIBILITY_ITEMS.map((item) => {
-                  const isChecked = checkedEligibility.includes(item.id);
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => toggleEligibility(item.id)}
-                      className={`flex min-h-14 w-full items-start gap-3 rounded-2xl border p-4 text-left transition-colors cursor-pointer ${
-                        isChecked
-                          ? "border-[#006747] bg-[#E6F2EE]/55"
-                          : "border-[#E2DDD5] bg-white hover:border-[#653819]"
-                      }`}
-                    >
-                      {isChecked ? (
-                        <CheckCircle2
-                          className="mt-0.5 h-5 w-5 shrink-0 text-[#006747]"
-                          strokeWidth={2}
-                        />
-                      ) : (
-                        <Circle
-                          className="mt-0.5 h-5 w-5 shrink-0 text-[#4B5563]/50"
-                          strokeWidth={1.8}
-                        />
-                      )}
-                      <div>
-                        <span className="block text-sm font-bold text-[#1C1E21]">
-                          {item.label}
-                        </span>
-                        <span className="mt-0.5 block text-xs text-[#4B5563]">
-                          {item.detail}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Straightforward FAQ Accordion */}
-            <section aria-labelledby="academy-faq-heading">
-              <p className="text-xs font-bold tracking-[0.16em] text-[#FE5000] uppercase">
-                05 — Common Questions
-              </p>
-              <h2
-                id="academy-faq-heading"
-                className="mt-1 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
-              >
-                Frequently Asked Questions
-              </h2>
-
-              <div className="mt-4 divide-y divide-[#E2DDD5] overflow-hidden rounded-2xl border border-[#E2DDD5] bg-white">
-                {ACADEMY_FAQS.map((faq, idx) => {
-                  const isOpen = openFaq === idx;
-                  return (
-                    <div key={faq.q}>
-                      <button
-                        type="button"
-                        aria-expanded={isOpen}
-                        onClick={() => setOpenFaq(isOpen ? null : idx)}
-                        className="flex min-h-13 w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-[#1C1E21] hover:bg-[#F8F5F0] cursor-pointer sm:text-base"
-                      >
-                        <span>{faq.q}</span>
-                        <ChevronDown
-                          className={`h-4 w-4 shrink-0 text-[#653819] transition-transform ${
-                            isOpen ? "rotate-180 text-[#FE5000]" : ""
-                          }`}
-                          strokeWidth={2}
-                        />
-                      </button>
-                      {isOpen && (
-                        <div className="border-t border-[#E2DDD5]/70 bg-[#F8F5F0]/60 px-5 py-4 text-sm leading-relaxed text-[#4B5563]">
-                          {faq.a}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
+      {/* 5. LEARNER JOURNEY + ELIGIBILITY + FAQ + FULL-WIDTH BOTTOM APPLICATION FORM */}
+      <div className="mx-auto max-w-7xl space-y-16 px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        {/* 3-Step Learner Journey — Clean Full-Width 3-Column Row */}
+        <section aria-labelledby="learner-journey-heading">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold tracking-[0.16em] text-[#006747] uppercase">
+              How Enrolment Works
+            </p>
+            <h2
+              id="learner-journey-heading"
+              className="mt-2 font-display text-3xl font-extrabold text-[#1C1E21]"
+            >
+              From application to live work in three clear steps.
+            </h2>
           </div>
 
-          {/* Right Column: Clean Standard Application Panel */}
-          <section
-            id="apply"
-            aria-labelledby="apply-form-heading"
-            className="scroll-mt-28 lg:col-span-5"
-          >
-            <div className="overflow-hidden rounded-3xl border-2 border-[#FE5000] bg-white shadow-lg lg:sticky lg:top-28">
-              <div className="flex items-center justify-between gap-2 bg-[#2C180B] px-6 py-4 text-white">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.12em] text-[#FFB88C] uppercase">
-                  <ShieldCheck className="h-4 w-4 text-[#FE5000]" />
-                  <span>Learner Application</span>
-                </span>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-white/85">
-                  <MapPin className="h-3.5 w-3.5 text-[#FE5000]" strokeWidth={2} />
-                  Cape Town
-                </span>
-              </div>
-
-              <div className="p-6 sm:p-8">
-                <h2
-                  id="apply-form-heading"
-                  className="font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
+          <ol className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {[
+              {
+                step: "01",
+                title: "Submit Your Application & Friendly Check-In",
+                desc: "Complete the short application form below (no CV required). Our coordinator contacts you via WhatsApp or phone to confirm upcoming intake dates and guardian details where needed.",
+                accent: "#653819",
+              },
+              {
+                step: "02",
+                title: "Hands-On Skills & Commercial Readiness",
+                desc: "Develop practical trade, logistics, cleaning, business, or IT foundations alongside supportive mentors focused on safety, reliability, and client care.",
+                accent: "#C43B00",
+              },
+              {
+                step: "03",
+                title: "Supervised Activation on Real Client Jobs",
+                desc: "Apply your skills on live Cape Town projects with Old S Green, HOP n Drop, GCWR, or IT teams — building real references and earning pathways.",
+                accent: "#006747",
+              },
+            ].map((item) => (
+              <li
+                key={item.step}
+                className="flex flex-col rounded-2xl border border-[#E2DDD5] bg-white p-6 shadow-2xs"
+              >
+                <span
+                  className="flex h-10 w-10 items-center justify-center rounded-xl font-display text-base font-extrabold text-white"
+                  style={{ backgroundColor: item.accent }}
                 >
-                  Apply for the Next Intake
-                </h2>
-                <p className="mt-1.5 text-sm text-[#4B5563]">
-                  Takes two minutes. No CV needed — our R.E.A.C.H. coordinator will reach out via
-                  WhatsApp or phone.
+                  {item.step}
+                </span>
+                <h3 className="mt-4 font-display text-xl font-bold text-[#1C1E21]">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+                  {item.desc}
                 </p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-                <div className="mt-6">
-                  <LearnerApplicationForm compact />
-                </div>
-
-                <div className="mt-5 border-t border-[#E2DDD5] pt-4 text-center">
-                  <p className="text-xs text-[#4B5563]">
-                    Have a question before applying?
-                  </p>
-                  <a
-                    href={SITE_CONFIG.contact.whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() =>
-                      trackEvent("whatsapp_cta_click", {
-                        sourcePage: "/academy#apply",
-                      })
-                    }
-                    className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#006747] bg-[#E6F2EE] px-4 py-2 text-sm font-bold text-[#006747] transition-colors hover:bg-[#006747] hover:text-white"
-                  >
-                    <MessageCircle className="h-4 w-4" strokeWidth={2} />
-                    <span>WhatsApp Our Coordinator</span>
-                  </a>
-                </div>
+        {/* Eligibility Self-Check + FAQ Side-by-Side */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <section
+            aria-labelledby="eligibility-heading"
+            className="lg:col-span-5"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold tracking-[0.16em] text-[#653819] uppercase">
+                  Quick Self-Check
+                </p>
+                <h2
+                  id="eligibility-heading"
+                  className="mt-1 font-display text-2xl font-extrabold text-[#1C1E21]"
+                >
+                  Are you ready to apply?
+                </h2>
               </div>
+              <span className="shrink-0 rounded-full border border-[#006747] bg-[#E6F2EE] px-3 py-1 text-xs font-bold text-[#006747]">
+                {checkedEligibility.length}/{ELIGIBILITY_ITEMS.length} Ready
+              </span>
+            </div>
+
+            <div className="mt-4 space-y-2.5">
+              {ELIGIBILITY_ITEMS.map((item) => {
+                const isChecked = checkedEligibility.includes(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => toggleEligibility(item.id)}
+                    className={`flex min-h-14 w-full items-start gap-3 rounded-2xl border p-4 text-left transition-colors cursor-pointer ${
+                      isChecked
+                        ? "border-[#006747] bg-[#E6F2EE]/55"
+                        : "border-[#E2DDD5] bg-white hover:border-[#653819]"
+                    }`}
+                  >
+                    {isChecked ? (
+                      <CheckCircle2
+                        className="mt-0.5 h-5 w-5 shrink-0 text-[#006747]"
+                        strokeWidth={2}
+                      />
+                    ) : (
+                      <Circle
+                        className="mt-0.5 h-5 w-5 shrink-0 text-[#4B5563]/50"
+                        strokeWidth={1.8}
+                      />
+                    )}
+                    <div>
+                      <span className="block text-sm font-bold text-[#1C1E21]">
+                        {item.label}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-[#4B5563]">
+                        {item.detail}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section
+            aria-labelledby="academy-faq-heading"
+            className="lg:col-span-7"
+          >
+            <p className="text-xs font-bold tracking-[0.16em] text-[#A63100] uppercase">
+              Common Questions
+            </p>
+            <h2
+              id="academy-faq-heading"
+              className="mt-1 font-display text-2xl font-extrabold text-[#1C1E21]"
+            >
+              Frequently Asked Questions
+            </h2>
+
+            <div className="mt-4 divide-y divide-[#E2DDD5] overflow-hidden rounded-2xl border border-[#E2DDD5] bg-white">
+              {ACADEMY_FAQS.map((faq, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={faq.q}>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      className="flex min-h-13 w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-[#1C1E21] hover:bg-[#F8F5F0] cursor-pointer sm:text-base"
+                    >
+                      <span>{faq.q}</span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-[#653819] transition-transform ${
+                          isOpen ? "rotate-180 text-[#C43B00]" : ""
+                        }`}
+                        strokeWidth={2}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="border-t border-[#E2DDD5]/70 bg-[#F8F5F0]/60 px-5 py-4 text-sm leading-relaxed text-[#4B5563]">
+                        {faq.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </section>
         </div>
+
+        {/* FULL-WIDTH BOTTOM LEARNER APPLICATION FORM */}
+        <section
+          id="apply"
+          aria-labelledby="apply-form-heading"
+          className="scroll-mt-28"
+        >
+          <div className="rounded-3xl border border-[#E2DDD5] bg-white p-6 shadow-xs sm:p-10 lg:p-12">
+            <div className="border-b border-[#E2DDD5] pb-6">
+              <p className="text-xs font-bold tracking-[0.14em] text-[#653819] uppercase">
+                Learner Application · Cape Town
+              </p>
+              <h2
+                id="apply-form-heading"
+                className="mt-1.5 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
+              >
+                Apply for the Next Intake
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#4B5563]">
+                Takes two minutes. No CV needed — our R.E.A.C.H. coordinator
+                will reach out via WhatsApp or phone within 1 business day.
+              </p>
+            </div>
+
+            <div className="mt-7">
+              <LearnerApplicationForm defaultTrack={formTrack} />
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2DDD5] pt-4 text-xs text-[#4B5563]">
+              <span>Have a question before applying?</span>
+              <a
+                href={SITE_CONFIG.contact.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent("whatsapp_cta_click", {
+                    sourcePage: "/academy#apply",
+                  })
+                }
+                className="inline-flex items-center gap-1.5 font-bold text-[#006747] underline decoration-[#006747]/40 underline-offset-4 hover:text-[#1C1E21]"
+              >
+                <MessageCircle className="h-4 w-4" strokeWidth={2} />
+                <span>WhatsApp Our Coordinator</span>
+              </a>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

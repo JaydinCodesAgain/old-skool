@@ -11,6 +11,9 @@ import {
   Send,
   MessageCircle,
   Sparkles,
+  ShieldCheck,
+  ImagePlus,
+  X,
 } from "lucide-react";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { trackEvent } from "@/lib/analytics";
@@ -18,6 +21,7 @@ import { SITE_CONFIG } from "@/data/site-config";
 import { SPRING_PHYSICS } from "@/components/motion/MotionPrimitives";
 import { z } from "zod";
 import {
+  LEARNER_TRACK_OPTIONS,
   learnerApplicationSchema,
   generalContactSchema,
   type LearnerFormData,
@@ -54,15 +58,19 @@ async function submitToApi(payload: Record<string, unknown>): Promise<{
 }
 
 const inputBase =
-  "w-full min-h-11 rounded-sm border border-[#E2DDD5] bg-[#F8F5F0]/70 px-3.5 py-2.5 text-sm text-[#1C1E21] placeholder:text-[#4B5563]/65 transition-colors focus:border-[#FE5000] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FE5000]/20";
+  "w-full min-h-11 rounded-lg border border-[#D8D1C6] bg-white px-3.5 py-2.5 text-sm text-[#1C1E21] placeholder:text-[#6B7280]/75 shadow-2xs transition-colors focus:border-[#C43B00] focus:outline-none focus:ring-2 focus:ring-[#C43B00]/15";
 
-const labelBase = "block text-xs font-bold tracking-[0.08em] text-[#1C1E21] uppercase mb-1.5";
+const labelBase = "block text-xs font-semibold text-[#2C180B] mb-1.5";
 
-function FieldError({ message }: { message?: string }) {
+function FieldError({ message, id }: { message?: string; id?: string }) {
   if (!message) return null;
   return (
-    <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-[#DC4400]">
-      <AlertCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+    <p
+      id={id}
+      role="alert"
+      className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#B83200]"
+    >
+      <AlertCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
       <span>{message}</span>
     </p>
   );
@@ -71,14 +79,20 @@ function FieldError({ message }: { message?: string }) {
 function SuccessPanel({
   title,
   message,
+  referenceId,
+  whatsappHref,
   onReset,
 }: {
   title: string;
   message: string;
+  referenceId?: string;
+  whatsappHref?: string;
   onReset: () => void;
 }) {
   return (
     <motion.div
+      role="status"
+      aria-live="polite"
       initial={{ opacity: 0, scale: 0.94 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={SPRING_PHYSICS}
@@ -90,12 +104,17 @@ function SuccessPanel({
       <h3 className="mt-4 font-display text-2xl font-bold text-[#1C1E21]">
         {title}
       </h3>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#4B5563]">
+      {referenceId && (
+        <p className="mt-2 inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-bold text-[#006747] border border-[#006747]/20">
+          Reference: {referenceId}
+        </p>
+      )}
+      <p className="mx-auto mt-2.5 max-w-md text-sm leading-relaxed text-[#374151]">
         {message}
       </p>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
         <MagneticButton
-          href={SITE_CONFIG.contact.whatsappHref}
+          href={whatsappHref || SITE_CONFIG.contact.whatsappHref}
           external
           variant="green"
           size="sm"
@@ -106,7 +125,7 @@ function SuccessPanel({
         <button
           type="button"
           onClick={onReset}
-          className="rounded-xl px-4 py-2 text-xs font-semibold text-[#653819] underline underline-offset-4 hover:text-[#FE5000] cursor-pointer"
+          className="rounded-xl px-4 py-2 text-xs font-semibold text-[#653819] underline underline-offset-4 hover:text-[#C43B00] cursor-pointer"
         >
           Submit another entry
         </button>
@@ -121,12 +140,15 @@ function SuccessPanel({
 export function LearnerApplicationForm({
   isGeneralContact = false,
   compact = false,
+  defaultTrack = "Business Dev & Work Readiness",
 }: {
   isGeneralContact?: boolean;
   compact?: boolean;
+  defaultTrack?: string;
 }) {
   const [submitted, setSubmitted] = useState(false);
   const [referenceId, setReferenceId] = useState<string | undefined>();
+  const [submittedUnder18, setSubmittedUnder18] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
@@ -134,18 +156,28 @@ export function LearnerApplicationForm({
     handleSubmit,
     reset,
     watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LearnerFormData>({
     resolver: zodResolver(learnerApplicationSchema),
     defaultValues: {
       type: "learner",
-      gradePassed: "Std 8 / Grade 10",
-      trackOfInterest: "Business Dev & Work Readiness",
+      gradePassed: "Grade 10",
+      trackOfInterest: defaultTrack,
       isUnder18: false,
+      guardianName: "",
+      guardianPhone: "",
+      guardianConsent: false,
       popiaConsent: undefined,
       website: "",
     },
   });
+
+  useEffect(() => {
+    if (defaultTrack) {
+      setValue("trackOfInterest", defaultTrack, { shouldValidate: false });
+    }
+  }, [defaultTrack, setValue]);
 
   const isUnder18 = watch("isUnder18");
 
@@ -165,6 +197,7 @@ export function LearnerApplicationForm({
         enquiryType: "learner_application",
       });
     }
+    setSubmittedUnder18(data.isUnder18);
     setReferenceId(result.id);
     setSubmitted(true);
   };
@@ -174,10 +207,17 @@ export function LearnerApplicationForm({
       {submitted ? (
         <SuccessPanel
           key="success"
-          title="Application Received!"
-          message="Thank you for stepping forward. Our R.E.A.C.H. recruitment coordinator will reach out via WhatsApp or phone within 24–48 business hours with upcoming intake dates."
+          title="Application Received"
+          referenceId={referenceId}
+          message={
+            submittedUnder18
+              ? "Thank you for applying. Because you are under 18, our R.E.A.C.H. coordinator will first contact your parent or guardian to confirm consent and share upcoming intake dates within 1 business day."
+              : "Thank you for stepping forward. Our R.E.A.C.H. coordinator will reach out via WhatsApp or phone within 1 business day with upcoming intake dates and next steps."
+          }
           onReset={() => {
             reset();
+            setReferenceId(undefined);
+            setSubmittedUnder18(false);
             setSubmitted(false);
           }}
         />
@@ -190,9 +230,9 @@ export function LearnerApplicationForm({
           noValidate
           className="space-y-4"
         >
-          <div className="flex items-center gap-2 rounded-xl bg-[#FFF1EA] px-3.5 py-2 text-xs font-semibold text-[#FE5000]">
+          <div className="flex items-center gap-2 rounded-xl bg-[#FFF1EA] px-3.5 py-2 text-xs font-semibold text-[#A63100]">
             <Sparkles className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-            <span>Open to local learners from Std 8 / Grade 10 upwards</span>
+            <span>Open to local learners from Grade 10 upwards · No ID number required online</span>
           </div>
 
           <div className={compact ? "space-y-3.5" : "grid grid-cols-1 gap-4 sm:grid-cols-2"}>
@@ -203,11 +243,14 @@ export function LearnerApplicationForm({
               <input
                 id="learner-name"
                 type="text"
+                autoComplete="name"
+                aria-invalid={Boolean(errors.fullName)}
+                aria-describedby={errors.fullName ? "learner-name-error" : undefined}
                 placeholder="e.g. Sipho Ndlovu"
                 className={inputBase}
                 {...register("fullName")}
               />
-              <FieldError message={errors.fullName?.message} />
+              <FieldError id="learner-name-error" message={errors.fullName?.message} />
             </div>
 
             <div>
@@ -217,11 +260,14 @@ export function LearnerApplicationForm({
               <input
                 id="learner-phone"
                 type="tel"
+                autoComplete="tel"
+                aria-invalid={Boolean(errors.phone)}
+                aria-describedby={errors.phone ? "learner-phone-error" : undefined}
                 placeholder="e.g. 082 555 1234"
                 className={inputBase}
                 {...register("phone")}
               />
-              <FieldError message={errors.phone?.message} />
+              <FieldError id="learner-phone-error" message={errors.phone?.message} />
             </div>
           </div>
 
@@ -233,11 +279,14 @@ export function LearnerApplicationForm({
               <input
                 id="learner-area"
                 type="text"
+                autoComplete="address-level2"
+                aria-invalid={Boolean(errors.localArea)}
+                aria-describedby={errors.localArea ? "learner-area-error" : undefined}
                 placeholder="e.g. Mitchells Plain, Bellville, Athlone"
                 className={inputBase}
                 {...register("localArea")}
               />
-              <FieldError message={errors.localArea?.message} />
+              <FieldError id="learner-area-error" message={errors.localArea?.message} />
             </div>
 
             <div>
@@ -246,10 +295,11 @@ export function LearnerApplicationForm({
               </label>
               <select
                 id="learner-grade"
+                aria-invalid={Boolean(errors.gradePassed)}
                 className={inputBase}
                 {...register("gradePassed")}
               >
-                <option value="Std 8 / Grade 10">Std 8 / Grade 10</option>
+                <option value="Grade 10">Grade 10</option>
                 <option value="Grade 11">Grade 11</option>
                 <option value="Matric / Grade 12">Matric / Grade 12</option>
                 <option value="Post-School">Post-School / Certificate</option>
@@ -264,68 +314,93 @@ export function LearnerApplicationForm({
             </label>
             <select
               id="learner-track"
+              aria-invalid={Boolean(errors.trackOfInterest)}
               className={inputBase}
               {...register("trackOfInterest")}
             >
-              <option value="Business Dev & Work Readiness">
-                Business Dev &amp; Work Readiness
-              </option>
-              <option value="Agriculture & Maintenance (Old S Green)">
-                Agriculture &amp; Maintenance (Old S Green)
-              </option>
-              <option value="Logistics & Moving (HOP n Drop)">
-                Logistics &amp; Moving (HOP n Drop)
-              </option>
-              <option value="Cleaning & Recycling Operations (GCWR)">
-                Cleaning &amp; Recycling Operations (GCWR)
-              </option>
-              <option value="IT Basics & Digital Support">
-                IT Basics &amp; Digital Support
-              </option>
+              {LEARNER_TRACK_OPTIONS.map((track) => (
+                <option key={track} value={track}>
+                  {track}
+                </option>
+              ))}
             </select>
             <FieldError message={errors.trackOfInterest?.message} />
           </div>
 
           {/* Under-18 parent/guardian consent */}
-          <div className="rounded-xl border border-[#E2DDD5] bg-[#F8F5F0]/60 p-3.5 space-y-3">
-            <label className="flex items-start gap-2.5 text-xs font-medium text-[#1C1E21] cursor-pointer">
+          <div className="rounded-xl border border-[#E2DDD5] bg-[#F8F5F0]/75 p-3.5 space-y-3">
+            <label className="flex items-start gap-2.5 text-xs font-semibold text-[#1C1E21] cursor-pointer">
               <input
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] text-[#FE5000] focus:ring-[#FE5000]"
+                className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] accent-[#C43B00]"
                 {...register("isUnder18")}
               />
               <span>
-                I am under 18 years old (parent or guardian details required for enrolment).
+                I am under 18 years old (parent or legal guardian details and consent are required
+                before enrolment).
               </span>
             </label>
 
             {isUnder18 && (
-              <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="guardian-name" className={labelBase}>
-                    Parent / Guardian Name *
-                  </label>
-                  <input
-                    id="guardian-name"
-                    type="text"
-                    placeholder="Full name"
-                    className={inputBase}
-                    {...register("guardianName")}
-                  />
-                  <FieldError message={errors.guardianName?.message} />
+              <div className="space-y-3 border-t border-[#E2DDD5] pt-3">
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#653819]">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#006747]" />
+                  <span>
+                    Enrolment for learners under 18 only proceeds after our coordinator verifies
+                    consent directly with the parent or guardian listed below.
+                  </span>
+                </p>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="guardian-name" className={labelBase}>
+                      Parent / Guardian Name *
+                    </label>
+                    <input
+                      id="guardian-name"
+                      type="text"
+                      autoComplete="name"
+                      aria-invalid={Boolean(errors.guardianName)}
+                      aria-describedby={errors.guardianName ? "guardian-name-error" : undefined}
+                      placeholder="Full name"
+                      className={inputBase}
+                      {...register("guardianName")}
+                    />
+                    <FieldError id="guardian-name-error" message={errors.guardianName?.message} />
+                  </div>
+                  <div>
+                    <label htmlFor="guardian-phone" className={labelBase}>
+                      Parent / Guardian Phone *
+                    </label>
+                    <input
+                      id="guardian-phone"
+                      type="tel"
+                      autoComplete="tel"
+                      aria-invalid={Boolean(errors.guardianPhone)}
+                      aria-describedby={errors.guardianPhone ? "guardian-phone-error" : undefined}
+                      placeholder="082 000 0000"
+                      className={inputBase}
+                      {...register("guardianPhone")}
+                    />
+                    <FieldError id="guardian-phone-error" message={errors.guardianPhone?.message} />
+                  </div>
                 </div>
+
                 <div>
-                  <label htmlFor="guardian-phone" className={labelBase}>
-                    Parent / Guardian Phone *
+                  <label className="flex items-start gap-2.5 text-xs text-[#374151] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      aria-invalid={Boolean(errors.guardianConsent)}
+                      className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] accent-[#006747]"
+                      {...register("guardianConsent")}
+                    />
+                    <span>
+                      I confirm that my parent or legal guardian is aware of this application and
+                      consents to Old School contacting them to verify enrolment before any training
+                      begins. *
+                    </span>
                   </label>
-                  <input
-                    id="guardian-phone"
-                    type="tel"
-                    placeholder="082 000 0000"
-                    className={inputBase}
-                    {...register("guardianPhone")}
-                  />
-                  <FieldError message={errors.guardianPhone?.message} />
+                  <FieldError message={errors.guardianConsent?.message} />
                 </div>
               </div>
             )}
@@ -336,14 +411,15 @@ export function LearnerApplicationForm({
             <label className="flex items-start gap-2.5 text-xs text-[#4B5563] cursor-pointer">
               <input
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] text-[#FE5000] focus:ring-[#FE5000]"
+                aria-invalid={Boolean(errors.popiaConsent)}
+                className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] accent-[#C43B00]"
                 {...register("popiaConsent")}
               />
               <span>
                 I consent to Old School processing my application details in line with the{" "}
                 <Link
                   href="/privacy"
-                  className="font-semibold text-[#653819] underline underline-offset-2 hover:text-[#FE5000]"
+                  className="font-semibold text-[#653819] underline underline-offset-2 hover:text-[#C43B00]"
                 >
                   POPIA Privacy Notice
                 </Link>
@@ -366,7 +442,7 @@ export function LearnerApplicationForm({
           {submitError && (
             <div
               role="alert"
-              className="rounded-xl border border-[#DC4400]/30 bg-[#FFF1EA] px-3.5 py-2.5 text-xs font-medium text-[#DC4400]"
+              className="rounded-xl border border-[#B83200]/30 bg-[#FFF1EA] px-3.5 py-2.5 text-xs font-semibold text-[#B83200]"
             >
               {submitError}
             </div>
@@ -389,16 +465,22 @@ export function LearnerApplicationForm({
 }
 
 /* ============================================================================
-   2. SERVICE QUOTE FORM (LP2 / Contact)
+   2. SERVICE QUOTE FORM (LP2 / Dedicated Service Pages / Contact)
    ============================================================================ */
 const quoteSchema = z.object({
   subsidiary: z.string().min(1, "Please pick a service pillar."),
-  location: z.string().min(2, "Please provide your Cape Town suburb/area."),
+  location: z.string().trim().min(2, "Please provide your Cape Town suburb/area."),
   propertyType: z.enum(["Residential Home", "Commercial / Office", "Estate / Complex"]),
   preferredDate: z.string().optional(),
-  scope: z.string().min(10, "Tell us a quick sentence about the job scope."),
-  contactName: z.string().min(2, "Please enter your name."),
-  contactPhone: z.string().min(9, "Please enter your phone or WhatsApp number."),
+  scope: z.string().trim().min(10, "Tell us a quick sentence about the job scope."),
+  contactName: z.string().trim().min(2, "Please enter your name."),
+  contactPhone: z.string().trim().min(9, "Please enter your phone or WhatsApp number."),
+  contactEmail: z
+    .string()
+    .trim()
+    .email("Please enter a valid email address.")
+    .optional()
+    .or(z.literal("")),
   popiaConsent: z.literal(true, {
     errorMap: () => ({
       message: "Please accept the privacy notice to submit your quote request.",
@@ -425,6 +507,7 @@ export function ServiceQuoteForm({
   lockSubsidiary?: boolean;
 }) {
   const [submitted, setSubmitted] = useState(false);
+  const [referenceId, setReferenceId] = useState<string | undefined>();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [photoFile, setPhotoFile] = useState<{ name: string; size: number } | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -442,6 +525,7 @@ export function ServiceQuoteForm({
       subsidiary: defaultSubsidiary,
       propertyType: "Residential Home",
       preferredDate: "",
+      contactEmail: "",
       scope:
         selectedServices.length > 0
           ? `Interested in: ${selectedServices.join(", ")}.`
@@ -475,10 +559,12 @@ export function ServiceQuoteForm({
       type: "quote",
       fullName: data.contactName,
       phone: data.contactPhone,
+      email: data.contactEmail || "",
       pillar: data.subsidiary,
+      propertyType: data.propertyType,
       suburb: data.location,
       preferredDate: data.preferredDate || "",
-      notes: `[${data.propertyType}] ${data.scope}`,
+      notes: data.scope,
       photoName: photoFile?.name,
       photoSize: photoFile?.size,
       popiaConsent: data.popiaConsent,
@@ -497,6 +583,7 @@ export function ServiceQuoteForm({
         enquiryType: "service_quote",
       });
     }
+    setReferenceId(result.id);
     setSubmitted(true);
   };
 
@@ -505,10 +592,19 @@ export function ServiceQuoteForm({
       {submitted ? (
         <SuccessPanel
           key="success"
-          title="Quote Request Logged!"
-          message="Charles and our operations team have received your job details. We'll respond promptly with a clear, honest quote — and remember, every job powers R.E.A.C.H. youth training."
+          title="Quote Request Logged"
+          referenceId={referenceId}
+          whatsappHref={whatsappPrefill}
+          message={
+            photoFile
+              ? "Charles and our operations team have received your job details and will respond within 1 business day. If you would like to send site photos directly right now, tap WhatsApp below."
+              : "Charles and our operations team have received your job details and will respond within 1 business day with a clear, honest quote. Every job directly supports R.E.A.C.H. youth training."
+          }
           onReset={() => {
             reset();
+            setPhotoFile(null);
+            setPhotoError(null);
+            setReferenceId(undefined);
             setSubmitted(false);
           }}
         />
@@ -519,44 +615,14 @@ export function ServiceQuoteForm({
           animate={{ opacity: 1 }}
           onSubmit={handleSubmit(onSubmit)}
           noValidate
-          className="space-y-4"
+          className="space-y-5"
         >
           {lockSubsidiary ? (
-            <div>
-              <input type="hidden" {...register("subsidiary")} />
-              <div
-                className="flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5"
-                style={{
-                  borderColor: accentColor ? `${accentColor}38` : "#E2DDD5",
-                  backgroundColor: accentColor ? `${accentColor}10` : "#F8F5F0",
-                }}
-              >
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: accentColor ?? "#006747" }}
-                  />
-                  <div className="min-w-0">
-                    <span className="block text-[10px] font-bold tracking-[0.14em] text-[#4B5563] uppercase">
-                      Quoting For
-                    </span>
-                    <span className="block truncate text-sm font-bold text-[#1C1E21]">
-                      {defaultSubsidiary}
-                    </span>
-                  </div>
-                </div>
-                <span
-                  className="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-[0.08em] text-white uppercase"
-                  style={{ backgroundColor: accentColor ?? "#006747" }}
-                >
-                  Active
-                </span>
-              </div>
-            </div>
+            <input type="hidden" {...register("subsidiary")} />
           ) : (
             <div>
               <label htmlFor="quote-subsidiary" className={labelBase}>
-                Subsidiary / Service Needed *
+                Service Needed <span className="text-[#C43B00]">*</span>
               </label>
               <select
                 id="quote-subsidiary"
@@ -580,24 +646,82 @@ export function ServiceQuoteForm({
             </div>
           )}
 
+          {/* Row 1: Contact Name & Phone */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
+              <label htmlFor="quote-name" className={labelBase}>
+                Full Name <span className="text-[#C43B00]">*</span>
+              </label>
+              <input
+                id="quote-name"
+                type="text"
+                autoComplete="name"
+                aria-invalid={Boolean(errors.contactName)}
+                placeholder="Your full name"
+                className={inputBase}
+                {...register("contactName")}
+              />
+              <FieldError message={errors.contactName?.message} />
+            </div>
+
+            <div>
+              <label htmlFor="quote-phone" className={labelBase}>
+                Phone / WhatsApp <span className="text-[#C43B00]">*</span>
+              </label>
+              <input
+                id="quote-phone"
+                type="tel"
+                autoComplete="tel"
+                aria-invalid={Boolean(errors.contactPhone)}
+                placeholder="082 555 1234"
+                className={inputBase}
+                {...register("contactPhone")}
+              />
+              <FieldError message={errors.contactPhone?.message} />
+            </div>
+          </div>
+
+          {/* Row 2: Email & Suburb */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="quote-email" className={labelBase}>
+                Email{" "}
+                <span className="font-normal text-[#6B7280]">(optional)</span>
+              </label>
+              <input
+                id="quote-email"
+                type="email"
+                autoComplete="email"
+                aria-invalid={Boolean(errors.contactEmail)}
+                placeholder="you@example.co.za"
+                className={inputBase}
+                {...register("contactEmail")}
+              />
+              <FieldError message={errors.contactEmail?.message} />
+            </div>
+
+            <div>
               <label htmlFor="quote-location" className={labelBase}>
-                Location / Suburb *
+                Location / Suburb <span className="text-[#C43B00]">*</span>
               </label>
               <input
                 id="quote-location"
                 type="text"
+                autoComplete="address-level2"
+                aria-invalid={Boolean(errors.location)}
                 placeholder="e.g. Durbanville, Claremont, Century City"
                 className={inputBase}
                 {...register("location")}
               />
               <FieldError message={errors.location?.message} />
             </div>
+          </div>
 
+          {/* Row 3: Property Type & Preferred Date */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="quote-property" className={labelBase}>
-                Property / Business Type *
+                Property / Business Type <span className="text-[#C43B00]">*</span>
               </label>
               <select
                 id="quote-property"
@@ -610,57 +734,11 @@ export function ServiceQuoteForm({
               </select>
               <FieldError message={errors.propertyType?.message} />
             </div>
-          </div>
 
-          <div>
-            <label htmlFor="quote-scope" className={labelBase}>
-              Scope of Work *
-            </label>
-            <textarea
-              id="quote-scope"
-              rows={3}
-              placeholder="Briefly describe what you need done (e.g. lawn & tree felling, 2-bedroom move, full garage clear-out)..."
-              className={inputBase}
-              {...register("scope")}
-            />
-            <FieldError message={errors.scope?.message} />
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="quote-name" className={labelBase}>
-                Your Name *
-              </label>
-              <input
-                id="quote-name"
-                type="text"
-                placeholder="Full name"
-                className={inputBase}
-                {...register("contactName")}
-              />
-              <FieldError message={errors.contactName?.message} />
-            </div>
-
-            <div>
-              <label htmlFor="quote-phone" className={labelBase}>
-                Phone / WhatsApp *
-              </label>
-              <input
-                id="quote-phone"
-                type="tel"
-                placeholder="082 555 1234"
-                className={inputBase}
-                {...register("contactPhone")}
-              />
-              <FieldError message={errors.contactPhone?.message} />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2.5 sm:flex-row">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="quote-date" className={labelBase}>
-                Preferred Date (Optional)
+                Preferred Date{" "}
+                <span className="font-normal text-[#6B7280]">(optional)</span>
               </label>
               <input
                 id="quote-date"
@@ -669,15 +747,46 @@ export function ServiceQuoteForm({
                 {...register("preferredDate")}
               />
             </div>
-            <div>
-              <label htmlFor="quote-photo" className={labelBase}>
-                Supporting Photo (Optional, max 5MB)
+          </div>
+
+          {/* Row 4: Scope of Work */}
+          <div>
+            <label htmlFor="quote-scope" className={labelBase}>
+              Scope of Work <span className="text-[#C43B00]">*</span>
+            </label>
+            <textarea
+              id="quote-scope"
+              rows={3}
+              aria-invalid={Boolean(errors.scope)}
+              placeholder="Briefly describe what you need done (e.g. lawn & tree felling, 2-bedroom move, full garage clear-out)..."
+              className={inputBase}
+              {...register("scope")}
+            />
+            <FieldError message={errors.scope?.message} />
+          </div>
+
+          {/* Row 5: Clean Optional Photo Attachment */}
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-[#D8D1C6] bg-[#F7F3EC]/55 px-3.5 py-2.5">
+              <label
+                htmlFor="quote-photo"
+                className="inline-flex items-center gap-2 text-xs font-semibold text-[#2C180B] cursor-pointer hover:text-[#C43B00]"
+              >
+                <ImagePlus className="h-4 w-4 text-[#653819]" strokeWidth={1.9} />
+                <span>
+                  {photoFile ? photoFile.name : "Attach a site photo"}
+                </span>
+                {!photoFile && (
+                  <span className="font-normal text-[#6B7280]">
+                    (optional, max 5MB)
+                  </span>
+                )}
               </label>
               <input
                 id="quote-photo"
                 type="file"
                 accept="image/*"
-                className="w-full min-h-11 rounded-sm border border-[#E2DDD5] bg-[#F8F5F0]/70 px-3 py-2 text-xs text-[#4B5563] file:mr-3 file:rounded file:border-0 file:bg-[#1C1E21] file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-white"
+                className="sr-only"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   setPhotoError(null);
@@ -698,22 +807,44 @@ export function ServiceQuoteForm({
                   setPhotoFile({ name: file.name, size: file.size });
                 }}
               />
-              {photoError && <FieldError message={photoError} />}
+              {photoFile ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPhotoFile(null);
+                    setPhotoError(null);
+                  }}
+                  aria-label="Remove attached photo"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#653819] hover:text-[#C43B00] cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  <span>Remove</span>
+                </button>
+              ) : (
+                <label
+                  htmlFor="quote-photo"
+                  className="rounded-md border border-[#D8D1C6] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1C1E21] hover:border-[#653819] cursor-pointer"
+                >
+                  Choose file
+                </label>
+              )}
             </div>
+            {photoError && <FieldError message={photoError} />}
           </div>
 
           <div>
             <label className="flex items-start gap-2.5 text-xs text-[#4B5563] cursor-pointer">
               <input
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] text-[#FE5000] focus:ring-[#FE5000]"
+                aria-invalid={Boolean(errors.popiaConsent)}
+                className="mt-0.5 h-4 w-4 rounded border-[#D8D1C6] accent-[#C43B00]"
                 {...register("popiaConsent")}
               />
               <span>
                 I consent to Old School using these details to prepare my quote in line with the{" "}
                 <Link
                   href="/privacy"
-                  className="font-semibold text-[#653819] underline underline-offset-2 hover:text-[#FE5000]"
+                  className="font-semibold text-[#653819] underline underline-offset-2 hover:text-[#C43B00]"
                 >
                   POPIA Privacy Notice
                 </Link>
@@ -735,24 +866,28 @@ export function ServiceQuoteForm({
           {submitError && (
             <div
               role="alert"
-              className="rounded-xl border border-[#DC4400]/30 bg-[#FFF1EA] px-3.5 py-2.5 text-xs font-medium text-[#DC4400]"
+              className="rounded-xl border border-[#B83200]/30 bg-[#FFF1EA] px-3.5 py-2.5 text-xs font-semibold text-[#B83200]"
             >
               {submitError}
             </div>
           )}
 
+          <div className="flex flex-col gap-3 pt-1 sm:flex-row">
             {accentColor ? (
               <motion.button
                 type="submit"
                 disabled={isSubmitting}
-                whileHover={isSubmitting ? undefined : { y: -2 }}
-                whileTap={isSubmitting ? undefined : { scale: 0.97 }}
+                whileHover={isSubmitting ? undefined : { y: -1.5 }}
+                whileTap={isSubmitting ? undefined : { scale: 0.98 }}
                 transition={SPRING_PHYSICS}
-                style={{ backgroundColor: accentColor }}
-                className="btn-sheen inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-bold text-white shadow-md transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                style={{
+                  backgroundColor:
+                    accentColor === "#FE5000" ? "#C43B00" : accentColor,
+                }}
+                className="btn-sheen inline-flex min-h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
               >
                 <Send className="h-4 w-4 shrink-0" strokeWidth={1.9} />
-                <span>Get Free Quote</span>
+                <span>{isSubmitting ? "Submitting..." : "Get Free Quote"}</span>
               </motion.button>
             ) : (
               <MagneticButton
@@ -763,27 +898,23 @@ export function ServiceQuoteForm({
                 className="flex-1 whitespace-nowrap"
               >
                 <Send className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-                <span>Get Free Quote</span>
+                <span>{isSubmitting ? "Submitting..." : "Get Free Quote"}</span>
               </MagneticButton>
             )}
 
             <MagneticButton
               href={whatsappPrefill}
               external
-              variant="green"
+              variant="secondary"
               size="md"
-              className={
-                accentColor
-                  ? "whitespace-nowrap rounded-full"
-                  : "whitespace-nowrap"
-              }
+              className="whitespace-nowrap rounded-full"
               onClick={() =>
                 trackEvent("whatsapp_cta_click", {
                   sourcePage: `${sourcePage}#quote-form`,
                 })
               }
             >
-              <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              <MessageCircle className="h-4 w-4 shrink-0 text-[#006747]" strokeWidth={1.9} />
               <span>WhatsApp Quote</span>
             </MagneticButton>
           </div>
@@ -797,16 +928,23 @@ export function ServiceQuoteForm({
    3. PARTNER / CORPORATE / FUNDING INTAKE FORM (LP3 / Contact)
    ============================================================================ */
 const partnerSchema = z.object({
-  organisationName: z.string().min(2, "Please enter your organisation or business name."),
-  contactPerson: z.string().min(2, "Please enter your full name."),
-  role: z.string().min(2, "Please share your role or title."),
-  contactEmailOrPhone: z.string().min(5, "Please provide an email or phone number."),
+  organisationName: z
+    .string()
+    .trim()
+    .min(2, "Please enter your organisation or business name."),
+  contactPerson: z.string().trim().min(2, "Please enter your full name."),
+  role: z.string().trim().min(2, "Please share your role or title."),
+  contactEmail: z.string().trim().email("Please enter a valid business email address."),
+  contactPhone: z
+    .string()
+    .trim()
+    .min(9, "Please enter a valid South African phone or WhatsApp number."),
   partnershipModel: z.enum([
     "Hire IT & Business Solutions / Flexible Funding",
     "Sponsor & Fund R.E.A.C.H. Learners (CSI / B-BBEE)",
     "Co-Deliver Empowerment Programmes (Ecosystem)",
   ]),
-  brief: z.string().min(10, "Share a short note on your goals or funding needs."),
+  brief: z.string().trim().min(10, "Share a short note on your goals or funding needs."),
   preferredCallDate: z.string().optional(),
   popiaConsent: z.literal(true, {
     errorMap: () => ({
@@ -816,16 +954,17 @@ const partnerSchema = z.object({
   website: z.string().max(0).optional(),
 });
 
-type PartnerFormData = z.infer<typeof partnerSchema>;
+type LocalPartnerFormData = z.infer<typeof partnerSchema>;
 
 export function PartnerFundingForm({
   defaultModel = "Hire IT & Business Solutions / Flexible Funding",
   isGeneralContact = false,
 }: {
-  defaultModel?: PartnerFormData["partnershipModel"];
+  defaultModel?: LocalPartnerFormData["partnershipModel"];
   isGeneralContact?: boolean;
 }) {
   const [submitted, setSubmitted] = useState(false);
+  const [referenceId, setReferenceId] = useState<string | undefined>();
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
@@ -833,26 +972,28 @@ export function PartnerFundingForm({
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<PartnerFormData>({
+  } = useForm<LocalPartnerFormData>({
     resolver: zodResolver(partnerSchema),
     defaultValues: {
       partnershipModel: defaultModel,
+      preferredCallDate: "",
       popiaConsent: undefined,
       website: "",
     },
   });
 
-  const onSubmit = async (data: PartnerFormData) => {
+  const onSubmit = async (data: LocalPartnerFormData) => {
     setSubmitError(null);
-    const looksLikeEmail = data.contactEmailOrPhone.includes("@");
     const result = await submitToApi({
       type: "partner",
-      fullName: `${data.contactPerson} (${data.role})`,
+      fullName: data.contactPerson,
+      role: data.role,
       companyName: data.organisationName,
-      phone: looksLikeEmail ? "000000000" : data.contactEmailOrPhone,
-      email: looksLikeEmail ? data.contactEmailOrPhone : SITE_CONFIG.contact.email,
+      phone: data.contactPhone,
+      email: data.contactEmail,
       interestArea: data.partnershipModel,
-      notes: `${data.brief}${data.preferredCallDate ? ` | Preferred call: ${data.preferredCallDate}` : ""} | Contact: ${data.contactEmailOrPhone}`,
+      preferredCallDate: data.preferredCallDate || "",
+      notes: data.brief,
       popiaConsent: data.popiaConsent,
       website: data.website || "",
     });
@@ -868,6 +1009,7 @@ export function PartnerFundingForm({
         enquiryType: "partner_it_funding",
       });
     }
+    setReferenceId(result.id);
     setSubmitted(true);
   };
 
@@ -876,10 +1018,12 @@ export function PartnerFundingForm({
       {submitted ? (
         <SuccessPanel
           key="success"
-          title="Partnership Brief Received!"
+          title="Partnership Brief Received"
+          referenceId={referenceId}
           message="Thank you for connecting with Old School Business Development. Charles Carstens will review your brief personally and confirm your strategy call slot within 1 business day."
           onReset={() => {
             reset();
+            setReferenceId(undefined);
             setSubmitted(false);
           }}
         />
@@ -900,6 +1044,8 @@ export function PartnerFundingForm({
               <input
                 id="partner-org"
                 type="text"
+                autoComplete="organization"
+                aria-invalid={Boolean(errors.organisationName)}
                 placeholder="e.g. Horizon Logistics (Pty) Ltd"
                 className={inputBase}
                 {...register("organisationName")}
@@ -914,11 +1060,47 @@ export function PartnerFundingForm({
               <input
                 id="partner-person"
                 type="text"
+                autoComplete="name"
+                aria-invalid={Boolean(errors.contactPerson)}
                 placeholder="Your full name"
                 className={inputBase}
                 {...register("contactPerson")}
               />
               <FieldError message={errors.contactPerson?.message} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="partner-email" className={labelBase}>
+                Business Email *
+              </label>
+              <input
+                id="partner-email"
+                type="email"
+                autoComplete="email"
+                aria-invalid={Boolean(errors.contactEmail)}
+                placeholder="name@company.co.za"
+                className={inputBase}
+                {...register("contactEmail")}
+              />
+              <FieldError message={errors.contactEmail?.message} />
+            </div>
+
+            <div>
+              <label htmlFor="partner-phone" className={labelBase}>
+                Phone / WhatsApp *
+              </label>
+              <input
+                id="partner-phone"
+                type="tel"
+                autoComplete="tel"
+                aria-invalid={Boolean(errors.contactPhone)}
+                placeholder="082 000 0000"
+                className={inputBase}
+                {...register("contactPhone")}
+              />
+              <FieldError message={errors.contactPhone?.message} />
             </div>
           </div>
 
@@ -930,6 +1112,8 @@ export function PartnerFundingForm({
               <input
                 id="partner-role"
                 type="text"
+                autoComplete="organization-title"
+                aria-invalid={Boolean(errors.role)}
                 placeholder="e.g. Founder, CSI Lead, Operations Director"
                 className={inputBase}
                 {...register("role")}
@@ -938,46 +1122,8 @@ export function PartnerFundingForm({
             </div>
 
             <div>
-              <label htmlFor="partner-contact" className={labelBase}>
-                Email or Phone *
-              </label>
-              <input
-                id="partner-contact"
-                type="text"
-                placeholder="name@company.co.za or 082..."
-                className={inputBase}
-                {...register("contactEmailOrPhone")}
-              />
-              <FieldError message={errors.contactEmailOrPhone?.message} />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="partner-model" className={labelBase}>
-                Engagement Model *
-              </label>
-              <select
-                id="partner-model"
-                className={inputBase}
-                {...register("partnershipModel")}
-              >
-                <option value="Hire IT & Business Solutions / Flexible Funding">
-                  Hire IT &amp; Business Solutions / Flexible Funding
-                </option>
-                <option value="Sponsor & Fund R.E.A.C.H. Learners (CSI / B-BBEE)">
-                  Sponsor &amp; Fund R.E.A.C.H. Learners (CSI / B-BBEE)
-                </option>
-                <option value="Co-Deliver Empowerment Programmes (Ecosystem)">
-                  Co-Deliver Empowerment Programmes (Ecosystem)
-                </option>
-              </select>
-              <FieldError message={errors.partnershipModel?.message} />
-            </div>
-
-            <div>
               <label htmlFor="partner-date" className={labelBase}>
-                Preferred Call Date
+                Preferred Call Date (Optional)
               </label>
               <input
                 id="partner-date"
@@ -989,13 +1135,36 @@ export function PartnerFundingForm({
           </div>
 
           <div>
+            <label htmlFor="partner-model" className={labelBase}>
+              Engagement Model *
+            </label>
+            <select
+              id="partner-model"
+              className={inputBase}
+              {...register("partnershipModel")}
+            >
+              <option value="Hire IT & Business Solutions / Flexible Funding">
+                Hire IT &amp; Business Solutions / Flexible Funding
+              </option>
+              <option value="Sponsor & Fund R.E.A.C.H. Learners (CSI / B-BBEE)">
+                Sponsor &amp; Fund R.E.A.C.H. Learners (CSI / B-BBEE)
+              </option>
+              <option value="Co-Deliver Empowerment Programmes (Ecosystem)">
+                Co-Deliver Empowerment Programmes (Ecosystem)
+              </option>
+            </select>
+            <FieldError message={errors.partnershipModel?.message} />
+          </div>
+
+          <div>
             <label htmlFor="partner-brief" className={labelBase}>
               Brief / Goals *
             </label>
             <textarea
               id="partner-brief"
               rows={3}
-              placeholder="Tell us about your IT needs, funding goals, or CSI / learner sponsorship targets..."
+              aria-invalid={Boolean(errors.brief)}
+              placeholder="Tell us about your IT needs, funding introduction goals, or CSI / learner sponsorship targets..."
               className={inputBase}
               {...register("brief")}
             />
@@ -1006,14 +1175,15 @@ export function PartnerFundingForm({
             <label className="flex items-start gap-2.5 text-xs text-[#4B5563] cursor-pointer">
               <input
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] text-[#FE5000] focus:ring-[#FE5000]"
+                aria-invalid={Boolean(errors.popiaConsent)}
+                className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] accent-[#C43B00]"
                 {...register("popiaConsent")}
               />
               <span>
                 I consent to Old School processing my enquiry details in line with the{" "}
                 <Link
                   href="/privacy"
-                  className="font-semibold text-[#653819] underline underline-offset-2 hover:text-[#FE5000]"
+                  className="font-semibold text-[#653819] underline underline-offset-2 hover:text-[#C43B00]"
                 >
                   POPIA Privacy Notice
                 </Link>
@@ -1035,7 +1205,7 @@ export function PartnerFundingForm({
           {submitError && (
             <div
               role="alert"
-              className="rounded-xl border border-[#DC4400]/30 bg-[#FFF1EA] px-3.5 py-2.5 text-xs font-medium text-[#DC4400]"
+              className="rounded-xl border border-[#B83200]/30 bg-[#FFF1EA] px-3.5 py-2.5 text-xs font-semibold text-[#B83200]"
             >
               {submitError}
             </div>
@@ -1101,9 +1271,8 @@ export function GeneralContactForm() {
         <SuccessPanel
           key="success"
           title="Message Sent Successfully"
-          message={`Thank you for contacting Old School Business Development.${
-            referenceId ? ` Reference: ${referenceId}.` : ""
-          } Charles Carstens or the relevant division lead will respond within 1 business day.`}
+          referenceId={referenceId}
+          message="Thank you for contacting Old School Business Development. Charles Carstens or the relevant division lead will respond within 1 business day."
           onReset={() => {
             reset();
             setReferenceId(undefined);
@@ -1128,6 +1297,7 @@ export function GeneralContactForm() {
                 id="contact-name"
                 type="text"
                 autoComplete="name"
+                aria-invalid={Boolean(errors.fullName)}
                 placeholder="Your full name"
                 className={inputBase}
                 {...register("fullName")}
@@ -1159,6 +1329,7 @@ export function GeneralContactForm() {
                 id="contact-email"
                 type="email"
                 autoComplete="email"
+                aria-invalid={Boolean(errors.email)}
                 placeholder="you@company.co.za"
                 className={inputBase}
                 {...register("email")}
@@ -1174,6 +1345,7 @@ export function GeneralContactForm() {
                 id="contact-phone"
                 type="tel"
                 autoComplete="tel"
+                aria-invalid={Boolean(errors.phone)}
                 placeholder="082 000 0000"
                 className={inputBase}
                 {...register("phone")}
@@ -1217,6 +1389,7 @@ export function GeneralContactForm() {
             <textarea
               id="contact-message"
               rows={5}
+              aria-invalid={Boolean(errors.message)}
               placeholder="Tell us about your project, service requirement, business enquiry, or how we can assist..."
               className={inputBase}
               {...register("message")}
@@ -1228,14 +1401,15 @@ export function GeneralContactForm() {
             <label className="flex items-start gap-2.5 text-xs text-[#4B5563] cursor-pointer">
               <input
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] text-[#FE5000] focus:ring-[#FE5000]"
+                aria-invalid={Boolean(errors.popiaConsent)}
+                className="mt-0.5 h-4 w-4 rounded border-[#E2DDD5] accent-[#C43B00]"
                 {...register("popiaConsent")}
               />
               <span>
                 I consent to Old School Business Development processing my enquiry in line with the{" "}
                 <Link
                   href="/privacy"
-                  className="font-semibold text-[#653819] underline underline-offset-2 hover:text-[#FE5000]"
+                  className="font-semibold text-[#653819] underline underline-offset-2 hover:text-[#C43B00]"
                 >
                   POPIA Privacy Notice
                 </Link>
@@ -1257,7 +1431,7 @@ export function GeneralContactForm() {
           {submitError && (
             <div
               role="alert"
-              className="rounded-xl border border-[#DC4400]/30 bg-[#FFF1EA] px-3.5 py-2.5 text-xs font-medium text-[#DC4400]"
+              className="rounded-xl border border-[#B83200]/30 bg-[#FFF1EA] px-3.5 py-2.5 text-xs font-semibold text-[#B83200]"
             >
               {submitError}
             </div>

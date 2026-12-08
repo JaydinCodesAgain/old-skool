@@ -24,6 +24,8 @@ const LOGO_META: Record<
   {
     src: string;
     alt: string;
+    width: number;
+    height: number;
     fallbackTitle: string;
     fallbackSub: string;
     accent: string;
@@ -33,6 +35,8 @@ const LOGO_META: Record<
   main: {
     src: "/logos/main-logo.png",
     alt: "Old School — A business development company",
+    width: 427,
+    height: 346,
     fallbackTitle: "Old School",
     fallbackSub: "A business development company",
     accent: "#653819",
@@ -41,6 +45,8 @@ const LOGO_META: Record<
   reach: {
     src: "/logos/reach-logo.png",
     alt: "R.E.A.C.H. — Empowering People, Strengthening Communities",
+    width: 812,
+    height: 812,
     fallbackTitle: "R.E.A.C.H.",
     fallbackSub: "Empowering People",
     accent: "#FE5000",
@@ -49,6 +55,8 @@ const LOGO_META: Record<
   greenery: {
     src: "/logos/os-greenery-logo.png",
     alt: "Old School Greenery & Maintenance — Nature's Balance, Crafted with Care",
+    width: 998,
+    height: 357,
     fallbackTitle: "Old S Green",
     fallbackSub: "Greenery & Maintenance",
     accent: "#006747",
@@ -57,6 +65,8 @@ const LOGO_META: Record<
   hopndrop: {
     src: "/logos/hop-n-drop-logo.png",
     alt: "Hop & Drop — Fast, Friendly, Reliable Movers",
+    width: 787,
+    height: 786,
     fallbackTitle: "Hop & Drop",
     fallbackSub: "Make Your Move",
     accent: "#FE5000",
@@ -65,6 +75,8 @@ const LOGO_META: Record<
   cleaning: {
     src: "/logos/gcwr-logo.png",
     alt: "Old School GCWR — Garage Cleaning & Waste Recycling",
+    width: 1000,
+    height: 323,
     fallbackTitle: "Old School GCWR",
     fallbackSub: "Garage & Waste Recycling",
     accent: "#006747",
@@ -142,7 +154,10 @@ export function BrandLogo({
       <img
         src={meta.src}
         alt={meta.alt}
-        loading={priority ? "eager" : "lazy"}
+        width={meta.width}
+        height={meta.height}
+        style={{ aspectRatio: `${meta.width} / ${meta.height}` }}
+        fetchPriority={priority ? "high" : "auto"}
         decoding="async"
         onError={() => setHasError(true)}
         className={cn(

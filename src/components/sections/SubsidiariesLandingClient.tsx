@@ -1,16 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowDown,
   ArrowRight,
   Check,
-  ChevronDown,
-  Clock,
   HeartHandshake,
   Leaf,
   Mail,
@@ -25,20 +22,14 @@ import {
   X,
 } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
-import {
-  SERVICE_SCOPE_EXAMPLES,
-  SUBSIDIARIES,
-  type SubsidiaryId,
-} from "@/data/subsidiaries";
+import { SUBSIDIARIES, type SubsidiaryId } from "@/data/subsidiaries";
 import { SITE_CONFIG } from "@/data/site-config";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ServiceQuoteForm } from "@/components/forms/IntakeForms";
 import {
   EDITORIAL_EASE,
-  POP_SPRING,
-  PopUpItem,
-  SPRING_PHYSICS,
-  ScrollPhaseSection,
+  MaskedTextLines,
+  ScrollParallaxMedia,
 } from "@/components/motion/MotionPrimitives";
 
 const PILLAR_TO_FORM_LABEL: Record<SubsidiaryId, string> = {
@@ -48,20 +39,18 @@ const PILLAR_TO_FORM_LABEL: Record<SubsidiaryId, string> = {
   waste: "Waste Cleaning & Recycling (GCWR)",
 };
 
-interface DivisionTheme {
+const PILLAR_TO_SERVICE_SLUG: Record<SubsidiaryId, string> = {
+  greenery: "old-s-green",
+  hopndrop: "hop-n-drop",
+  garage: "gcwr",
+  waste: "waste-recycling",
+};
+
+interface DivisionMeta {
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-  heroGradient: string;
-  heroGlow: string;
-  pageCanvas: string;
   accent: string;
-  accentDark: string;
   accentSoft: string;
-  highlightText: string;
-  headlineLine1: string;
-  headlineLine2Italic: string;
-  eyebrow: string;
   quickTag: string;
-  proofJobId: string;
   workflowTitle: string;
   workflowSteps: { num: string; title: string; detail: string }[];
   customers: string[];
@@ -69,22 +58,12 @@ interface DivisionTheme {
   whatsappText: string;
 }
 
-const DIVISION_THEMES: Record<SubsidiaryId, DivisionTheme> = {
+const DIVISION_META: Record<SubsidiaryId, DivisionMeta> = {
   greenery: {
     icon: Leaf,
-    heroGradient: "linear-gradient(135deg, #00583C 0%, #00422D 54%, #06281C 100%)",
-    heroGlow:
-      "radial-gradient(circle, rgba(242,140,24,0.22) 0%, rgba(242,140,24,0) 70%)",
-    pageCanvas: "#F3F7F4",
     accent: "#006747",
-    accentDark: "#06281C",
     accentSoft: "#E6F2EE",
-    highlightText: "#BCE6D3",
-    headlineLine1: "Nature’s balance,",
-    headlineLine2Italic: "crafted with year-round care.",
-    eyebrow: "Old S Green · Greenery & Property Care",
     quickTag: "Gardens · Tree Felling · Painting · Aluminium",
-    proofJobId: "scope-greenery",
     workflowTitle: "How an Old S Green crew delivers",
     workflowSteps: [
       {
@@ -122,19 +101,9 @@ const DIVISION_THEMES: Record<SubsidiaryId, DivisionTheme> = {
   },
   hopndrop: {
     icon: Truck,
-    heroGradient: "linear-gradient(135deg, #194456 0%, #123240 54%, #0A1E28 100%)",
-    heroGlow:
-      "radial-gradient(circle, rgba(254,80,0,0.26) 0%, rgba(254,80,0,0) 70%)",
-    pageCanvas: "#F6F5F2",
-    accent: "#FE5000",
-    accentDark: "#102C39",
+    accent: "#C43B00",
     accentSoft: "#FFF1EA",
-    highlightText: "#FFD166",
-    headlineLine1: "Moving made easy,",
-    headlineLine2Italic: "fast, friendly & insured.",
-    eyebrow: "HOP n Drop · Logistics & Commercial Moves",
     quickTag: "Office Relocations · B2B Drops · Home Moves",
-    proofJobId: "scope-hopndrop",
     workflowTitle: "How a HOP n Drop move runs",
     workflowSteps: [
       {
@@ -172,19 +141,9 @@ const DIVISION_THEMES: Record<SubsidiaryId, DivisionTheme> = {
   },
   garage: {
     icon: Wrench,
-    heroGradient: "linear-gradient(135deg, #5A3015 0%, #3A1E0C 54%, #1D0F06 100%)",
-    heroGlow:
-      "radial-gradient(circle, rgba(254,80,0,0.22) 0%, rgba(254,80,0,0) 70%)",
-    pageCanvas: "#F7F3EC",
     accent: "#653819",
-    accentDark: "#241308",
     accentSoft: "#F5EFEA",
-    highlightText: "#FFB88C",
-    headlineLine1: "Reclaim your garage.",
-    headlineLine2Italic: "Reuse, Refurbish, Repurpose.",
-    eyebrow: "Old School GCWR · Garage Clear-Outs & Deep Cleaning",
     quickTag: "4-Zone Sort · Degreasing · Recovery",
-    proofJobId: "scope-gcwr",
     workflowTitle: "Our 4-Zone GCWR garage transformation",
     workflowSteps: [
       {
@@ -228,19 +187,9 @@ const DIVISION_THEMES: Record<SubsidiaryId, DivisionTheme> = {
   },
   waste: {
     icon: Recycle,
-    heroGradient: "linear-gradient(135deg, #09684B 0%, #064B36 54%, #042D21 100%)",
-    heroGlow:
-      "radial-gradient(circle, rgba(254,80,0,0.2) 0%, rgba(254,80,0,0) 70%)",
-    pageCanvas: "#F2F7F5",
-    accent: "#0A875F",
-    accentDark: "#042D21",
+    accent: "#006747",
     accentSoft: "#E6F2EE",
-    highlightText: "#A8F0D4",
-    headlineLine1: "Spotless sites.",
-    headlineLine2Italic: "Zero-shortcut recycling.",
-    eyebrow: "Old School GCWR · Waste, eWaste & Site Clearing",
     quickTag: "Non-Building Rubble · eWaste · Plot Clearing",
-    proofJobId: "scope-gcwr",
     workflowTitle: "How GCWR site clearing works",
     workflowSteps: [
       {
@@ -278,48 +227,21 @@ const DIVISION_THEMES: Record<SubsidiaryId, DivisionTheme> = {
   },
 };
 
-export function SubsidiariesLandingClient() {
-  const searchParams = useSearchParams();
+export function SubsidiariesLandingClient({
+  initialPillar = "greenery",
+}: {
+  initialPillar?: SubsidiaryId;
+}) {
   const prefersReduced = useReducedMotion();
-  const [activePillar, setActivePillar] = useState<SubsidiaryId>("greenery");
+  const [activePillar, setActivePillar] = useState<SubsidiaryId>(initialPillar);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const pillarParam = searchParams.get("pillar") as SubsidiaryId | null;
-    if (
-      pillarParam &&
-      ["greenery", "hopndrop", "garage", "waste"].includes(pillarParam)
-    ) {
-      setActivePillar(pillarParam);
-      setSelectedServices([]);
-    }
-  }, [searchParams]);
-
-  useEffect(() => {
-    if (!dropdownOpen) return;
-    const handleOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setDropdownOpen(false);
-      }
-    };
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDropdownOpen(false);
-    };
-    document.addEventListener("mousedown", handleOutside);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("mousedown", handleOutside);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [dropdownOpen]);
+    setActivePillar(initialPillar);
+    setSelectedServices([]);
+  }, [initialPillar]);
 
   const selectDivision = (nextId: SubsidiaryId, source: string) => {
-    setDropdownOpen(false);
     if (nextId === activePillar) return;
     setActivePillar(nextId);
     setSelectedServices([]);
@@ -333,6 +255,7 @@ export function SubsidiariesLandingClient() {
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       url.searchParams.set("pillar", nextId);
+      url.searchParams.delete("division");
       window.history.replaceState(null, "", url.toString());
     }
   };
@@ -345,8 +268,7 @@ export function SubsidiariesLandingClient() {
 
   const currentSubsidiary =
     SUBSIDIARIES.find((s) => s.id === activePillar) ?? SUBSIDIARIES[0];
-  const theme = DIVISION_THEMES[activePillar];
-  const ActiveIcon = theme.icon;
+  const meta = DIVISION_META[activePillar];
 
   const getWhatsAppHref = (baseText: string) => {
     const scopeSuffix =
@@ -359,1015 +281,640 @@ export function SubsidiariesLandingClient() {
   };
 
   return (
-    <div
-      className="min-h-screen text-[#1C1E21] transition-colors duration-700"
-      style={{ backgroundColor: theme.pageCanvas }}
-    >
-      {/* 1. DEDICATED DIVISION BRAND HEADER — EACH SERVICE HAS ITS OWN STICKY MASTHEAD + SWITCHER DROPDOWN */}
-      <div
-        className="sticky top-[80px] z-40 border-b border-white/15 text-white shadow-[0_10px_28px_-14px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors duration-500 lg:top-[86px]"
-        style={{ backgroundColor: `${theme.accentDark}F2` }}
+    <div className="min-h-screen bg-[#F7F3EC] text-[#1C1E21]">
+      {/* 1. UNIFIED FULL-WIDTH PHOTOGRAPHIC HERO BANNER WITH SUBTLE PARALLAX */}
+      <section
+        aria-labelledby="services-hero-heading"
+        className="relative isolate flex min-h-[420px] w-full items-end overflow-hidden border-b border-[#653819]/25 bg-[#1E1108] text-white sm:min-h-[470px] lg:min-h-[500px]"
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-          {/* Left: Active Division Identity + Switcher Dropdown */}
-          <div className="flex items-center gap-3">
-            <div ref={dropdownRef} className="relative">
-              <button
-                type="button"
-                aria-expanded={dropdownOpen}
-                aria-haspopup="listbox"
-                onClick={() => setDropdownOpen((o) => !o)}
-                className="group inline-flex min-h-11 items-center gap-2.5 rounded-2xl border border-white/20 bg-white/10 px-3 py-1.5 text-left transition-all hover:border-white/45 hover:bg-white/18 cursor-pointer sm:gap-3 sm:px-3.5"
-              >
-                <span className="flex h-9 w-auto shrink-0 items-center rounded-lg bg-white px-2 py-1 shadow-xs">
-                  <BrandLogo
-                    variant={currentSubsidiary.logoVariant}
-                    className="h-7 w-auto"
-                    imgClassName="h-7 w-auto"
-                    priority
-                  />
-                </span>
-
-                <div className="min-w-0 pr-0.5">
-                  <span className="block whitespace-nowrap text-[9px] font-bold tracking-[0.14em] text-white/65 uppercase">
-                    Switch Division
-                  </span>
-                  <span className="flex items-center gap-1.5 font-display text-sm font-bold text-white sm:text-base">
-                    <span className="truncate">{currentSubsidiary.shortName}</span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-white/80 transition-transform duration-200 ${
-                        dropdownOpen ? "rotate-180" : ""
-                      }`}
-                      strokeWidth={2.4}
-                    />
-                  </span>
-                </div>
-              </button>
-
-              <AnimatePresence>
-                {dropdownOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 6, scale: 0.97 }}
-                    transition={SPRING_PHYSICS}
-                    role="listbox"
-                    aria-label="Select an Old School Service Division"
-                    className="absolute left-0 mt-2.5 w-[min(92vw,390px)] overflow-hidden rounded-3xl border border-[#653819]/15 bg-white p-2 text-[#1C1E21] shadow-[0_24px_60px_-15px_rgba(14,10,6,0.45)]"
-                  >
-                    <div className="flex items-center justify-between px-3 py-2">
-                      <span className="text-[10px] font-bold tracking-[0.16em] text-[#653819] uppercase">
-                        Choose a Service Division
-                      </span>
-                      <span className="text-[10px] font-semibold text-[#4B5563]">
-                        4 Cape Town Crews
-                      </span>
-                    </div>
-
-                    <div className="space-y-1">
-                      {SUBSIDIARIES.map((sub) => {
-                        const subTheme = DIVISION_THEMES[sub.id];
-                        const Icon = subTheme.icon;
-                        const isActive = sub.id === activePillar;
-                        return (
-                          <button
-                            key={sub.id}
-                            type="button"
-                            role="option"
-                            aria-selected={isActive}
-                            onClick={() =>
-                              selectDivision(sub.id, "subsidiaries_header_dropdown")
-                            }
-                            className={`flex w-full items-center justify-between gap-3 rounded-2xl p-3 text-left transition-all cursor-pointer ${
-                              isActive
-                                ? "bg-[#F7F3EC] ring-1 ring-black/8"
-                                : "hover:bg-[#F7F3EC]/70"
-                            }`}
-                          >
-                            <div className="flex min-w-0 items-center gap-3">
-                              <span
-                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-xs"
-                                style={{ backgroundColor: subTheme.accent }}
-                              >
-                                <Icon className="h-5 w-5" strokeWidth={2} />
-                              </span>
-                              <div className="min-w-0">
-                                <span className="block truncate font-display text-sm font-bold text-[#1C1E21]">
-                                  {sub.shortName}
-                                </span>
-                                <span className="block truncate text-xs text-[#4B5563]">
-                                  {sub.badgeText}
-                                </span>
-                              </div>
-                            </div>
-
-                            {isActive ? (
-                              <span
-                                className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold text-white uppercase"
-                                style={{ backgroundColor: subTheme.accent }}
-                              >
-                                <Check className="h-3 w-3" strokeWidth={3} />
-                                <span>Active</span>
-                              </span>
-                            ) : (
-                              <ArrowRight
-                                className="h-4 w-4 shrink-0 text-[#653819]/40"
-                                strokeWidth={2}
-                              />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            <div className="hidden items-center gap-2 border-l border-white/15 pl-4 xl:flex">
-              <ActiveIcon className="h-4 w-4" strokeWidth={2} />
-              <span className="text-xs font-medium text-white/80">
-                {currentSubsidiary.badgeText}
-              </span>
-            </div>
-          </div>
-
-          <nav
-            aria-label={`${currentSubsidiary.shortName} page sections`}
-            className="hidden items-center gap-5 text-xs font-semibold text-white/80 lg:flex"
-          >
-            <a href="#pillars" className="transition-colors hover:text-white">
-              Services
-            </a>
-            <a href="#workflow" className="transition-colors hover:text-white">
-              How It Works
-            </a>
-            <a href="#proof" className="transition-colors hover:text-white">
-              Cape Town Scope
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-2.5">
-            {selectedServices.length > 0 && (
-              <span
-                className="hidden rounded-full px-3 py-1 text-xs font-bold text-white sm:inline-flex"
-                style={{ backgroundColor: theme.accent }}
-              >
-                {selectedServices.length} selected
-              </span>
-            )}
-            <a
-              href="#quote"
-              className="btn-sheen inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#C43B00] px-4 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#A63100] sm:px-5 sm:text-sm"
-            >
-              <span className="sm:hidden">Quote</span>
-              <span className="hidden sm:inline">
-                Quote {currentSubsidiary.shortName}
-              </span>
-              <ArrowDown className="h-3.5 w-3.5" strokeWidth={2.2} />
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. CLEAN, UNCLUTTERED DIVISION HERO */}
-      <section className="paper-grain relative overflow-hidden text-white transition-all duration-700">
-        <motion.div
-          key={`hero-bg-${activePillar}`}
-          initial={prefersReduced ? false : { opacity: 0.7 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
-          aria-hidden="true"
-          className="absolute inset-0 z-0"
-          style={{ background: theme.heroGradient }}
-        />
+        <ScrollParallaxMedia
+          strength={18}
+          disableOnMobile
+          className="absolute inset-0 z-0 h-full w-full"
+        >
+          <Image
+            src={currentSubsidiary.image}
+            alt={currentSubsidiary.imageAlt}
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[64%_30%] transition-opacity duration-500"
+          />
+        </ScrollParallaxMedia>
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-28 right-0 z-0 h-[500px] w-[500px] rounded-full transition-all duration-700"
-          style={{ background: theme.heroGlow }}
+          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-[#1A0F07]/95 via-[#1A0F07]/75 to-[#1A0F07]/28 md:bg-gradient-to-r md:from-[#1A0F07]/95 md:via-[#1A0F07]/74 md:via-55% md:to-[#1A0F07]/22"
         />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-20 lg:px-8 lg:pt-16 lg:pb-24">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-6">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`hero-copy-${activePillar}`}
-                  initial={prefersReduced ? false : { opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
-                >
-                  <div className="inline-flex flex-wrap items-center gap-4 rounded-2xl bg-[#FDFBF7] px-4 py-3 text-[#1C1E21] shadow-2xl ring-1 ring-white/40 sm:flex-nowrap">
-                    <BrandLogo
-                      variant={currentSubsidiary.logoVariant}
-                      className="h-16 sm:h-20 w-auto shrink-0"
-                      imgClassName="h-16 sm:h-20 w-auto shrink-0"
-                      priority
-                    />
-                    <div className="border-t border-[#E2DDD5] pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-                      <span
-                        className="inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-[0.12em] text-white uppercase"
-                        style={{ backgroundColor: theme.accent }}
-                      >
-                        {currentSubsidiary.badgeText}
-                      </span>
-                      <p className="mt-1.5 text-xs font-bold text-[#1C1E21]">
-                        {theme.quickTag}
-                      </p>
-                    </div>
-                  </div>
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-18">
+          <div className="max-w-2xl">
+            <motion.p
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
+              className="inline-flex items-center gap-2.5 text-xs font-bold tracking-[0.16em] text-[#FFB085] uppercase"
+            >
+              <span aria-hidden="true" className="h-[2px] w-7 bg-[#FE5000]" />
+              <span>Cape Town Operating Divisions</span>
+            </motion.p>
 
-                  <p
-                    className="mt-6 text-xs font-bold tracking-[0.18em] uppercase"
-                    style={{ color: theme.highlightText }}
-                  >
-                    {theme.eyebrow}
-                  </p>
+            <h1
+              id="services-hero-heading"
+              className="mt-4 font-display text-4xl leading-[1.06] font-extrabold text-white sm:text-5xl lg:text-[3.4rem]"
+            >
+              <MaskedTextLines
+                delayStart={0.08}
+                lines={[
+                  <span key="s1">Four local crews.</span>,
+                  <span key="s2" className="text-[#FF8A4C]">
+                    One Old School standard.
+                  </span>,
+                ]}
+              />
+            </h1>
 
-                  <h1 className="mt-2.5 font-display text-4xl leading-[1.04] font-extrabold text-white sm:text-5xl lg:text-[3.45rem]">
-                    {theme.headlineLine1}{" "}
-                    <span
-                      className="block font-medium italic"
-                      style={{ color: theme.highlightText }}
-                    >
-                      {theme.headlineLine2Italic}
-                    </span>
-                  </h1>
+            <motion.p
+              initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.24, ease: EDITORIAL_EASE }}
+              className="mt-4 max-w-xl text-base leading-relaxed text-[#F7F3EC]/90 sm:text-lg"
+            >
+              Choose a service division below for gardens &amp; home maintenance,
+              insured moves, garage clear-outs, or responsible waste &amp;
+              eWaste recycling across Cape Town and the Western Cape.
+            </motion.p>
 
-                  <p className="mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-[1.0625rem]">
-                    {currentSubsidiary.description}
-                  </p>
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.34, ease: EDITORIAL_EASE }}
+              className="mt-7 flex flex-wrap items-center gap-3"
+            >
+              <a
+                href="#quote"
+                className="btn-sheen btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C43B00] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-colors hover:bg-[#A63100]"
+              >
+                <span>Request a Free Quote</span>
+                <ArrowDown className="h-4 w-4" strokeWidth={2.2} />
+              </a>
 
-                  <div className="mt-7 flex flex-wrap items-center gap-3">
-                    <motion.a
-                      href="#quote"
-                      whileHover={{ y: -2, scale: 1.015 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={SPRING_PHYSICS}
-                      className="btn-sheen inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C43B00] px-7 py-3 text-sm font-bold text-white shadow-[0_12px_28px_-8px_rgba(196,59,0,0.55)] transition-colors hover:bg-[#A63100]"
-                    >
-                      <span>Quote {currentSubsidiary.shortName}</span>
-                      <ArrowDown className="h-4 w-4" strokeWidth={2.2} />
-                    </motion.a>
+              <a
+                href={getWhatsAppHref(meta.whatsappText)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent("whatsapp_cta_click", {
+                    sourcePage: `/subsidiaries#${activePillar}-hero`,
+                  })
+                }
+                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full border border-white/40 bg-[#1A0F07]/45 px-5 py-3 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:border-white hover:bg-white hover:text-[#1C1E21]"
+              >
+                <MessageCircle className="h-4 w-4" strokeWidth={2} />
+                <span>WhatsApp Crew</span>
+              </a>
 
-                    <motion.a
-                      href={getWhatsAppHref(theme.whatsappText)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      whileHover={{ y: -2 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={SPRING_PHYSICS}
-                      onClick={() =>
-                        trackEvent("whatsapp_cta_click", {
-                          sourcePage: `/subsidiaries#${activePillar}-hero`,
-                        })
-                      }
-                      className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-[#1C1E21] shadow-md transition-colors hover:bg-[#F7F3EC]"
-                    >
-                      <MessageCircle
-                        className="h-4 w-4"
-                        style={{ color: theme.accent }}
-                        strokeWidth={2.2}
-                      />
-                      <span>WhatsApp Crew</span>
-                    </motion.a>
-
-                    <a
-                      href={SITE_CONFIG.contact.phoneHref}
-                      className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/30 bg-white/8 px-4 py-3 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:bg-white/16"
-                    >
-                      <Phone className="h-4 w-4" strokeWidth={2} />
-                      <span>{SITE_CONFIG.contact.phoneDisplay}</span>
-                    </a>
-                  </div>
-
-                  {currentSubsidiary.contactEmail && (
-                    <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-3.5 py-1.5 text-xs font-medium text-white/90">
-                      <Mail className="h-3.5 w-3.5 text-[#FFD166]" strokeWidth={2} />
-                      <span>Direct dispatch desk: {currentSubsidiary.contactEmail}</span>
-                    </div>
-                  )}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            <div className="lg:col-span-6">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`hero-media-${activePillar}`}
-                  initial={
-                    prefersReduced
-                      ? false
-                      : { opacity: 0, scale: 0.96, y: 16 }
-                  }
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.98, y: -10 }}
-                  transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
-                  className="overflow-hidden rounded-3xl border border-white/20 bg-black/25 p-3 shadow-2xl backdrop-blur-md"
-                >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-black/40">
-                    <motion.div
-                      initial={prefersReduced ? false : { scale: 1.07 }}
-                      animate={{ scale: 1 }}
-                      transition={{ duration: 0.9, ease: EDITORIAL_EASE }}
-                      className="relative h-full w-full"
-                    >
-                      <Image
-                        src={currentSubsidiary.image}
-                        alt={currentSubsidiary.imageAlt}
-                        fill
-                        priority
-                        sizes="(min-width: 1024px) 580px, 100vw"
-                        className="object-cover"
-                      />
-                    </motion.div>
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"
-                    />
-                    <div className="absolute right-4 bottom-4 left-4 flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-display text-lg font-bold text-white sm:text-xl">
-                        &ldquo;{currentSubsidiary.tagline}&rdquo;
-                      </p>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1 text-[11px] font-semibold text-white/90 backdrop-blur-sm">
-                        <Clock className="h-3.5 w-3.5 text-[#FE5000]" strokeWidth={2} />
-                        <span>Mon–Sat Crews</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    {currentSubsidiary.highlights.map((hl, idx) => (
-                      <motion.div
-                        key={hl}
-                        initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ ...POP_SPRING, delay: 0.14 + idx * 0.07 }}
-                        className="flex items-start gap-2 rounded-xl border border-white/12 bg-white/10 px-3.5 py-2.5 text-xs font-medium leading-snug text-white/92"
-                      >
-                        <Check
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                          style={{ color: theme.highlightText }}
-                          strokeWidth={2.6}
-                        />
-                        <span>{hl}</span>
-                      </motion.div>
-                    ))}
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
+              <a
+                href={SITE_CONFIG.contact.phoneHref}
+                className="inline-flex min-h-11 items-center gap-2 px-2 text-sm font-bold text-[#F7F3EC] underline decoration-white/35 underline-offset-4 hover:text-[#FFB085]"
+              >
+                <Phone className="h-4 w-4 text-[#FE5000]" strokeWidth={2} />
+                <span>{SITE_CONFIG.contact.phoneDisplay}</span>
+              </a>
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* 3. INTERACTIVE SCOPE BUILDER + STICKY DIVISION-LOCKED QUOTE DESK */}
-      <ScrollPhaseSection
-        id="pillars"
-        ariaLabelledBy="pillars-heading"
-        preserveSticky
-        className="scroll-mt-40 py-14 sm:py-20"
+      {/* 2. IN-PAGE DIVISION SELECTOR (CLEAN, NON-STICKY — NEVER FIGHTS THE MAIN HEADER) */}
+      <section
+        aria-label="Choose an operating division"
+        className="border-b border-[#E2DDD5] bg-white"
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="space-y-10">
-            <AnimatePresence mode="wait">
-                <motion.div
-                  key={`scope-${activePillar}`}
-                  initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.38, ease: EDITORIAL_EASE }}
-                  className="space-y-8"
+        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+          <div
+            role="tablist"
+            aria-label="Old School Operating Divisions"
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {SUBSIDIARIES.map((sub) => {
+              const subMeta = DIVISION_META[sub.id];
+              const Icon = subMeta.icon;
+              const isActive = sub.id === activePillar;
+              return (
+                <button
+                  key={sub.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => selectDivision(sub.id, "services_tab_bar")}
+                  className={`group flex items-center gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-all duration-200 cursor-pointer ${
+                    isActive
+                      ? "bg-[#2C180B] text-white border-[#2C180B] shadow-md"
+                      : "border-[#E2DDD5] bg-[#F7F3EC]/65 text-[#1C1E21] hover:border-[#653819]/45 hover:bg-white"
+                  }`}
                 >
-                  <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#653819]/15 pb-6">
-                    <div>
-                      <p
-                        className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.18em] uppercase"
-                        style={{ color: theme.accent }}
-                      >
-                        <span
-                          className="h-[2px] w-6"
-                          style={{ backgroundColor: theme.accent }}
-                        />
-                        <span>Interactive Scope Builder</span>
-                      </p>
-                      <h2
-                        id="pillars-heading"
-                        className="mt-2 font-display text-3xl leading-[1.08] font-extrabold text-[#1C1E21] sm:text-4xl"
-                      >
-                        Tap what you need for{" "}
-                        <span
-                          className="font-semibold italic"
-                          style={{ color: theme.accent }}
-                        >
-                          {currentSubsidiary.shortName}
-                        </span>
-                      </h2>
-                      <p className="mt-2 text-sm text-[#4B5563]">
-                        Click any service below to automatically populate your
-                        quote scope and WhatsApp message.
-                      </p>
-                    </div>
-
-                    {selectedServices.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-2">
-                        <a
-                          href="#quote"
-                          style={{ backgroundColor: theme.accent }}
-                          className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold text-white shadow-xs transition-opacity hover:opacity-95"
-                        >
-                          <span>Quote {selectedServices.length} Selected</span>
-                          <ArrowDown className="h-3.5 w-3.5" strokeWidth={2.2} />
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedServices([])}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#653819]/20 bg-white px-3.5 py-1.5 text-xs font-bold text-[#653819] transition-colors hover:border-[#FE5000] hover:text-[#FE5000] cursor-pointer"
-                        >
-                          <X className="h-3.5 w-3.5" strokeWidth={2.2} />
-                          <span>Clear ({selectedServices.length})</span>
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <div
-                    className={`grid grid-cols-1 gap-5 ${
-                      currentSubsidiary.services.length > 1
-                        ? "md:grid-cols-2"
-                        : ""
-                    }`}
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white transition-transform duration-200 group-hover:scale-105"
+                    style={{ backgroundColor: subMeta.accent }}
                   >
-                    {currentSubsidiary.services.map((group, groupIdx) => (
-                      <div
-                        key={group.groupTitle ?? groupIdx}
-                        className="card-editorial rounded-3xl border border-[#653819]/12 bg-white p-5 sm:p-6"
-                      >
-                        <div className="flex items-center justify-between gap-3 border-b border-[#E2DDD5] pb-3">
-                          <h3
-                            className="text-xs font-bold tracking-[0.14em] uppercase"
-                            style={{ color: theme.accent }}
-                          >
-                            {group.groupTitle ?? "What Is Included"}
-                          </h3>
-                          <span className="shrink-0 whitespace-nowrap text-[11px] font-semibold text-[#4B5563]">
-                            {group.items.length} services
-                          </span>
-                        </div>
-
-                        <ul className="mt-4 space-y-2">
-                          {group.items.map((item, itemIdx) => {
-                            const isChecked = selectedServices.includes(item);
-                            return (
-                              <motion.li
-                                key={item}
-                                initial={
-                                  prefersReduced
-                                    ? false
-                                    : { opacity: 0, y: 12, scale: 0.97 }
-                                }
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                transition={{
-                                  ...POP_SPRING,
-                                  delay: Math.min(itemIdx * 0.045, 0.3),
-                                }}
-                              >
-                                <button
-                                  type="button"
-                                  aria-pressed={isChecked}
-                                  onClick={() => toggleServiceSelection(item)}
-                                  className={`group flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left text-sm transition-all duration-200 cursor-pointer ${
-                                    isChecked
-                                      ? "border-transparent font-semibold text-[#1C1E21] shadow-xs"
-                                      : "border-[#E2DDD5]/80 bg-[#FDFBF7]/70 text-[#1C1E21] hover:border-[#653819]/35 hover:bg-white"
-                                  }`}
-                                  style={
-                                    isChecked
-                                      ? {
-                                          backgroundColor: theme.accentSoft,
-                                          boxShadow: `inset 0 0 0 1.5px ${theme.accent}`,
-                                        }
-                                      : undefined
-                                  }
-                                >
-                                  <span
-                                    className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md transition-colors"
-                                    style={{
-                                      backgroundColor: isChecked
-                                        ? theme.accent
-                                        : "rgba(101,56,25,0.08)",
-                                      color: isChecked ? "#FFFFFF" : theme.accent,
-                                    }}
-                                  >
-                                    {isChecked ? (
-                                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                                    ) : (
-                                      <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
-                                    )}
-                                  </span>
-                                  <span className="leading-snug">{item}</span>
-                                </button>
-                              </motion.li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div
-                    id="workflow"
-                    className="card-editorial scroll-mt-40 rounded-3xl border border-[#653819]/12 bg-white p-6 sm:p-7"
-                  >
-                    <p
-                      className="text-xs font-bold tracking-[0.16em] uppercase"
-                      style={{ color: theme.accent }}
-                    >
-                      Execution Standard
-                    </p>
-                    <h3 className="mt-1.5 font-display text-2xl font-bold text-[#1C1E21]">
-                      {theme.workflowTitle}
-                    </h3>
-
-                    <ol
-                      className={`mt-5 grid grid-cols-1 gap-4 ${
-                        theme.workflowSteps.length === 4
-                          ? "sm:grid-cols-2"
-                          : "sm:grid-cols-3"
+                    <Icon className="h-5 w-5" strokeWidth={2} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <span className="block truncate font-display text-base font-bold">
+                      {sub.shortName}
+                    </span>
+                    <span
+                      className={`block truncate text-xs ${
+                        isActive ? "text-[#F7F3EC]/75" : "text-[#4B5563]"
                       }`}
                     >
-                      {theme.workflowSteps.map((step, idx) => (
-                        <PopUpItem
-                          key={step.num}
-                          index={idx}
-                          staggerSec={0.08}
-                          className="flex"
-                        >
-                          <li
-                            className="flex w-full flex-col justify-between rounded-2xl border border-[#E2DDD5]/80 p-4.5 transition-colors hover:bg-white"
-                            style={{ backgroundColor: `${theme.accentSoft}66` }}
-                          >
-                            <div>
-                              <span
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-extrabold text-white tabular-nums"
-                                style={{ backgroundColor: theme.accent }}
-                              >
-                                {step.num}
-                              </span>
-                              <h4 className="mt-3.5 font-display text-lg font-bold text-[#1C1E21]">
-                                {step.title}
-                              </h4>
-                              <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563] sm:text-sm">
-                                {step.detail}
-                              </p>
-                            </div>
-                          </li>
-                        </PopUpItem>
-                      ))}
-                    </ol>
+                      {sub.badgeText}
+                    </span>
                   </div>
-
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <PopUpItem index={0}>
-                      <div className="card-editorial h-full rounded-3xl border border-[#653819]/12 bg-white p-6">
-                        <h3
-                          className="text-xs font-bold tracking-[0.15em] uppercase"
-                          style={{ color: theme.accent }}
-                        >
-                          Ideal Customers
-                        </h3>
-                        <ul className="mt-4 space-y-2.5 text-sm font-medium text-[#1C1E21]">
-                          {theme.customers.map((customer) => (
-                            <li
-                              key={customer}
-                              className="flex items-center gap-2.5"
-                            >
-                              <span
-                                className="h-2 w-2 shrink-0 rounded-full"
-                                style={{ backgroundColor: theme.accent }}
-                              />
-                              <span>{customer}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </PopUpItem>
-
-                    <PopUpItem index={1}>
-                      <div className="card-editorial h-full rounded-3xl border border-[#653819]/12 bg-white p-6">
-                        <h3 className="text-xs font-bold tracking-[0.15em] text-[#653819] uppercase">
-                          Operating Considerations
-                        </h3>
-                        <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#4B5563]">
-                          {theme.considerations.map((note) => (
-                            <li key={note} className="flex items-start gap-2">
-                              <Check
-                                className="mt-1 h-3.5 w-3.5 shrink-0"
-                                style={{ color: theme.accent }}
-                                strokeWidth={2.5}
-                              />
-                              <span>{note}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </PopUpItem>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-          </div>
-        </div>
-      </ScrollPhaseSection>
-
-      {/* 4. SERVICE SCOPE EXAMPLES + TRUST STANDARDS */}
-      <ScrollPhaseSection
-        id="proof"
-        ariaLabelledBy="proof-jobs-heading"
-        className="scroll-mt-40 border-t border-[#653819]/12 bg-white py-16 sm:py-22"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 border-b border-[#653819]/15 pb-7 sm:flex-row sm:items-end">
-            <div className="max-w-2xl">
-              <p
-                className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.18em] uppercase"
-                style={{ color: theme.accent }}
-              >
-                <span
-                  className="h-[2px] w-6"
-                  style={{ backgroundColor: theme.accent }}
-                />
-                <span>Proven on the Ground</span>
-              </p>
-              <h2
-                id="proof-jobs-heading"
-                className="mt-2 font-display text-3xl leading-[1.08] font-extrabold text-[#1C1E21] sm:text-4xl"
-              >
-                How our Cape Town operating crews deliver daily.
-              </h2>
-            </div>
-            <p className="text-xs font-semibold text-[#4B5563]">
-              Highlighted card matches your active division
-            </p>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {SERVICE_SCOPE_EXAMPLES.map((job, idx) => {
-              const isHighlighted = job.id === theme.proofJobId;
-              const accentHex =
-                job.accent === "green"
-                  ? "#006747"
-                  : job.accent === "orange"
-                    ? "#FE5000"
-                    : "#653819";
-              return (
-                <PopUpItem key={job.id} index={idx} staggerSec={0.095} className="flex">
-                  <article
-                    className={`card-editorial card-editorial-hover relative flex w-full flex-col justify-between overflow-hidden rounded-3xl border p-6 transition-all duration-500 ${
-                      isHighlighted
-                        ? "bg-white shadow-xl"
-                        : "border-[#E2DDD5] bg-[#F7F3EC]/70 hover:bg-white"
-                    }`}
-                    style={
-                      isHighlighted
-                        ? {
-                            borderColor: theme.accent,
-                            boxShadow: `0 18px 40px -20px ${theme.accent}66`,
-                          }
-                        : undefined
-                    }
-                  >
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-x-0 top-0 h-1.5"
-                      style={{ backgroundColor: accentHex }}
-                    />
-
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span
-                          className="rounded-full px-3 py-1 text-[10px] font-bold tracking-[0.12em] text-white uppercase"
-                          style={{ backgroundColor: accentHex }}
-                        >
-                          {job.subsidiary}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#4B5563]">
-                          <MapPin className="h-3.5 w-3.5" strokeWidth={2} />
-                          {job.region}
-                        </span>
-                      </div>
-
-                      <h3 className="mt-4 font-display text-xl font-bold leading-snug text-[#1C1E21]">
-                        {job.title}
-                      </h3>
-                      <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563]">
-                        {job.scopeSummary}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 border-t border-[#E2DDD5] pt-4">
-                      <p
-                        className="text-xs font-bold"
-                        style={{ color: accentHex }}
-                      >
-                        Ecosystem Link: {job.ecosystemLink}
-                      </p>
-                    </div>
-                  </article>
-                </PopUpItem>
+                </button>
               );
             })}
           </div>
+        </div>
+      </section>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <PopUpItem index={0}>
-              <div className="card-editorial flex h-full flex-col justify-between rounded-3xl border border-[#653819]/15 bg-[#F7F3EC] p-7">
-                <div>
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#653819] text-white">
-                    <ShieldCheck className="h-6 w-6" strokeWidth={1.8} />
+      {/* 3. ACTIVE DIVISION OVERVIEW + INTERACTIVE SCOPE BUILDER */}
+      <section
+        id="pillars"
+        aria-labelledby="division-overview-heading"
+        className="scroll-mt-28 py-12 sm:py-16"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activePillar}
+              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+              role="tabpanel"
+              className="space-y-8"
+            >
+              {/* Active Division Summary Card — Clean Copy + Prominent Brand Logo Showcase (No Duplicate Photo) */}
+              <div className="grid grid-cols-1 gap-8 overflow-hidden rounded-3xl border border-[#E2DDD5] bg-white p-6 shadow-xs sm:p-9 lg:grid-cols-12 lg:items-center">
+                <div className="lg:col-span-8">
+                  <span
+                    className="inline-flex rounded-full px-3 py-1 text-[11px] font-bold tracking-[0.1em] text-white uppercase"
+                    style={{ backgroundColor: meta.accent }}
+                  >
+                    {currentSubsidiary.badgeText}
                   </span>
-                  <h3 className="mt-4 font-display text-2xl font-bold text-[#1C1E21]">
-                    Supervised Crews &amp; Straight Quotes
+
+                  <h2
+                    id="division-overview-heading"
+                    className="mt-3.5 font-display text-3xl leading-[1.08] font-extrabold text-[#1C1E21] sm:text-4xl"
+                  >
+                    {currentSubsidiary.name}
+                  </h2>
+
+                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#4B5563] sm:text-base">
+                    {currentSubsidiary.description}
+                  </p>
+
+                  <ul className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                    {currentSubsidiary.highlights.map((hl) => (
+                      <li
+                        key={hl}
+                        className="flex items-start gap-2 rounded-xl bg-[#F7F3EC] px-3.5 py-2.5 text-xs font-medium leading-snug text-[#1C1E21]"
+                      >
+                        <Check
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                          style={{ color: meta.accent }}
+                          strokeWidth={2.6}
+                        />
+                        <span>{hl}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <a
+                      href="#quote"
+                      style={{ backgroundColor: meta.accent }}
+                      className="btn-tactile inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:opacity-95"
+                    >
+                      <span>Quote {currentSubsidiary.shortName}</span>
+                      <ArrowDown className="h-4 w-4" strokeWidth={2.2} />
+                    </a>
+                    <Link
+                      href={`/services/${PILLAR_TO_SERVICE_SLUG[activePillar]}`}
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#E2DDD5] bg-[#F7F3EC] px-4 py-2 text-xs font-bold text-[#1C1E21] transition-colors hover:border-[#653819] hover:bg-white sm:text-sm"
+                    >
+                      <span>Full division page &amp; FAQs</span>
+                      <ArrowRight className="h-4 w-4" strokeWidth={2} />
+                    </Link>
+                    {currentSubsidiary.contactEmail && (
+                      <a
+                        href={`mailto:${currentSubsidiary.contactEmail}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#653819] hover:text-[#C43B00]"
+                      >
+                        <Mail className="h-3.5 w-3.5" />
+                        <span>{currentSubsidiary.contactEmail}</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                {/* Calm, Prominent Division Logo Panel */}
+                <div className="lg:col-span-4">
+                  <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E2DDD5] bg-[#F7F3EC]/80 px-6 py-10 text-center">
+                    <BrandLogo
+                      variant={currentSubsidiary.logoVariant}
+                      className="h-24 w-auto max-w-[240px] sm:h-28"
+                      imgClassName="h-24 w-auto max-w-[240px] sm:h-28"
+                      priority
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="mt-5 h-[2px] w-10 rounded-full"
+                      style={{ backgroundColor: meta.accent }}
+                    />
+                    <p className="mt-3.5 font-display text-sm font-medium italic text-[#653819]">
+                      &ldquo;{currentSubsidiary.tagline}&rdquo;
+                    </p>
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B5563]">
+                      <MapPin className="h-3.5 w-3.5 text-[#C43B00]" />
+                      <span>Cape Town &amp; Western Cape</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Interactive Scope Builder */}
+              <div>
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2DDD5] pb-4">
+                  <div>
+                    <p
+                      className="text-xs font-bold tracking-[0.14em] uppercase"
+                      style={{ color: meta.accent }}
+                    >
+                      Interactive Scope Builder
+                    </p>
+                    <h3 className="mt-1 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl">
+                      Select the services you need
+                    </h3>
+                    <p className="mt-1 text-sm text-[#4B5563]">
+                      Tap items below to pre-fill your quote scope and WhatsApp
+                      message automatically.
+                    </p>
+                  </div>
+
+                  {selectedServices.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href="#quote"
+                        style={{ backgroundColor: meta.accent }}
+                        className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold text-white shadow-xs hover:opacity-95"
+                      >
+                        <span>Quote {selectedServices.length} Selected</span>
+                        <ArrowDown className="h-3.5 w-3.5" strokeWidth={2.2} />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedServices([])}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#E2DDD5] bg-white px-3 py-1.5 text-xs font-bold text-[#653819] hover:border-[#C43B00] hover:text-[#C43B00] cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" strokeWidth={2.2} />
+                        <span>Clear</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div
+                  className={`mt-5 grid grid-cols-1 gap-5 ${
+                    currentSubsidiary.services.length > 1 ? "md:grid-cols-2" : ""
+                  }`}
+                >
+                  {currentSubsidiary.services.map((group, groupIdx) => (
+                    <div
+                      key={group.groupTitle ?? groupIdx}
+                      className="rounded-2xl border border-[#E2DDD5] bg-white p-5 sm:p-6"
+                    >
+                      <div className="flex items-center justify-between gap-3 border-b border-[#E2DDD5] pb-3">
+                        <h4
+                          className="text-xs font-bold tracking-[0.14em] uppercase"
+                          style={{ color: meta.accent }}
+                        >
+                          {group.groupTitle ?? "Included Services"}
+                        </h4>
+                        <span className="text-[11px] font-semibold text-[#4B5563]">
+                          {group.items.length} services
+                        </span>
+                      </div>
+
+                      <ul className="mt-4 space-y-2">
+                        {group.items.map((item) => {
+                          const isChecked = selectedServices.includes(item);
+                          return (
+                            <li key={item}>
+                              <button
+                                type="button"
+                                aria-pressed={isChecked}
+                                onClick={() => toggleServiceSelection(item)}
+                                className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left text-sm transition-colors duration-200 cursor-pointer ${
+                                  isChecked
+                                    ? "border-transparent font-semibold text-[#1C1E21]"
+                                    : "border-[#E2DDD5]/80 bg-[#FDFBF7] text-[#1C1E21] hover:border-[#653819]/40 hover:bg-white"
+                                }`}
+                                style={
+                                  isChecked
+                                    ? {
+                                        backgroundColor: meta.accentSoft,
+                                        boxShadow: `inset 0 0 0 1.5px ${meta.accent}`,
+                                      }
+                                    : undefined
+                                }
+                              >
+                                <span
+                                  className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md"
+                                  style={{
+                                    backgroundColor: isChecked
+                                      ? meta.accent
+                                      : "rgba(101,56,25,0.08)",
+                                    color: isChecked ? "#FFFFFF" : meta.accent,
+                                  }}
+                                >
+                                  {isChecked ? (
+                                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                                  ) : (
+                                    <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
+                                  )}
+                                </span>
+                                <span className="leading-snug">{item}</span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Execution Workflow + Ideal Customers / Considerations */}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div className="rounded-2xl border border-[#E2DDD5] bg-white p-6 lg:col-span-7">
+                  <p
+                    className="text-xs font-bold tracking-[0.14em] uppercase"
+                    style={{ color: meta.accent }}
+                  >
+                    How It Works
+                  </p>
+                  <h3 className="mt-1 font-display text-2xl font-bold text-[#1C1E21]">
+                    {meta.workflowTitle}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563] sm:text-base">
+                  <ol className="mt-5 space-y-3.5">
+                    {meta.workflowSteps.map((step, stepIdx) => (
+                      <motion.li
+                        key={step.num}
+                        initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.25 }}
+                        transition={{
+                          duration: 0.5,
+                          delay: stepIdx * 0.08,
+                          ease: EDITORIAL_EASE,
+                        }}
+                        className="group"
+                      >
+                        <div className="flex items-start gap-3.5 rounded-xl border border-[#E2DDD5]/80 bg-[#F7F3EC]/60 p-4 transition-[transform,border-color,background-color] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:border-[#653819]/35 group-hover:bg-white">
+                          <span
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white tabular-nums"
+                            style={{ backgroundColor: meta.accent }}
+                          >
+                            {step.num}
+                          </span>
+                          <div>
+                            <h4 className="font-display text-base font-bold text-[#1C1E21]">
+                              {step.title}
+                            </h4>
+                            <p className="mt-1 text-xs leading-relaxed text-[#4B5563] sm:text-sm">
+                              {step.detail}
+                            </p>
+                          </div>
+                        </div>
+                      </motion.li>
+                    ))}
+                  </ol>
+                </div>
+
+                <div className="space-y-5 lg:col-span-5">
+                  <div className="rounded-2xl border border-[#E2DDD5] bg-white p-6">
+                    <h3
+                      className="text-xs font-bold tracking-[0.14em] uppercase"
+                      style={{ color: meta.accent }}
+                    >
+                      Ideal Customers
+                    </h3>
+                    <ul className="mt-3.5 space-y-2 text-sm font-medium text-[#1C1E21]">
+                      {meta.customers.map((customer) => (
+                        <li key={customer} className="flex items-center gap-2.5">
+                          <span
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: meta.accent }}
+                          />
+                          <span>{customer}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-2xl border border-[#E2DDD5] bg-white p-6">
+                    <h3 className="text-xs font-bold tracking-[0.14em] text-[#653819] uppercase">
+                      Good to Know
+                    </h3>
+                    <ul className="mt-3.5 space-y-2 text-sm leading-relaxed text-[#4B5563]">
+                      {meta.considerations.map((note) => (
+                        <li key={note} className="flex items-start gap-2">
+                          <Check
+                            className="mt-1 h-3.5 w-3.5 shrink-0"
+                            style={{ color: meta.accent }}
+                            strokeWidth={2.5}
+                          />
+                          <span>{note}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </section>
+
+      {/* 4. GROUP STANDARDS & R.E.A.C.H. IMPACT STRIP */}
+      <section className="border-y border-[#E2DDD5] bg-white py-12 sm:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
+              className="group"
+            >
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#E2DDD5] bg-[#F7F3EC] p-6 transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-md sm:p-7">
+                <div>
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#653819] text-white">
+                    <ShieldCheck className="h-5 w-5" strokeWidth={1.8} />
+                  </span>
+                  <h2 className="mt-4 font-display text-2xl font-bold text-[#1C1E21]">
+                    Supervised Crews &amp; Straight Quotes
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
                     Uniformed local crews working under experienced supervisors,
-                    with clear scope agreements before work begins and clean
+                    with clear scope agreements before work begins and tidy
                     handovers on completion.
                   </p>
                 </div>
-                <p className="mt-5 text-xs font-bold tracking-[0.12em] text-[#653819] uppercase">
+                <p className="mt-4 text-xs font-bold tracking-[0.12em] text-[#653819] uppercase">
                   {SITE_CONFIG.contact.hours}
                 </p>
               </div>
-            </PopUpItem>
+            </motion.div>
 
-            <PopUpItem index={1}>
-              <div className="card-editorial flex h-full flex-col justify-between rounded-3xl border border-[#006747]/25 bg-[#006747] p-7 text-white">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="max-w-md">
-                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-[#FFD3BD]">
-                      <HeartHandshake className="h-6 w-6" strokeWidth={1.8} />
-                    </span>
-                    <h3 className="mt-4 font-display text-2xl font-bold text-white">
-                      Every Booking Powers R.E.A.C.H.
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#E6F2EE]/90 sm:text-base">
-                      Hiring an Old School subsidiary gives you dependable
-                      service while directly creating live on-the-job training
-                      placements for Cape Town youth.
-                    </p>
-                  </div>
-                  <div className="rounded-full bg-white p-1.5 shadow-lg">
-                    <BrandLogo
-                      variant="reach"
-                      className="h-18 sm:h-20 w-auto"
-                      imgClassName="h-18 sm:h-20 w-auto"
-                    />
-                  </div>
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.6, delay: 0.1, ease: EDITORIAL_EASE }}
+              className="group"
+            >
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#006747]/25 bg-[#006747] p-6 text-white transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-lg sm:p-7">
+                <div>
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-[#FFD3BD]">
+                    <HeartHandshake className="h-5 w-5" strokeWidth={1.8} />
+                  </span>
+                  <h2 className="mt-4 font-display text-2xl font-bold text-white">
+                    Every Booking Supports R.E.A.C.H.
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#E6F2EE]/90">
+                    Hiring an Old School division gives you dependable local
+                    execution while directly creating supervised on-the-job
+                    training experience for Cape Town youth.
+                  </p>
                 </div>
-                <div className="mt-5">
+                <div className="mt-4">
                   <Link
                     href="/reach"
-                    className="inline-flex items-center gap-2 text-sm font-bold text-[#FFD3BD] transition-colors hover:text-white"
+                    className="inline-flex items-center gap-2 text-sm font-bold text-[#FFD3BD] underline underline-offset-4 hover:text-white"
                   >
-                    <span>See how your booking trains youth</span>
-                    <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
+                    <span>See how R.E.A.C.H. works</span>
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={2.2} />
                   </Link>
                 </div>
               </div>
-            </PopUpItem>
+            </motion.div>
           </div>
         </div>
-      </ScrollPhaseSection>
+      </section>
 
-      {/* 5. EXPLORE ANOTHER OLD SCHOOL CREW */}
-      <ScrollPhaseSection
-        disablePhaseOut
-        ariaLabelledBy="all-crews-heading"
-        className="paper-grain border-t border-[#653819]/15 bg-[#1E1108] py-16 text-[#F7F3EC] sm:py-20"
-      >
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-xs font-bold tracking-[0.18em] text-[#FE5000] uppercase">
-                One Group · Four Operating Crews
-              </p>
-              <h2
-                id="all-crews-heading"
-                className="mt-2 font-display text-3xl font-extrabold text-white sm:text-4xl"
-              >
-                Need another crew on the same property?
-              </h2>
-            </div>
-            <p className="max-w-sm text-sm text-[#F7F3EC]/75">
-              Tap any division below to switch into that crew&apos;s experience
-              and request a quote.
-            </p>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {SUBSIDIARIES.map((sub, idx) => {
-              const subTheme = DIVISION_THEMES[sub.id];
-              const isActive = sub.id === activePillar;
-              return (
-                <PopUpItem key={`switcher-${sub.id}`} index={idx} staggerSec={0.08}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      selectDivision(sub.id, "subsidiaries_bottom_grid");
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className={`group flex h-full w-full flex-col justify-between rounded-3xl border p-5 text-left transition-all duration-300 cursor-pointer ${
-                      isActive
-                        ? "border-[#FE5000] bg-white text-[#1C1E21] shadow-xl"
-                        : "border-white/15 bg-white/[0.06] text-white hover:border-white/40 hover:bg-white/[0.12]"
-                    }`}
-                  >
-                    <div>
-                      <div className="inline-flex rounded-2xl bg-[#FDFBF7] px-3.5 py-2 shadow-sm">
-                        <BrandLogo
-                          variant={sub.logoVariant}
-                          className="h-12 sm:h-14 w-auto"
-                          imgClassName="h-12 sm:h-14 w-auto"
-                        />
-                      </div>
-                      <h3 className="mt-4 font-display text-xl font-bold">
-                        {sub.shortName}
-                      </h3>
-                      <p
-                        className={`mt-1.5 text-xs leading-relaxed ${
-                          isActive ? "text-[#4B5563]" : "text-white/75"
-                        }`}
-                      >
-                        {sub.oneLiner}
-                      </p>
-                    </div>
-
-                    <div className="mt-5 flex items-center justify-between border-t border-current/12 pt-3.5 text-xs font-bold">
-                      <span
-                        style={{
-                          color: isActive ? subTheme.accent : "#FFB88C",
-                        }}
-                      >
-                        {isActive ? "Currently Viewing" : "Switch to Division"}
-                      </span>
-                      <ArrowRight
-                        className="h-4 w-4 transition-transform group-hover:translate-x-1"
-                        strokeWidth={2.2}
-                      />
-                    </div>
-                  </button>
-                </PopUpItem>
-              );
-            })}
-          </div>
-        </div>
-      </ScrollPhaseSection>
-
-      {/* 6. REQUEST A FREE QUOTE — CLEAN FULL-WIDTH SECTION ABOVE FOOTER */}
+      {/* 5. REQUEST A FREE QUOTE — CLEAN, FULL-WIDTH FORM CARD */}
       <section
         id="quote"
         aria-labelledby="quote-form-heading"
-        className="scroll-mt-32 border-t border-[#653819]/15 py-16 sm:py-22 transition-colors duration-500"
-        style={{ backgroundColor: theme.pageCanvas }}
+        className="scroll-mt-28 py-14 sm:py-18"
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border-2 bg-white shadow-xl transition-colors duration-500" style={{ borderColor: theme.accent }}>
-            {/* Top Division Header Bar */}
-            <div
-              className="flex flex-wrap items-center justify-between gap-4 px-6 py-5 text-white transition-colors duration-500 sm:px-9"
-              style={{ backgroundColor: theme.accentDark }}
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="rounded-xl bg-white px-3 py-1.5 shadow-sm">
-                  <BrandLogo
-                    variant={currentSubsidiary.logoVariant}
-                    className="h-10 w-auto"
-                    imgClassName="h-10 w-auto"
-                  />
-                </div>
-                <div>
-                  <p className="text-[10px] font-bold tracking-[0.14em] text-white/75 uppercase">
-                    Direct Service Estimate
-                  </p>
-                  <p className="font-display text-lg font-bold text-white">
-                    {currentSubsidiary.name}
-                  </p>
-                </div>
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
+          className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+        >
+          <div className="rounded-3xl border border-[#E2DDD5] bg-white p-6 shadow-xs sm:p-10 lg:p-12">
+            <div className="border-b border-[#E2DDD5] pb-6">
+              <p className="text-xs font-bold tracking-[0.14em] text-[#653819] uppercase">
+                Free Estimate · 1 Business Day Response
+              </p>
+              <h2
+                id="quote-form-heading"
+                className="mt-1.5 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
+              >
+                Request a Free Quote
+              </h2>
+
+              {/* Clean Segmented Division Switcher */}
+              <div className="mt-4 flex flex-wrap gap-2">
+                {SUBSIDIARIES.map((sub) => {
+                  const isActive = sub.id === activePillar;
+                  return (
+                    <button
+                      key={`quote-tab-${sub.id}`}
+                      type="button"
+                      onClick={() => selectDivision(sub.id, "quote_form_tabs")}
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                        isActive
+                          ? "border-[#2C180B] bg-[#2C180B] text-white"
+                          : "border-[#E2DDD5] bg-[#F7F3EC] text-[#4B5563] hover:border-[#653819]/40 hover:text-[#1C1E21]"
+                      }`}
+                    >
+                      {sub.shortName}
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
+              {selectedServices.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-semibold text-[#653819]">
+                    Selected:
+                  </span>
+                  {selectedServices.map((svc) => (
+                    <button
+                      key={svc}
+                      type="button"
+                      onClick={() => toggleServiceSelection(svc)}
+                      className="inline-flex items-center gap-1 rounded-full border border-[#E2DDD5] bg-[#F7F3EC] px-2.5 py-0.5 text-[11px] font-medium text-[#1C1E21] hover:border-[#C43B00] cursor-pointer"
+                    >
+                      <span className="max-w-[180px] truncate">{svc}</span>
+                      <X className="h-3 w-3 text-[#653819]" strokeWidth={2.2} />
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedServices([])}
+                    className="ml-1 text-[11px] font-semibold text-[#653819] underline hover:text-[#C43B00] cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-6">
+              <ServiceQuoteForm
+                key={activePillar}
+                defaultSubsidiary={PILLAR_TO_FORM_LABEL[activePillar]}
+                sourcePage={`/subsidiaries?pillar=${activePillar}`}
+                selectedServices={selectedServices}
+                accentColor={meta.accent}
+                lockSubsidiary
+              />
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2DDD5] pt-4 text-xs text-[#4B5563]">
+              <span>
+                Prefer to call?{" "}
                 <a
                   href={SITE_CONFIG.contact.phoneHref}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-2 text-white transition-colors hover:bg-white/20"
+                  className="font-semibold text-[#1C1E21] underline decoration-[#653819]/35 underline-offset-4 hover:text-[#C43B00]"
                 >
-                  <Phone className="h-3.5 w-3.5" />
-                  <span>{SITE_CONFIG.contact.phoneDisplay}</span>
+                  {SITE_CONFIG.contact.phoneDisplay}
                 </a>
-                <a
-                  href={`mailto:${currentSubsidiary.contactEmail ?? SITE_CONFIG.contact.email}`}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-2 text-white transition-colors hover:bg-white/20"
-                >
-                  <Mail className="h-3.5 w-3.5" />
-                  <span>{currentSubsidiary.contactEmail ?? SITE_CONFIG.contact.email}</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Spacious 12-Col Body: Left Context + Right Quote Form */}
-            <div className="grid grid-cols-1 gap-8 p-6 sm:p-9 lg:grid-cols-12">
-              <div className="space-y-5 lg:col-span-4">
-                <div>
-                  <p
-                    className="text-xs font-bold tracking-[0.16em] uppercase"
-                    style={{ color: theme.accent }}
-                  >
-                    Fast, Honest Pricing
-                  </p>
-                  <h2
-                    id="quote-form-heading"
-                    className="mt-1.5 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
-                  >
-                    Request a Free Quote
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
-                    Share your Cape Town suburb, preferred date, and job scope — or select services
-                    in the scope builder above to pre-fill automatically.
-                  </p>
-                </div>
-
-                <AnimatePresence>
-                  {selectedServices.length > 0 && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="overflow-hidden"
-                    >
-                      <div
-                        className="rounded-2xl p-4"
-                        style={{ backgroundColor: theme.accentSoft }}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            className="text-[10px] font-bold tracking-[0.14em] uppercase"
-                            style={{ color: theme.accent }}
-                          >
-                            Selected Scope ({selectedServices.length})
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedServices([])}
-                            className="text-[11px] font-bold text-[#4B5563] underline hover:text-[#1C1E21] cursor-pointer"
-                          >
-                            Reset
-                          </button>
-                        </div>
-                        <div className="mt-2.5 flex flex-wrap gap-1.5">
-                          {selectedServices.map((svc) => (
-                            <button
-                              key={svc}
-                              type="button"
-                              onClick={() => toggleServiceSelection(svc)}
-                              className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1C1E21] shadow-2xs ring-1 ring-black/5 hover:bg-[#FFF1EA] cursor-pointer"
-                            >
-                              <span className="max-w-[180px] truncate">{svc}</span>
-                              <X className="h-3 w-3 text-[#653819]" strokeWidth={2.2} />
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <div className="rounded-2xl border border-[#E2DDD5] bg-[#F8F5F0]/75 p-4 text-xs text-[#4B5563] space-y-2">
-                  <p className="flex items-center gap-2 font-bold text-[#1C1E21]">
-                    <Clock className="h-4 w-4 text-[#FE5000]" />
-                    <span>Operating Hours</span>
-                  </p>
-                  <p>{SITE_CONFIG.contact.hours}</p>
-                  <p className="pt-1 text-[11px]">
-                    Every job booked supports supervised R.E.A.C.H. youth training across Cape
-                    Town.
-                  </p>
-                </div>
-              </div>
-
-              <div className="lg:col-span-8">
-                <ServiceQuoteForm
-                  key={activePillar}
-                  defaultSubsidiary={PILLAR_TO_FORM_LABEL[activePillar]}
-                  sourcePage={`/subsidiaries?pillar=${activePillar}`}
-                  selectedServices={selectedServices}
-                  accentColor={theme.accent}
-                  lockSubsidiary
-                />
-              </div>
+              </span>
+              <span>{SITE_CONFIG.contact.hours}</span>
             </div>
           </div>
-        </div>
+        </motion.div>
       </section>
     </div>
   );

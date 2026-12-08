@@ -25,6 +25,11 @@ export async function generateMetadata({
     alternates: {
       canonical: `/services/${slug}`,
     },
+    openGraph: {
+      title: `${subsidiary.name} | Old School Business Development`,
+      description: subsidiary.description,
+      images: [{ url: subsidiary.image, alt: subsidiary.imageAlt }],
+    },
   };
 }
 

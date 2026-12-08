@@ -67,9 +67,9 @@ export const ECOSYSTEM_ITEMS: EcosystemItem[] = [
     accentSoft: "#FFF1EA",
     tagline: "Practical training paired with live, paid workplace activation.",
     whatItIs:
-      "A practical business and trade training academy connected directly to the R.E.A.C.H. programme, equipping local learners from Std 8 / Grade 10 upwards.",
+      "A practical business and trade training academy connected directly to the R.E.A.C.H. programme, equipping local learners from Grade 10 upwards.",
     whoItIsFor:
-      "Motivated Cape Town youth (Std 8 / Grade 10+), parents seeking credible pathways, and corporate CSI/skills sponsors.",
+      "Motivated Cape Town youth (Grade 10+), parents seeking credible pathways, and corporate CSI/skills sponsors.",
     problemSolved:
       "Replaces disconnected classroom certificates with structured work readiness and real on-the-job placement inside active operating teams.",
     nextActionLabel: "Explore the Academy",
@@ -80,7 +80,7 @@ export const ECOSYSTEM_ITEMS: EcosystemItem[] = [
     imageAlt: "Learners and community participants in the Old School Academy and R.E.A.C.H. ecosystem",
     logoVariant: "reach",
     highlights: [
-      "Accessible from Std 8 / Grade 10 upwards",
+      "Accessible from Grade 10 upwards",
       "5 career tracks: Business Dev, Greenery, Logistics, Cleaning & IT",
       "Direct activation onto real subsidiary client projects",
     ],
@@ -233,7 +233,7 @@ export const HERO_EXPLORER_CARDS = [
     id: "academy",
     label: "Academy",
     eyebrow: "02 · Skills & R.E.A.C.H.",
-    summary: "Practical business & trade training for Std 8 / Grade 10+ youth.",
+    summary: "Practical business & trade training for Grade 10+ youth.",
     href: "/academy",
     accent: "#FE5000",
     surface: "#FFF1EA",

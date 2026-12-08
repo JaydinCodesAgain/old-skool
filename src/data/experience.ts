@@ -140,7 +140,7 @@ export const IMPACT_TIMELINE: ImpactMilestone[] = [
     title: "Birth of the R.E.A.C.H. Empowerment Framework",
     description:
       "Recognising the gap between classroom certificates and real employment for local youth from Grade 10 upwards, Old School designs R.E.A.C.H. — Recruit, Equip, Activate, Create Earning, Hand Value Back.",
-    metrics: "Accessible from Std 8 / Grade 10+",
+    metrics: "Accessible from Grade 10+",
   },
   {
     year: "Ecosystem",

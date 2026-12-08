@@ -75,7 +75,7 @@ const SPECIALISED_PATHWAYS = [
   },
   {
     title: "Business Development Academy",
-    subtitle: "Std 8 / Grade 10+ · R.E.A.C.H.",
+    subtitle: "Grade 10+ · R.E.A.C.H.",
     description:
       "Enquiring for yourself, a young person, or a corporate skills cohort? Explore our five practical training tracks and online application.",
     href: "/academy#apply",
@@ -234,7 +234,7 @@ export function ContactHubClient() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left: Standard Business Contact Form */}
           <div className="rounded-3xl border border-[#E2DDD5] bg-white p-6 shadow-xs sm:p-9 lg:col-span-7">
-            <p className="text-xs font-bold tracking-[0.16em] text-[#FE5000] uppercase">
+            <p className="text-xs font-bold tracking-[0.16em] text-[#A63100] uppercase">
               Send a Message
             </p>
             <h2
@@ -291,21 +291,40 @@ export function ContactHubClient() {
                     className="flex items-center gap-3 text-white transition-colors hover:text-[#FFB88C]"
                   >
                     <Phone className="h-4 w-4 shrink-0 text-[#FE5000]" />
-                    <span>{SITE_CONFIG.contact.phoneDisplay}</span>
+                    <div>
+                      <span className="block font-semibold">{SITE_CONFIG.contact.phoneDisplay}</span>
+                      <span className="block text-[11px] text-[#F8F5F0]/65">Direct phone &amp; WhatsApp</span>
+                    </div>
                   </a>
                   <a
                     href={`mailto:${SITE_CONFIG.contact.email}`}
                     className="flex items-center gap-3 text-white transition-colors hover:text-[#FFB88C]"
                   >
                     <Mail className="h-4 w-4 shrink-0 text-[#FE5000]" />
-                    <span className="truncate">{SITE_CONFIG.contact.email}</span>
+                    <div className="min-w-0">
+                      <span className="block truncate font-semibold">{SITE_CONFIG.contact.email}</span>
+                      <span className="block text-[11px] text-[#F8F5F0]/65">General enquiries, quotes &amp; Academy</span>
+                    </div>
                   </a>
                   <a
                     href={`mailto:${SITE_CONFIG.contact.directEmail}`}
-                    className="flex items-center gap-3 text-[#F8F5F0]/80 transition-colors hover:text-white"
+                    className="flex items-center gap-3 text-[#F8F5F0]/90 transition-colors hover:text-white"
                   >
                     <Mail className="h-4 w-4 shrink-0 text-[#FFB88C]" />
-                    <span className="truncate">{SITE_CONFIG.contact.directEmail}</span>
+                    <div className="min-w-0">
+                      <span className="block truncate font-medium">{SITE_CONFIG.contact.directEmail}</span>
+                      <span className="block text-[11px] text-[#F8F5F0]/65">Direct desk — Charles Carstens (Advisory &amp; Partnerships)</span>
+                    </div>
+                  </a>
+                  <a
+                    href={`mailto:${SITE_CONFIG.contact.hopDropEmail}`}
+                    className="flex items-center gap-3 text-[#F8F5F0]/90 transition-colors hover:text-white"
+                  >
+                    <Mail className="h-4 w-4 shrink-0 text-[#FFB88C]" />
+                    <div className="min-w-0">
+                      <span className="block truncate font-medium">{SITE_CONFIG.contact.hopDropEmail}</span>
+                      <span className="block text-[11px] text-[#F8F5F0]/65">HOP n Drop Logistics dispatch</span>
+                    </div>
                   </a>
                 </div>
 
@@ -402,7 +421,7 @@ export function ContactHubClient() {
                       {pathway.description}
                     </p>
                   </div>
-                  <div className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#FE5000]">
+                  <div className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#A63100]">
                     <span>{pathway.cta}</span>
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </div>

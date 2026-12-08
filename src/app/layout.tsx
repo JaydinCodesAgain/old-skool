@@ -50,7 +50,13 @@ export const metadata: Metadata = {
     title:
       "Old School Business Development | Building Businesses. Developing People.",
     description:
-      "An interconnected Cape Town business-development ecosystem spanning SME consulting, practical skills training, operating subsidiaries, IT solutions, and flexible funding.",
+      "An interconnected Cape Town business-development ecosystem spanning SME consulting, practical skills training, operating subsidiaries, IT solutions, and funding introductions.",
+    images: [
+      {
+        url: "/images/greenery-team.jpg",
+        alt: "Old School Business Development — Building businesses. Developing people.",
+      },
+    ],
   },
 };
 
@@ -64,7 +70,7 @@ const jsonLd = {
       alternateName: "Old Business Dev Academy & R.E.A.C.H. Programme",
       url: SITE_CONFIG.url,
       description:
-        "Practical business, trade, agriculture, logistics, cleaning operations, and IT training for local youth from Std 8 / Grade 10 upwards with paid on-the-job placement.",
+        "Practical business, trade, agriculture, logistics, cleaning operations, and IT training for local youth from Grade 10 upwards with paid on-the-job placement.",
       telephone: "+27825958175",
       email: SITE_CONFIG.contact.email,
       founder: {

@@ -36,7 +36,7 @@ const STORY_CHAPTERS: StoryChapter[] = [
     subtitle: "Academy & R.E.A.C.H. from Grade 10+",
     eyebrow: "Chapter 01 · Old School Academy & R.E.A.C.H.",
     caption:
-      "Cape Town youth from Std 8 / Grade 10 upwards step into practical trade, business, and digital readiness alongside mentors.",
+      "Cape Town youth from Grade 10 upwards step into practical trade, business, and digital readiness alongside mentors.",
     href: "/academy",
     linkLabel: "Explore the Academy",
     accent: "#FE5000",

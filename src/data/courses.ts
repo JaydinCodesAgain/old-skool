@@ -37,7 +37,7 @@ export const COURSES: CourseModule[] = [
     title: "Old-School Work Readiness & Professional Ethics",
     track: "Business Dev",
     duration: "2 Weeks",
-    entryLevel: "Std 8 / Grade 10 Friendly",
+    entryLevel: "Grade 10 Friendly",
     includesPlacement: true,
     accentHex: "#FE5000",
     summary:
@@ -61,7 +61,7 @@ export const COURSES: CourseModule[] = [
     title: "Practical Sales, Quoting & Customer Relationships",
     track: "Business Dev",
     duration: "3 Weeks",
-    entryLevel: "Std 8 / Grade 10 Friendly",
+    entryLevel: "Grade 10 Friendly",
     includesPlacement: true,
     accentHex: "#FE5000",
     summary:
@@ -85,7 +85,7 @@ export const COURSES: CourseModule[] = [
     title: "Garden Care, Pruning & Irrigation Fundamentals",
     track: "Agriculture (Old S Green)",
     duration: "4 Weeks",
-    entryLevel: "Std 8 / Grade 10 Friendly",
+    entryLevel: "Grade 10 Friendly",
     includesPlacement: true,
     accentHex: "#006747",
     summary:
@@ -109,7 +109,7 @@ export const COURSES: CourseModule[] = [
     title: "Property Maintenance, Painting & Aluminium Basics",
     track: "Agriculture (Old S Green)",
     duration: "4 Weeks",
-    entryLevel: "Std 8 / Grade 10 Friendly",
+    entryLevel: "Grade 10 Friendly",
     includesPlacement: true,
     accentHex: "#006747",
     summary:
@@ -133,7 +133,7 @@ export const COURSES: CourseModule[] = [
     title: "Safe Loading, Packing & Fleet Operations",
     track: "Logistics (HOP n Drop)",
     duration: "3 Weeks",
-    entryLevel: "Std 8 / Grade 10 Friendly",
+    entryLevel: "Grade 10 Friendly",
     includesPlacement: true,
     accentHex: "#FE5000",
     summary:
@@ -156,7 +156,7 @@ export const COURSES: CourseModule[] = [
     title: "Route Planning, Dispatch & Local Supply Logistics",
     track: "Logistics (HOP n Drop)",
     duration: "3 Weeks",
-    entryLevel: "Std 8 / Grade 10 Friendly",
+    entryLevel: "Grade 10 Friendly",
     includesPlacement: true,
     accentHex: "#FE5000",
     summary:
@@ -179,7 +179,7 @@ export const COURSES: CourseModule[] = [
     title: "Garage Clear-Outs, Sorting & Deep Cleaning",
     track: "Cleaning Operations",
     duration: "2 Weeks",
-    entryLevel: "Std 8 / Grade 10 Friendly",
+    entryLevel: "Grade 10 Friendly",
     includesPlacement: true,
     accentHex: "#653819",
     summary:
@@ -201,7 +201,7 @@ export const COURSES: CourseModule[] = [
     title: "Waste Recycling, eWaste & Site Clearing Operations",
     track: "Cleaning Operations",
     duration: "3 Weeks",
-    entryLevel: "Std 8 / Grade 10 Friendly",
+    entryLevel: "Grade 10 Friendly",
     includesPlacement: true,
     accentHex: "#0A875F",
     summary:
@@ -224,7 +224,7 @@ export const COURSES: CourseModule[] = [
     title: "Digital Workplace, Cloud Tools & SME IT Basics",
     track: "IT Basics",
     duration: "4 Weeks",
-    entryLevel: "Std 8 / Grade 10 Friendly",
+    entryLevel: "Grade 10 Friendly",
     includesPlacement: true,
     accentHex: "#653819",
     summary:
