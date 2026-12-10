@@ -133,6 +133,13 @@ export function ReachJourneyClient() {
           </div>
         </div>
       </section>
+      <section aria-labelledby="reach-purpose-heading" className="border-b border-[#653819]/15 bg-[#F7F3EC]">
+        <div className="mx-auto grid max-w-6xl gap-6 px-5 py-12 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <div><h2 id="reach-purpose-heading" className="font-display text-3xl font-bold text-[#653819]">Community development, through real opportunity.</h2><p className="mt-4 leading-relaxed text-[#4B5563]">R.E.A.C.H. is Old School’s broader social development programme. Its aim is to recruit locally, build practical skills, connect people with work and create sustainable earning opportunities, especially for unemployed and under-skilled people.</p></div>
+          <div className="rounded-xl border border-[#E2DDD5] bg-white p-6"><h3 className="font-display text-xl font-bold">Looking for a learning pathway?</h3><p className="mt-3 text-sm leading-relaxed text-[#4B5563]">The Academy is the learner-focused part of this approach. Enquire about eligibility, available training and placement arrangements before applying.</p><Link href="/academy" className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-[#006747] underline underline-offset-4">Explore the Academy <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></div>
+        </div>
+      </section>
+
 
       {/* FLUID SCROLL-DRIVEN LETTER-BY-LETTER STORY */}
       <ReachAcronymStorySection />

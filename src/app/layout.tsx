@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: "%s | Old School Business Development",
   },
   description:
-    "Old School business values. Modern execution. Real opportunities. Business development & consulting, the Old School Academy & R.E.A.C.H. programme, active operating subsidiaries (Old S Green, HOP n Drop, GCWR), IT solutions, and flexible SME funding in Cape Town.",
+    "Old School business values. Modern execution. Real opportunities. Business development & consulting, the Old School Academy & R.E.A.C.H. programme, active operating subsidiaries (Old School Greenery, Hop & Drop, GCWR), IT solutions, and flexible SME funding in Cape Town.",
   keywords: [
     "Old School Business Development",
     "Business Dev Academy Cape Town",
@@ -53,8 +53,8 @@ export const metadata: Metadata = {
       "An interconnected Cape Town business-development ecosystem spanning SME consulting, practical skills training, operating subsidiaries, IT solutions, and funding introductions.",
     images: [
       {
-        url: "/images/greenery-team.jpg",
-        alt: "Old School Business Development — Building businesses. Developing people.",
+        url: "/logos/main-logo.png",
+        alt: "Old School — A business development company",
       },
     ],
   },
@@ -70,7 +70,7 @@ const jsonLd = {
       alternateName: "Old Business Dev Academy & R.E.A.C.H. Programme",
       url: SITE_CONFIG.url,
       description:
-        "Practical business, trade, agriculture, logistics, cleaning operations, and IT training for local youth from Grade 10 upwards with paid on-the-job placement.",
+        "Practical skills development and learning pathways through the Old School Academy and R.E.A.C.H. programme.",
       telephone: "+27825958175",
       email: SITE_CONFIG.contact.email,
       founder: {

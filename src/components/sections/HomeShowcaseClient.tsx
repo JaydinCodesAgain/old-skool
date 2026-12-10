@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import Link from "next/link";
 import { ArrowRight, Mail, MessageCircle, Phone } from "lucide-react";
 import { SITE_CONFIG } from "@/data/site-config";
@@ -14,8 +14,8 @@ const PRIMARY_ROUTES = [
     href: "/subsidiaries#quote",
   },
   {
-    label: "Explore business support & funding",
-    href: "/it-partnerships",
+    label: "Grow your business",
+    href: "/business-development",
   },
   {
     label: "Find your training path",
@@ -31,48 +31,47 @@ const ECOSYSTEM_PILLARS = [
   {
     number: "01",
     eyebrow: "Business Development",
-    title: "Advisory, IT Systems & Funding Introductions",
-    who: "For South African SMEs, founders & corporate CSI partners",
+    title: "Practical Business Development",
+    who: "For entrepreneurs and small businesses",
     summary:
-      "Hands-on commercial strategy, practical cloud & CRM workflows, and transparent introductions to third-party business lending partners.",
+      "Business analysis, sales strategy and client relationships, with IT and funding introductions as complementary support.",
     links: [
-      { label: "Explore Business Support", href: "/it-partnerships" },
-      { label: "Sponsor R.E.A.C.H. learners", href: "/it-partnerships#models" },
+      { label: "Business Development", href: "/business-development" },
+      { label: "IT & Funding", href: "/it-partnerships" },
     ],
     accent: "#653819",
   },
   {
     number: "02",
     eyebrow: "Commercial Operations",
-    title: "Four Supervised Cape Town Service Crews",
+    title: "Three Local Service Brands",
     who: "For homeowners, residential estates, landlords & businesses",
     summary:
-      "Dependable local crews delivering garden & home maintenance, insured moves, garage clear-outs, and responsible waste & eWaste recycling.",
+      "Garden and home maintenance, moving and delivery, garage clear-outs and waste recycling.",
     links: [
-      { label: "Old S Green", href: "/services/old-s-green" },
-      { label: "HOP n Drop", href: "/services/hop-n-drop" },
-      { label: "Garage Cleaning (GCWR)", href: "/services/gcwr" },
-      { label: "Waste & Recycling", href: "/services/waste-recycling" },
+      { label: "Old School Greenery", href: "/services/old-s-green" },
+      { label: "Hop & Drop", href: "/services/hop-n-drop" },
+      { label: "GCWR · Garage Cleaning", href: "/services/gcwr" },
+      { label: "GCWR · Waste & Recycling", href: "/services/waste-recycling" },
     ],
     accent: "#006747",
   },
   {
     number: "03",
-    eyebrow: "Youth Development",
+    eyebrow: "Community Development",
     title: "Old School Academy & R.E.A.C.H. Programme",
-    who: "For local youth from Grade 10 upwards & parents",
+    who: "For local communities, prospective learners and parents",
     summary:
-      "Structured practical business, trade, logistics, cleaning, and IT training paired with supervised real-world exposure inside our operating crews.",
+      "R.E.A.C.H. aims to create local opportunities through practical skills and real work. The Academy focuses on learning pathways.",
     links: [
-      { label: "Apply to the Academy", href: "/academy#apply" },
-      { label: "Browse training modules", href: "/courses" },
+      { label: "Explore R.E.A.C.H.", href: "/reach" },
+      { label: "Explore the Academy", href: "/academy" },
     ],
     accent: "#A63100",
   },
 ] as const;
 
 const FEATURED_QUOTE = TESTIMONIALS[1]; // Jean Beaumont, Essence Hair and Beauty
-const HERO_PHOTO = SITE_CONFIG.homeHeroPhoto;
 const LINK_FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#006747]";
 
 export function HomeShowcaseClient() {
@@ -98,48 +97,22 @@ export function HomeShowcaseClient() {
 
   return (
     <div className="bg-[#F7F3EC] text-[#1C1E21]">
-      <section
-        aria-labelledby="home-hero-heading"
-        className="relative isolate flex min-h-108 items-end overflow-hidden bg-[#102D25] text-white sm:min-h-112 lg:min-h-124 xl:min-h-144"
-      >
-        {HERO_PHOTO && (
-          <>
-            <Image
-              src={HERO_PHOTO.src}
-              alt={HERO_PHOTO.alt}
-              fill
-              priority
-              sizes="(max-width: 639px) 640px, 100vw"
-              style={{
-                "--hero-mobile-position": HERO_PHOTO.mobilePosition,
-                "--hero-desktop-position": HERO_PHOTO.desktopPosition,
-              } as React.CSSProperties}
-              className="origin-bottom-right scale-[1.22] object-cover object-(--hero-mobile-position) sm:scale-100 lg:object-(--hero-desktop-position)"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-[linear-gradient(0deg,#0A221B_0%,#0A221BF5_15%,#0A221BB8_40%,#0A221B33_66%,transparent_86%)] lg:bg-[linear-gradient(90deg,#0A221BED_0%,#0A221BE0_29%,#0A221BA6_45%,#0A221B26_68%,transparent_84%),linear-gradient(0deg,#0A221B63_0%,transparent_46%)]"
-            />
-          </>
-        )}
-        <div className="relative mx-auto w-full max-w-6xl px-5 pt-12 pb-7 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
-          <p className="flex items-center gap-3 text-xs font-bold uppercase">
-            <span aria-hidden="true" className="h-0.5 w-7 bg-[#FF9669]" />
-            Old School Business Development
-          </p>
-          <h1
-            id="home-hero-heading"
-            className="mt-4 max-w-3xl font-display text-[2.15rem] leading-[1.04] font-extrabold sm:text-5xl lg:text-[3.75rem] xl:text-[4.25rem]"
-          >
-            Building businesses.{" "}
-            <span className="block font-semibold text-[#FFE9DC] italic">
-              Developing people.
-            </span>
-          </h1>
-          <p className="mt-5 max-w-[32rem] text-base leading-relaxed sm:text-lg">
-            A connected Cape Town ecosystem uniting SME business support, four
-            supervised service crews, and practical youth skills training.
-          </p>
+      <section aria-labelledby="home-hero-heading" className="paper-grain relative border-b border-[#653819]/20 bg-[#F7F3EC]">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:px-8 lg:py-20">
+          <div>
+            <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.12em] text-[#653819]"><span aria-hidden="true" className="h-0.5 w-7 bg-[#FE5000]" />Cape Town · Old School Business Development</p>
+            <h1 id="home-hero-heading" className="mt-5 font-display text-[2.65rem] font-extrabold leading-[1.04] text-[#1C1E21] sm:text-5xl lg:text-[3.75rem]">Building businesses. <span className="block font-semibold italic text-[#653819]">Developing people.</span></h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#4B5563] sm:text-lg">We help entrepreneurs grow, deliver practical local services and create opportunities for people in our communities. Traditional values with modern creative thinking.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/business-development" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#006747] px-6 py-3 text-sm font-bold text-white hover:bg-[#005238]">Grow your business <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
+              <Link href="/subsidiaries" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#653819]/40 px-6 py-3 text-sm font-bold text-[#653819] hover:bg-white">Explore local services</Link>
+            </div>
+          </div>
+          <div className="relative overflow-hidden rounded-3xl border border-[#653819]/20 bg-[#2C180B] p-5 text-[#F7F3EC] shadow-lg sm:p-8">
+            <div className="rounded-2xl border border-[#E2DDD5] bg-[#FFFCF7] px-6 py-7 text-center sm:px-10 sm:py-10"><BrandLogo variant="main" priority className="mx-auto max-w-full" imgClassName="h-auto max-h-52 w-auto" /></div>
+            <p className="mt-6 text-center font-display text-xl italic leading-relaxed">Good old-fashioned values.<br />A modern way of doing business.</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 border-t border-white/20 pt-5 text-xs font-bold tracking-wide text-[#FFB085]"><span>Honesty</span><span>Hard work</span><span>Integrity</span></div>
+          </div>
         </div>
       </section>
 
@@ -183,18 +156,16 @@ export function HomeShowcaseClient() {
         <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-14 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold tracking-[0.15em] text-[#653819] uppercase">
-              One Connected Ecosystem
+              One Shared Purpose
             </p>
             <h2
               id="home-ecosystem-overview-heading"
               className="mt-2 font-display text-2xl leading-tight font-extrabold text-[#1C1E21] sm:text-3xl"
             >
-              Three interconnected divisions working under one roof.
+              Three ways we help businesses and people.
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563] sm:text-base">
-              Commercial services fund and host live workplace training, while
-              business advisory and corporate partnerships help local enterprises
-              and Cape Town youth grow together.
+              Business development, local services and community empowerment share the same commitment to honest work and lasting progress.
             </p>
           </div>
 
@@ -240,6 +211,13 @@ export function HomeShowcaseClient() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="home-founder-heading" className="border-b border-[#653819]/15 bg-[#F7F3EC]">
+        <div className="mx-auto grid max-w-6xl gap-6 px-5 py-12 sm:px-6 lg:grid-cols-[1fr_1.5fr] lg:items-center lg:px-8">
+          <div className="rounded-2xl bg-[#2C180B] p-6 text-[#F7F3EC]"><p className="text-xs font-bold uppercase tracking-widest text-[#FFB085]">Meet the founder</p><p className="mt-4 font-display text-3xl font-bold">{SITE_CONFIG.contact.founderName}</p><p className="mt-2 text-sm">{SITE_CONFIG.contact.founderTitle}</p></div>
+          <div><h2 id="home-founder-heading" className="font-display text-3xl font-bold text-[#653819]">Good business begins with people.</h2><p className="mt-3 leading-relaxed text-[#4B5563]">Old School believes that honesty, hard work and integrity are the foundations of lasting business relationships. Get to know the values behind our work.</p><Link href="/about" className={`mt-3 inline-flex min-h-11 items-center gap-2 font-bold text-[#006747] underline underline-offset-4 ${LINK_FOCUS}`}>Discover our story <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></div>
         </div>
       </section>
 
@@ -289,12 +267,12 @@ export function HomeShowcaseClient() {
               id="home-connection-heading"
               className="max-w-xl font-display text-2xl leading-tight font-extrabold text-[#102D25] sm:text-4xl"
             >
-              Young people learn on real jobs
+              Skills for real opportunities
             </h2>
           </div>
           <div className="max-w-md">
             <p className="text-base leading-relaxed text-[#374151]">
-              Through R.E.A.C.H., learners gain supervised work experience alongside local crews.
+              R.E.A.C.H. aims to recruit locally, equip people with skills and connect learning with real work and sustainable earning.
             </p>
             <Link
               href="/reach"
@@ -360,7 +338,7 @@ export function HomeShowcaseClient() {
                       className="min-h-11 w-full rounded-lg border border-[#D4CCC0] bg-white px-3.5 py-2.5 text-sm text-[#1C1E21] focus:border-[#C43B00] focus:outline-none focus:ring-2 focus:ring-[#C43B00]/20"
                     >
                       <option value="General enquiry">General enquiry</option>
-                      <option value="Book a local crew (Old S Green / HOP n Drop / GCWR)">Book a local crew (Old S Green / HOP n Drop / GCWR)</option>
+                      <option value="Book a local service (Greenery / Hop & Drop / GCWR)">Book a local service (Greenery / Hop & Drop / GCWR)</option>
                       <option value="Business support, IT or funding">Business support, IT or funding</option>
                       <option value="Train with Old School Academy">Train with Old School Academy</option>
                       <option value="Sponsor learner training">Sponsor learner training</option>

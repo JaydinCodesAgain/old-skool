@@ -22,7 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
-import { SUBSIDIARIES, type SubsidiaryId } from "@/data/subsidiaries";
+import { SERVICE_BRANDS, SUBSIDIARIES, type SubsidiaryId } from "@/data/subsidiaries";
 import { SITE_CONFIG } from "@/data/site-config";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ServiceQuoteForm } from "@/components/forms/IntakeForms";
@@ -316,7 +316,7 @@ export function SubsidiariesLandingClient({
               className="inline-flex items-center gap-2.5 text-xs font-bold tracking-[0.16em] text-[#FFB085] uppercase"
             >
               <span aria-hidden="true" className="h-[2px] w-7 bg-[#FE5000]" />
-              <span>Cape Town Operating Divisions</span>
+              <span>Cape Town Local Services</span>
             </motion.p>
 
             <h1
@@ -326,7 +326,7 @@ export function SubsidiariesLandingClient({
               <MaskedTextLines
                 delayStart={0.08}
                 lines={[
-                  <span key="s1">Four local crews.</span>,
+                  <span key="s1">Three service brands.</span>,
                   <span key="s2" className="text-[#FF8A4C]">
                     One Old School standard.
                   </span>,
@@ -340,9 +340,7 @@ export function SubsidiariesLandingClient({
               transition={{ duration: 0.6, delay: 0.24, ease: EDITORIAL_EASE }}
               className="mt-4 max-w-xl text-base leading-relaxed text-[#F7F3EC]/90 sm:text-lg"
             >
-              Choose a service division below for gardens &amp; home maintenance,
-              insured moves, garage clear-outs, or responsible waste &amp;
-              eWaste recycling across Cape Town and the Western Cape.
+              Choose garden and home maintenance, moving and delivery, or GCWR garage cleaning and waste recycling across Cape Town and the Western Cape.
             </motion.p>
 
             <motion.div
@@ -392,48 +390,52 @@ export function SubsidiariesLandingClient({
         className="border-b border-[#E2DDD5] bg-white"
       >
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-          <div
-            role="group"
-            aria-label="Old School Operating Divisions"
-            className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {SUBSIDIARIES.map((sub) => {
-              const subMeta = DIVISION_META[sub.id];
-              const Icon = subMeta.icon;
-              const isActive = sub.id === activePillar;
-              return (
-                <button
-                  key={sub.id}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => selectDivision(sub.id, "services_tab_bar")}
-                  className={`group flex items-center gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-all duration-200 cursor-pointer ${
-                    isActive
-                      ? "bg-[#2C180B] text-white border-[#2C180B] shadow-md"
-                      : "border-[#E2DDD5] bg-[#F7F3EC]/65 text-[#1C1E21] hover:border-[#653819]/45 hover:bg-white"
-                  }`}
-                >
-                  <span
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white transition-transform duration-200 group-hover:scale-105"
-                    style={{ backgroundColor: subMeta.accent }}
-                  >
-                    <Icon className="h-5 w-5" strokeWidth={2} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <span className="block truncate font-display text-base font-bold">
-                      {sub.shortName}
-                    </span>
-                    <span
-                      className={`block truncate text-xs ${
-                        isActive ? "text-[#F7F3EC]/75" : "text-[#4B5563]"
-                      }`}
-                    >
-                      {sub.badgeText}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
+          <p className="mb-4 text-sm font-semibold text-[#653819]">Choose one of our three service brands. GCWR has two service categories.</p>
+          <div className="grid gap-4 lg:grid-cols-3">
+            {SERVICE_BRANDS.map((brand) => (
+              <div key={brand.name} role="group" aria-label={brand.name} className="rounded-2xl border border-[#E2DDD5] bg-[#FFFCF7] p-3">
+                <h2 className="mb-3 px-1 text-sm font-bold text-[#653819]">{brand.name}</h2>
+                <div className="grid gap-2">
+                  {SUBSIDIARIES.filter((sub) => brand.ids.some((id) => id === sub.id)).map((sub) => {
+                    const subMeta = DIVISION_META[sub.id];
+                    const Icon = subMeta.icon;
+                    const isActive = sub.id === activePillar;
+                    return (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => selectDivision(sub.id, "services_tab_bar")}
+                        className={`group flex w-full items-center gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-all duration-200 cursor-pointer ${
+                          isActive
+                            ? "bg-[#2C180B] text-white border-[#2C180B] shadow-md"
+                            : "border-[#E2DDD5] bg-[#F7F3EC]/65 text-[#1C1E21] hover:border-[#653819]/45 hover:bg-white"
+                        }`}
+                      >
+                        <span
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white transition-transform duration-200 group-hover:scale-105"
+                          style={{ backgroundColor: subMeta.accent }}
+                        >
+                          <Icon className="h-5 w-5" strokeWidth={2} />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <span className="block font-display text-base font-bold">
+                            {sub.shortName}
+                          </span>
+                          <span
+                            className={`block text-xs ${
+                              isActive ? "text-[#F7F3EC]/75" : "text-[#4B5563]"
+                            }`}
+                          >
+                            {sub.badgeText}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -792,12 +794,10 @@ export function SubsidiariesLandingClient({
                     <HeartHandshake className="h-5 w-5" strokeWidth={1.8} />
                   </span>
                   <h2 className="mt-4 font-display text-2xl font-bold text-white">
-                    Every Booking Supports R.E.A.C.H.
+                    Local Work. Community Opportunity.
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-[#E6F2EE]/90">
-                    Hiring an Old School division gives you dependable local
-                    execution while directly creating supervised on-the-job
-                    training experience for Cape Town youth.
+                    Our local services support the aims of R.E.A.C.H.: practical skills, community opportunity and sustainable earning.
                   </p>
                 </div>
                 <div className="mt-4">

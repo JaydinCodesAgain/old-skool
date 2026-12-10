@@ -18,14 +18,14 @@ export const REACH_STEPS: ReachStep[] = [
     title: "Recruit Locally",
     shortTitle: "Recruit Locally",
     summary:
-      "Opening real starting doors for driven Cape Town youth from Grade 10 upwards, right in the neighbourhoods we serve.",
+      "Opening opportunities for local people, especially unemployed and under-skilled community members.",
     body:
       "Opportunity should not require a university degree, an expensive commute, or a polished CV just to get started. We recruit directly from local communities, focusing on character, reliability, and willingness to learn.",
     details: [
-      "Open to motivated learners from Grade 10, Grade 11, Matric, and post-school youth",
-      "Simple onboarding via online application or WhatsApp with zero red tape",
-      "Parent or guardian involvement and verified consent for applicants under 18",
-      "Priority given to unemployed or under-skilled local youth ready to show up",
+      "Prospective Academy learners can enquire about entry requirements",
+      "Enquire through our online forms or WhatsApp",
+      "Parent or guardian involvement and consent required for minor applicants",
+      "Priority given to unemployed or under-skilled local people",
     ],
     impactLine: "Opportunity starts right where people live.",
     accent: "brown",
@@ -41,7 +41,7 @@ export const REACH_STEPS: ReachStep[] = [
       "Inside the Old School Business Development Academy, learners build transferable skills across five practical tracks: Business Development, Agriculture & Home Maintenance, Logistics & Moving, Cleaning & Recycling Operations, and IT Basics.",
     details: [
       "Work-readiness foundations: punctuality, integrity, safety, and clear client communication",
-      "Practical modules spanning 2 to 4 weeks across workshops and digital check-ins",
+      "Discuss available practical training modules and schedules with the Academy",
       "Commercial fundamentals including job scoping, quoting discipline, and admin trackers",
       "Guided by experienced mentors who hold learners to genuine workplace standards",
     ],
@@ -55,11 +55,11 @@ export const REACH_STEPS: ReachStep[] = [
     title: "Activate through Real Work",
     shortTitle: "Activate Work",
     summary:
-      "Moving directly from training into supervised real-world experience inside Old School's active Cape Town operating crews.",
+      "Connecting practical learning with real work and appropriate supervision.",
     body:
-      "Because Old School runs live operating divisions, learners do not wait around for hypothetical internships. Eligible learners step onto real client sites alongside seasoned supervisors inside Old S Green, HOP n Drop, Old School GCWR, and SME IT teams.",
+      "The aim is to connect skills development with real work through Old School Greenery, Hop & Drop, GCWR and business support. Availability, eligibility and supervision need to be agreed before any placement.",
     details: [
-      "Hands-on field exposure across garden & property maintenance, insured moves, and site clearing",
+      "Potential field experience across garden maintenance, moving and site clearing",
       "Real client expectations, deadlines, safety checklists, and clean job handovers",
       "Active field supervision with direct feedback on workmanship and reliability",
       "Placements aligned with attendance, assessment readiness, and active project schedules",
@@ -77,9 +77,9 @@ export const REACH_STEPS: ReachStep[] = [
     body:
       "Lasting dignity comes from earning fairly for valuable work rather than one-off charity. As learners demonstrate consistency on live projects, practical capability opens doors to repeat contract work, senior crew roles, or independent micro-enterprises.",
     details: [
-      "Transparent compensation tied directly to real work completed on site",
+      "Discuss earning opportunities and compensation arrangements before starting work",
       "Practical track record and verifiable workplace references for future employers",
-      "Clear growth progression from trainee operator to team lead or specialist",
+      "Potential progression towards specialist or team leadership roles",
       "Commercial grounding for graduates who go on to run their own local businesses",
     ],
     impactLine: "Dignity and income that strengthens whole households.",
@@ -93,11 +93,11 @@ export const REACH_STEPS: ReachStep[] = [
     summary:
       "Strengthening local neighbourhoods through dependable services, peer mentorship, and recycled community opportunity.",
     body:
-      "The journey does not end with one paycheck. Graduates who grow through Old School step up as field mentors and crew leaders guiding the next incoming cohort, while commercial revenue helps sustain future training intakes.",
+      "The aim is for people who develop practical skills to share what they learn, help others progress and strengthen their communities.",
     details: [
-      "Experienced operators mentor incoming Grade 10+ recruits on live Cape Town sites",
-      "Stable household earnings circulate directly back into local neighbourhoods",
-      "Every commercial service booking fuels practical training for the next wave of learners",
+      "Encourage experienced participants to mentor others",
+      "Aim to strengthen households and local neighbourhoods through sustainable earning",
+      "Commercial services aim to support practical skills development and community opportunity",
       "Builds a lasting culture of pride, craftsmanship, and shared accountability",
     ],
     impactLine: "Communities strengthened sustainably from within.",

@@ -32,15 +32,15 @@ const MOBILE_PATHWAYS = [
   },
   {
     label: "Service Clients",
-    detail: "Old S Green · HOP n Drop · GCWR",
+    detail: "Greenery · Hop & Drop · GCWR",
     href: "/subsidiaries",
     accent: "#006747",
     icon: Wrench,
   },
   {
-    label: "Partners & Funders",
-    detail: "IT Solutions · SME Funding · CSI",
-    href: "/it-partnerships",
+    label: "Business Owners & Partners",
+    detail: "Strategy · Sales · IT · Funding",
+    href: "/business-development",
     accent: "#653819",
     icon: Briefcase,
   },
@@ -75,6 +75,7 @@ export function Header() {
     if (href === "/subsidiaries" && pathname.startsWith("/services/")) {
       return true;
     }
+    if (href === "/business-development" && pathname === "/it-partnerships") return true;
     if (href === "/academy" && pathname.startsWith("/courses")) {
       return true;
     }
@@ -126,7 +127,7 @@ export function Header() {
         {/* Desktop Primary Navigation — crisp modern floating pill rail */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-0.5 rounded-full border border-[#653819]/12 bg-white/80 p-1.5 shadow-[0_2px_12px_-6px_rgba(44,24,11,0.12)] backdrop-blur-md lg:flex"
+          className="hidden items-center gap-0.5 rounded-full border border-[#653819]/12 bg-white/80 p-1.5 shadow-[0_2px_12px_-6px_rgba(44,24,11,0.12)] backdrop-blur-md xl:flex"
         >
           {SITE_CONFIG.navLinks.map((item) => {
             const active = isNavItemActive(item.href);
@@ -135,7 +136,7 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-semibold tracking-tight transition-colors xl:px-3.5 xl:text-sm ${
+                className={`relative inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-semibold tracking-tight transition-colors 2xl:px-3.5 2xl:text-sm ${
                   active
                     ? "text-white"
                     : "text-[#1C1E21] hover:text-[#C43B00]"
@@ -177,7 +178,7 @@ export function Header() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#653819]/20 bg-white text-[#1C1E21] shadow-xs transition-colors hover:border-[#C43B00] hover:text-[#C43B00] lg:hidden cursor-pointer"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#653819]/20 bg-white text-[#1C1E21] shadow-xs transition-colors hover:border-[#C43B00] hover:text-[#C43B00] xl:hidden cursor-pointer"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" strokeWidth={2} />
@@ -201,7 +202,7 @@ export function Header() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 top-20 z-40 bg-[#2C180B]/55 backdrop-blur-xs lg:hidden"
+              className="fixed inset-0 top-20 z-40 bg-[#2C180B]/55 backdrop-blur-xs xl:hidden"
               aria-hidden="true"
             />
             <motion.div
@@ -210,7 +211,7 @@ export function Header() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={SPRING_PHYSICS}
-              className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto border-b border-[#E2DDD5] bg-[#F7F3EC] px-4 pt-5 pb-7 shadow-2xl lg:hidden"
+              className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto border-b border-[#E2DDD5] bg-[#F7F3EC] px-4 pt-5 pb-7 shadow-2xl xl:hidden"
             >
               {/* Direct Audience Pathways */}
               <div>

@@ -4,6 +4,8 @@ import { SITE_CONFIG } from "@/data/site-config";
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "",
+    "/about",
+    "/business-development",
     "/academy",
     "/reach",
     "/subsidiaries",

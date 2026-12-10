@@ -63,7 +63,7 @@ const DIRECT_CHANNELS = [
 const SPECIALISED_PATHWAYS = [
   {
     title: "Book an Operating Crew",
-    subtitle: "Old S Green · HOP n Drop · GCWR",
+    subtitle: "Greenery · Hop & Drop · GCWR",
     description:
       "Need garden maintenance, commercial moving, garage clearing, or waste recycling? Jump straight to our interactive scope builder and quote form.",
     href: "/subsidiaries#quote",
@@ -323,7 +323,7 @@ export function ContactHubClient() {
                     <Mail className="h-4 w-4 shrink-0 text-[#FFB88C]" />
                     <div className="min-w-0">
                       <span className="block truncate font-medium">{SITE_CONFIG.contact.hopDropEmail}</span>
-                      <span className="block text-[11px] text-[#F8F5F0]/65">HOP n Drop Logistics dispatch</span>
+                      <span className="block text-[11px] text-[#F8F5F0]/65">Hop & Drop logistics dispatch</span>
                     </div>
                   </a>
                 </div>
