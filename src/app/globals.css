@@ -26,6 +26,7 @@
 }
 
 @theme inline {
+  --color-brand-orange-cta: var(--color-brand-orange-cta);
   --color-brand-orange: var(--color-brand-orange);
   --color-brand-orange-hover: var(--color-brand-orange-hover);
   --color-brand-orange-soft: var(--color-brand-orange-soft);

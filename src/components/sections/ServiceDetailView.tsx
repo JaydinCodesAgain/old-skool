@@ -187,7 +187,7 @@ export function ServiceDetailView({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F5F0] pt-10 pb-20 text-[#1C1E21] sm:pt-14">
+    <div className="min-h-screen bg-[#F8F5F0] pt-10 pb-20 text-ink sm:pt-14">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -197,22 +197,22 @@ export function ServiceDetailView({
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/subsidiaries"
-            className="inline-flex min-h-10 items-center gap-2 text-xs font-bold tracking-[0.08em] text-[#653819] uppercase hover:text-[#C43B00]"
+            className="inline-flex min-h-10 items-center gap-2 text-xs font-bold tracking-[0.08em] text-brand-brown uppercase hover:text-brand-orange-cta"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>All Operating Divisions</span>
           </Link>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#4B5563] border border-[#E2DDD5]">
-            <MapPin className="h-3.5 w-3.5 text-[#C43B00]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-muted border border-border">
+            <MapPin className="h-3.5 w-3.5 text-brand-orange-cta" />
             Cape Town &amp; Western Cape
           </span>
         </div>
 
         {/* Hero */}
-        <section className="grid grid-cols-1 gap-8 rounded-3xl border border-[#E2DDD5] bg-white p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
+        <section className="grid grid-cols-1 gap-8 rounded-3xl border border-border bg-white p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex rounded-xl border border-[#E2DDD5] bg-[#FDFBF7] px-3 py-1.5">
+              <div className="inline-flex rounded-xl border border-border bg-[#FDFBF7] px-3 py-1.5">
                 <BrandLogo
                   variant={subsidiary.logoVariant}
                   className="h-11 w-auto"
@@ -233,19 +233,19 @@ export function ServiceDetailView({
               </span>
             </div>
 
-            <p className="mt-4 text-xs font-bold tracking-[0.14em] text-[#A63100] uppercase">
+            <p className="mt-4 text-xs font-bold tracking-[0.14em] text-brand-orange-hover uppercase">
               {subsidiary.tagline}
             </p>
             <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.75rem]">
               {subsidiary.name}
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-[#4B5563]">
+            <p className="mt-4 text-base leading-relaxed text-muted">
               {subsidiary.description}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a
                 href="#service-quote"
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#C43B00] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#A63100]"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-orange-cta px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-orange-hover"
               >
                 Request a Free Quote
               </a>
@@ -253,7 +253,7 @@ export function ServiceDetailView({
                 href={divisionWhatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#006747] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#08543B]"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-green px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#08543B]"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>WhatsApp Crew</span>
@@ -261,7 +261,7 @@ export function ServiceDetailView({
             </div>
           </div>
           <div className="lg:col-span-5">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#E2DDD5]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border">
               <Image
                 src={subsidiary.image}
                 alt={subsidiary.imageAlt}
@@ -276,34 +276,34 @@ export function ServiceDetailView({
 
         {/* Scope, Included, Intended For & Exclusions */}
         <section className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="rounded-2xl border border-[#E2DDD5] bg-white p-6 lg:col-span-2 space-y-6">
+          <div className="rounded-2xl border border-border bg-white p-6 lg:col-span-2 space-y-6">
             <div>
               <h2 className="font-display text-2xl font-bold">
                 Services Offered &amp; What&apos;s Included
               </h2>
-              <p className="mt-2 text-sm text-[#4B5563]">{subsidiary.oneLiner}</p>
+              <p className="mt-2 text-sm text-muted">{subsidiary.oneLiner}</p>
               <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {subsidiary.services.flatMap((group) => group.items).map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2.5 rounded-xl bg-[#F8F5F0] p-3 text-sm text-[#1C1E21]"
+                    className="flex items-start gap-2.5 rounded-xl bg-[#F8F5F0] p-3 text-sm text-ink"
                   >
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#006747]" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-green" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="border-t border-[#E2DDD5] pt-6">
+            <div className="border-t border-border pt-6">
               <h2 className="font-display text-xl font-bold flex items-center gap-2">
-                <Users className="h-5 w-5 text-[#006747]" />
+                <Users className="h-5 w-5 text-brand-green" />
                 <span>Who This Service Is For</span>
               </h2>
               <ul className="mt-3 space-y-2 text-sm text-[#374151]">
                 {config.intendedFor.map((audience) => (
                   <li key={audience} className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#006747]" />
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-green" />
                     <span>{audience}</span>
                   </li>
                 ))}
@@ -311,19 +311,19 @@ export function ServiceDetailView({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E2DDD5] bg-white p-6 flex flex-col justify-between">
+          <div className="rounded-2xl border border-border bg-white p-6 flex flex-col justify-between">
             <div>
               <h2 className="font-display text-xl font-bold flex items-center gap-2">
-                <ShieldAlert className="h-5 w-5 text-[#C43B00]" />
+                <ShieldAlert className="h-5 w-5 text-brand-orange-cta" />
                 <span>Scope Exclusions</span>
               </h2>
-              <p className="mt-2 text-xs text-[#4B5563]">
+              <p className="mt-2 text-xs text-muted">
                 To keep quotes transparent and safe, the following are outside standard scope:
               </p>
-              <ul className="mt-4 space-y-2.5 text-sm text-[#4B5563]">
+              <ul className="mt-4 space-y-2.5 text-sm text-muted">
                 {config.exclusions.map((ex) => (
                   <li key={ex} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#653819]" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-brown" />
                     <span>{ex}</span>
                   </li>
                 ))}
@@ -331,34 +331,34 @@ export function ServiceDetailView({
             </div>
 
             <div className="mt-6 space-y-3">
-              <div className="rounded-xl bg-[#E6F2EE] p-4 text-xs text-[#1C1E21]">
-                <p className="font-bold text-[#006747]">Connected to R.E.A.C.H.</p>
+              <div className="rounded-xl bg-brand-green-soft p-4 text-xs text-ink">
+                <p className="font-bold text-brand-green">Connected to R.E.A.C.H.</p>
                 <p className="mt-1 leading-relaxed text-[#374151]">
                   Booking {subsidiary.shortName} delivers dependable local execution while creating
                   supervised practical experience for Cape Town youth in the Old School Academy.
                 </p>
                 <Link
                   href="/reach"
-                  className="mt-2 inline-flex items-center gap-1 font-bold text-[#006747] underline underline-offset-4 hover:text-[#1C1E21]"
+                  className="mt-2 inline-flex items-center gap-1 font-bold text-brand-green underline underline-offset-4 hover:text-ink"
                 >
                   <span>How R.E.A.C.H. works</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
 
-              <div className="rounded-xl bg-[#F8F5F0] p-4 text-xs text-[#4B5563] space-y-1.5">
-                <p className="font-bold text-[#1C1E21]">Direct Contact &amp; Service Area</p>
+              <div className="rounded-xl bg-[#F8F5F0] p-4 text-xs text-muted space-y-1.5">
+                <p className="font-bold text-ink">Direct Contact &amp; Service Area</p>
                 <p className="flex items-center gap-1.5">
-                  <Phone className="h-3.5 w-3.5 text-[#C43B00]" />
-                  <a href={SITE_CONFIG.contact.phoneHref} className="font-semibold text-[#1C1E21] hover:underline">
+                  <Phone className="h-3.5 w-3.5 text-brand-orange-cta" />
+                  <a href={SITE_CONFIG.contact.phoneHref} className="font-semibold text-ink hover:underline">
                     {SITE_CONFIG.contact.phoneDisplay}
                   </a>
                 </p>
                 <p className="flex items-center gap-1.5">
-                  <Mail className="h-3.5 w-3.5 text-[#C43B00]" />
+                  <Mail className="h-3.5 w-3.5 text-brand-orange-cta" />
                   <a
                     href={`mailto:${subsidiary.contactEmail ?? SITE_CONFIG.contact.email}`}
-                    className="font-semibold text-[#1C1E21] hover:underline"
+                    className="font-semibold text-ink hover:underline"
                   >
                     {subsidiary.contactEmail ?? SITE_CONFIG.contact.email}
                   </a>
@@ -371,13 +371,13 @@ export function ServiceDetailView({
         </section>
 
         {/* FAQs */}
-        <section className="mt-10 rounded-2xl border border-[#E2DDD5] bg-white p-6 sm:p-8">
+        <section className="mt-10 rounded-2xl border border-border bg-white p-6 sm:p-8">
           <h2 className="font-display text-2xl font-bold">Frequently Asked Questions</h2>
           <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
             {config.faqs.map((faq) => (
               <div key={faq.q} className="rounded-xl bg-[#F8F5F0] p-4">
-                <h3 className="text-sm font-bold text-[#1C1E21]">{faq.q}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">{faq.a}</p>
+                <h3 className="text-sm font-bold text-ink">{faq.q}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{faq.a}</p>
               </div>
             ))}
           </div>
@@ -386,16 +386,16 @@ export function ServiceDetailView({
         {/* Quote Form */}
         <section
           id="service-quote"
-          className="mt-10 scroll-mt-28 rounded-3xl border border-[#E2DDD5] bg-white p-6 sm:p-10"
+          className="mt-10 scroll-mt-28 rounded-3xl border border-border bg-white p-6 sm:p-10"
         >
           <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.14em] text-[#A63100] uppercase">
+            <p className="text-xs font-bold tracking-[0.14em] text-brand-orange-hover uppercase">
               Request a Quotation
             </p>
             <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
               Book {subsidiary.shortName}
             </h2>
-            <p className="mt-2 text-sm text-[#4B5563]">
+            <p className="mt-2 text-sm text-muted">
               Share your Cape Town suburb, preferred date, and job scope. We respond within 1
               business day with a transparent, obligation-free quote.
             </p>
@@ -412,7 +412,7 @@ export function ServiceDetailView({
 
         {/* Explore Other Operating Divisions */}
         <section className="mt-10">
-          <h2 className="font-display text-xl font-bold text-[#1C1E21]">
+          <h2 className="font-display text-xl font-bold text-ink">
             Other Old School Operating Divisions
           </h2>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -420,20 +420,20 @@ export function ServiceDetailView({
               <Link
                 key={slug}
                 href={`/services/${slug}`}
-                className="group flex flex-col justify-between rounded-2xl border border-[#E2DDD5] bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-[#653819]/40 hover:shadow-md"
+                className="group flex flex-col justify-between rounded-2xl border border-border bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-brand-brown/40 hover:shadow-md"
               >
                 <div>
-                  <p className="text-[11px] font-bold tracking-[0.12em] text-[#653819] uppercase">
+                  <p className="text-[11px] font-bold tracking-[0.12em] text-brand-brown uppercase">
                     {other.badgeText}
                   </p>
-                  <h3 className="mt-1 font-display text-lg font-bold text-[#1C1E21] group-hover:text-[#C43B00]">
+                  <h3 className="mt-1 font-display text-lg font-bold text-ink group-hover:text-brand-orange-cta">
                     {other.shortName}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563]">
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted">
                     {other.oneLiner}
                   </p>
                 </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#C43B00]">
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-brand-orange-cta">
                   <span>View division &amp; quote</span>
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                 </span>

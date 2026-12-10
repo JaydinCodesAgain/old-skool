@@ -96,14 +96,14 @@ export function BrandLogo({
 
   const plateClass =
     onDarkSurface && meta.needsLightPlateOnDark
-      ? "rounded-xl bg-[#FDFBF7] px-3.5 py-2.5 shadow-sm ring-1 ring-[#E2DDD5]/50"
+      ? "rounded-xl bg-[#FDFBF7] px-3.5 py-2.5 shadow-sm ring-1 ring-border/50"
       : "";
 
   if (hasError) {
     return (
       <div
         className={cn(
-          "inline-flex shrink-0 items-center gap-2.5 rounded-xl border border-[#E2DDD5] bg-white px-3.5 py-2",
+          "inline-flex shrink-0 items-center gap-2.5 rounded-xl border border-border bg-white px-3.5 py-2",
           className
         )}
         role="img"
@@ -131,10 +131,10 @@ export function BrandLogo({
           </text>
         </svg>
         <div className="leading-tight">
-          <div className="font-display text-sm font-bold text-[#1C1E21]">
+          <div className="font-display text-sm font-bold text-ink">
             {meta.fallbackTitle}
           </div>
-          <div className="text-[10px] font-medium tracking-wide text-[#4B5563] uppercase">
+          <div className="text-[10px] font-medium tracking-wide text-muted uppercase">
             {meta.fallbackSub}
           </div>
         </div>

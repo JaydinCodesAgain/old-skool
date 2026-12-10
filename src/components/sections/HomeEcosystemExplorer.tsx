@@ -55,30 +55,30 @@ export function HomeEcosystemExplorer() {
     <ScrollPhaseSection
       id="ecosystem"
       ariaLabelledBy="ecosystem-heading"
-      className="paper-grain scroll-mt-24 border-b border-[#653819]/12 bg-[#F7F3EC] py-18 sm:py-24"
+      className="paper-grain scroll-mt-24 border-b border-brand-brown/12 bg-canvas py-18 sm:py-24"
     >
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Editorial Section Header + Single-Row Gliding Filter Bar */}
-        <div className="flex flex-col justify-between gap-6 border-b border-[#653819]/15 pb-9 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-6 border-b border-brand-brown/15 pb-9 lg:flex-row lg:items-end">
           <div className="max-w-xl">
-            <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-[#FE5000] uppercase">
-              <span className="h-[2px] w-6 bg-[#FE5000]" />
+            <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-brand-orange uppercase">
+              <span className="h-[2px] w-6 bg-brand-orange" />
               <span>The Seven-Pillar Ecosystem</span>
             </p>
             <h2
               id="ecosystem-heading"
-              className="mt-3 font-display text-3xl leading-[1.06] font-extrabold text-[#1C1E21] sm:text-4xl lg:text-[2.75rem]"
+              className="mt-3 font-display text-3xl leading-[1.06] font-extrabold text-ink sm:text-4xl lg:text-[2.75rem]"
             >
               <MaskedTextLines
                 lines={[
                   <span key="e1">Seven connected pillars</span>,
-                  <span key="e2" className="font-semibold italic text-[#653819]">
+                  <span key="e2" className="font-semibold italic text-brand-brown">
                     under one business house.
                   </span>,
                 ]}
               />
             </h2>
-            <p className="mt-3.5 text-sm leading-relaxed text-[#4B5563] sm:text-base">
+            <p className="mt-3.5 text-sm leading-relaxed text-muted sm:text-base">
               Select any operating arm, training division, or commercial service
               below to explore what it does, who it serves, and your next step.
             </p>
@@ -88,7 +88,7 @@ export function HomeEcosystemExplorer() {
           <div
             role="tablist"
             aria-label="Filter ecosystem divisions"
-            className="no-scrollbar inline-flex max-w-full shrink-0 items-center gap-1 overflow-x-auto rounded-2xl border border-[#653819]/15 bg-white/90 p-1.5 shadow-xs backdrop-blur-xs lg:flex-nowrap"
+            className="no-scrollbar inline-flex max-w-full shrink-0 items-center gap-1 overflow-x-auto rounded-2xl border border-brand-brown/15 bg-white/90 p-1.5 shadow-xs backdrop-blur-xs lg:flex-nowrap"
           >
             {CATEGORIES.map((cat) => {
               const isSelected = category === cat;
@@ -102,14 +102,14 @@ export function HomeEcosystemExplorer() {
                   className={`relative min-h-10 shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer xl:px-4 xl:text-sm ${
                     isSelected
                       ? "text-white"
-                      : "text-[#1C1E21] hover:text-[#FE5000]"
+                      : "text-ink hover:text-brand-orange"
                   }`}
                 >
                   {isSelected && (
                     <motion.span
                       layoutId="ecosystem-filter-pill"
                       transition={SPRING_PHYSICS}
-                      className="absolute inset-0 rounded-xl bg-[#2C180B] shadow-xs"
+                      className="absolute inset-0 rounded-xl bg-brand-brown-dark shadow-xs"
                     />
                   )}
                   <span className="relative z-10">{cat}</span>
@@ -150,7 +150,7 @@ export function HomeEcosystemExplorer() {
                     className={`group relative flex min-h-[68px] w-[225px] items-center justify-between gap-3 overflow-hidden rounded-2xl border px-4 py-3.5 text-left transition-all duration-300 cursor-pointer lg:w-full ${
                       isActive
                         ? "border-transparent text-white shadow-[0_14px_30px_-14px_rgba(30,17,8,0.55)]"
-                        : "border-[#653819]/12 bg-white/90 text-[#1C1E21] hover:border-[#653819]/35 hover:bg-white hover:shadow-xs"
+                        : "border-brand-brown/12 bg-white/90 text-ink hover:border-brand-brown/35 hover:bg-white hover:shadow-xs"
                     }`}
                   >
                     {isActive && (
@@ -174,7 +174,7 @@ export function HomeEcosystemExplorer() {
                     <div className="relative z-10 flex flex-1 items-start gap-3">
                       <span
                         className={`mt-0.5 text-xs font-bold tabular-nums ${
-                          isActive ? "text-[#FE5000]" : "text-[#653819]"
+                          isActive ? "text-brand-orange" : "text-brand-brown"
                         }`}
                       >
                         {item.index}
@@ -185,7 +185,7 @@ export function HomeEcosystemExplorer() {
                         </span>
                         <span
                           className={`mt-0.5 block text-xs ${
-                            isActive ? "text-[#F7F3EC]/75" : "text-[#4B5563]"
+                            isActive ? "text-canvas/75" : "text-muted"
                           }`}
                         >
                           {item.category}
@@ -196,8 +196,8 @@ export function HomeEcosystemExplorer() {
                     <ArrowRight
                       className={`relative z-10 h-4 w-4 shrink-0 transition-transform duration-300 ${
                         isActive
-                          ? "translate-x-1 text-[#FE5000]"
-                          : "text-[#653819]/45 group-hover:translate-x-1 group-hover:text-[#1C1E21]"
+                          ? "translate-x-1 text-brand-orange"
+                          : "text-brand-brown/45 group-hover:translate-x-1 group-hover:text-ink"
                       }`}
                       strokeWidth={2}
                     />
@@ -217,7 +217,7 @@ export function HomeEcosystemExplorer() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -12, scale: 0.985 }}
                 transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
-                className="card-editorial flex h-full flex-col overflow-hidden rounded-3xl border border-[#653819]/15 bg-white"
+                className="card-editorial flex h-full flex-col overflow-hidden rounded-3xl border border-brand-brown/15 bg-white"
               >
                 {/* Visual Top Stage */}
                 <div className="relative h-60 w-full overflow-hidden bg-[#1E1108] sm:h-68">
@@ -270,48 +270,48 @@ export function HomeEcosystemExplorer() {
                 {/* Structured Editorial Dossier Content */}
                 <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
                   <div>
-                    <p className="font-display text-lg font-medium italic text-[#653819]">
+                    <p className="font-display text-lg font-medium italic text-brand-brown">
                       &ldquo;{activeItem.tagline}&rdquo;
                     </p>
 
-                    <dl className="mt-6 grid grid-cols-1 gap-5 border-t border-[#E2DDD5] pt-6 sm:grid-cols-3">
+                    <dl className="mt-6 grid grid-cols-1 gap-5 border-t border-border pt-6 sm:grid-cols-3">
                       <div>
-                        <dt className="text-[11px] font-bold tracking-[0.14em] text-[#653819] uppercase">
+                        <dt className="text-[11px] font-bold tracking-[0.14em] text-brand-brown uppercase">
                           What it is
                         </dt>
-                        <dd className="mt-1.5 text-sm leading-relaxed text-[#1C1E21]">
+                        <dd className="mt-1.5 text-sm leading-relaxed text-ink">
                           {activeItem.whatItIs}
                         </dd>
                       </div>
 
-                      <div className="sm:border-l sm:border-[#E2DDD5] sm:pl-5">
-                        <dt className="text-[11px] font-bold tracking-[0.14em] text-[#653819] uppercase">
+                      <div className="sm:border-l sm:border-border sm:pl-5">
+                        <dt className="text-[11px] font-bold tracking-[0.14em] text-brand-brown uppercase">
                           Who it is for
                         </dt>
-                        <dd className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
+                        <dd className="mt-1.5 text-sm leading-relaxed text-muted">
                           {activeItem.whoItIsFor}
                         </dd>
                       </div>
 
-                      <div className="sm:border-l sm:border-[#E2DDD5] sm:pl-5">
-                        <dt className="text-[11px] font-bold tracking-[0.14em] text-[#653819] uppercase">
+                      <div className="sm:border-l sm:border-border sm:pl-5">
+                        <dt className="text-[11px] font-bold tracking-[0.14em] text-brand-brown uppercase">
                           Problem it solves
                         </dt>
-                        <dd className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
+                        <dd className="mt-1.5 text-sm leading-relaxed text-muted">
                           {activeItem.problemSolved}
                         </dd>
                       </div>
                     </dl>
 
                     {/* Staggered Key Highlights */}
-                    <ul className="mt-6 grid grid-cols-1 gap-2.5 border-t border-[#E2DDD5] pt-6 sm:grid-cols-3">
+                    <ul className="mt-6 grid grid-cols-1 gap-2.5 border-t border-border pt-6 sm:grid-cols-3">
                       {activeItem.highlights.map((point, idx) => (
                         <motion.li
                           key={point}
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ ...POP_SPRING, delay: 0.12 + idx * 0.07 }}
-                          className="flex items-start gap-2 rounded-xl bg-[#F7F3EC]/75 p-3 text-xs font-medium leading-relaxed text-[#1C1E21]"
+                          className="flex items-start gap-2 rounded-xl bg-canvas/75 p-3 text-xs font-medium leading-relaxed text-ink"
                         >
                           <Check
                             className="mt-0.5 h-3.5 w-3.5 shrink-0"
@@ -325,7 +325,7 @@ export function HomeEcosystemExplorer() {
                   </div>
 
                   {/* Next Action Bar */}
-                  <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-[#E2DDD5] pt-5">
+                  <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-border pt-5">
                     <motion.div
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.97 }}
@@ -344,7 +344,7 @@ export function HomeEcosystemExplorer() {
                     {activeItem.secondaryHref && activeItem.secondaryLabel && (
                       <Link
                         href={activeItem.secondaryHref}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#653819]/20 bg-[#F7F3EC] px-5 py-2.5 text-sm font-semibold text-[#1C1E21] transition-colors hover:border-[#2C180B] hover:bg-[#2C180B] hover:text-white"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brand-brown/20 bg-canvas px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-brand-brown-dark hover:bg-brand-brown-dark hover:text-white"
                       >
                         <span>{activeItem.secondaryLabel}</span>
                       </Link>

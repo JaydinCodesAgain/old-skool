@@ -100,7 +100,7 @@ export function HomeEcosystemHero() {
   return (
     <section
       aria-labelledby="home-hero-heading"
-      className="paper-grain relative border-b border-[#653819]/12 bg-[#F7F3EC]"
+      className="paper-grain relative border-b border-brand-brown/12 bg-canvas"
     >
       <div className="relative z-10 mx-auto max-w-7xl px-4 pt-10 pb-14 sm:px-6 sm:pt-14 sm:pb-18 lg:px-8 lg:pt-16 lg:pb-22">
         {/* QUIET EDITORIAL TOP HEADER — TEXT STAYS STEADY ON SCROLL */}
@@ -110,18 +110,18 @@ export function HomeEcosystemHero() {
               initial={prefersReduced ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
-              className="inline-flex items-center gap-2.5 text-[11px] font-bold tracking-[0.18em] text-[#653819] uppercase"
+              className="inline-flex items-center gap-2.5 text-[11px] font-bold tracking-[0.18em] text-brand-brown uppercase"
             >
               <span
                 aria-hidden="true"
-                className="h-[2px] w-7 bg-[#FE5000]"
+                className="h-[2px] w-7 bg-brand-orange"
               />
               <span>Cape Town · Old School Business Development</span>
             </motion.p>
 
             <h1
               id="home-hero-heading"
-              className="mt-4 font-display text-[2.55rem] leading-[1.02] font-extrabold text-[#1C1E21] sm:text-[3.4rem] lg:text-[4rem]"
+              className="mt-4 font-display text-[2.55rem] leading-[1.02] font-extrabold text-ink sm:text-[3.4rem] lg:text-[4rem]"
             >
               <MaskedTextLines
                 delayStart={0.08}
@@ -129,11 +129,11 @@ export function HomeEcosystemHero() {
                   <span key="l1">Building businesses.</span>,
                   <span
                     key="l2"
-                    className="font-medium italic text-[#653819]"
+                    className="font-medium italic text-brand-brown"
                   >
                     Developing people.
                   </span>,
-                  <span key="l3" className="text-[#FE5000]">
+                  <span key="l3" className="text-brand-orange">
                     Creating opportunity.
                   </span>,
                 ]}
@@ -147,7 +147,7 @@ export function HomeEcosystemHero() {
             transition={{ duration: 0.65, delay: 0.24, ease: EDITORIAL_EASE }}
             className="lg:col-span-5 lg:pb-1"
           >
-            <p className="max-w-md text-base leading-relaxed text-[#4B5563] sm:text-[1.0625rem]">
+            <p className="max-w-md text-base leading-relaxed text-muted sm:text-[1.0625rem]">
               Traditional values paired with modern execution—uniting hands-on
               youth skills training, active Cape Town crews, and practical SME
               advisory under one roof.
@@ -156,7 +156,7 @@ export function HomeEcosystemHero() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
                 href="#ecosystem"
-                className="btn-sheen btn-tactile inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[#C43B00] px-7 py-3 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(254,80,0,0.5)] transition-colors hover:bg-[#A83200] sm:text-base"
+                className="btn-sheen btn-tactile inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-brand-orange-cta px-7 py-3 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(254,80,0,0.5)] transition-colors hover:bg-[#A83200] sm:text-base"
               >
                 <span>Explore What We Do</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
@@ -170,7 +170,7 @@ export function HomeEcosystemHero() {
                     sourcePage: "/#hero",
                   })
                 }
-                className="btn-tactile inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#653819]/25 bg-white/80 px-6 py-3 text-sm font-bold text-[#1C1E21] transition-colors hover:border-[#1E1108] hover:bg-[#1E1108] hover:text-white sm:text-base"
+                className="btn-tactile inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-brand-brown/25 bg-white/80 px-6 py-3 text-sm font-bold text-ink transition-colors hover:border-[#1E1108] hover:bg-[#1E1108] hover:text-white sm:text-base"
               >
                 <span>Work With Old School</span>
               </Link>
@@ -185,7 +185,7 @@ export function HomeEcosystemHero() {
           transition={{ duration: 0.78, delay: 0.34, ease: EDITORIAL_EASE }}
           className="mt-10 sm:mt-12"
         >
-          <div className="relative overflow-hidden rounded-3xl bg-[#1E1108] shadow-[0_26px_64px_-26px_rgba(44,24,11,0.28)] ring-1 ring-[#653819]/12">
+          <div className="relative overflow-hidden rounded-3xl bg-[#1E1108] shadow-[0_26px_64px_-26px_rgba(44,24,11,0.28)] ring-1 ring-brand-brown/12">
             <ScrollParallaxMedia
               strength={22}
               className="aspect-[16/11] w-full sm:aspect-[16/9] lg:aspect-[21/9] lg:min-h-[450px]"
@@ -258,7 +258,7 @@ export function HomeEcosystemHero() {
                         sourcePage: `/#hero-story-${chapter.id}`,
                       })
                     }
-                    className="inline-flex min-h-10 shrink-0 items-center gap-1.5 self-start rounded-full border border-white/30 bg-white/12 px-4 py-2 text-xs font-bold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#1C1E21] sm:self-end sm:text-sm"
+                    className="inline-flex min-h-10 shrink-0 items-center gap-1.5 self-start rounded-full border border-white/30 bg-white/12 px-4 py-2 text-xs font-bold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-ink sm:self-end sm:text-sm"
                   >
                     <span>{chapter.linkLabel}</span>
                     <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} />
@@ -273,7 +273,7 @@ export function HomeEcosystemHero() {
             role="tablist"
             aria-label="Old School Story Arc"
             onKeyDown={handleKeyDown}
-            className="mt-6 grid grid-cols-1 border-t border-[#653819]/15 sm:grid-cols-3"
+            className="mt-6 grid grid-cols-1 border-t border-brand-brown/15 sm:grid-cols-3"
           >
             {STORY_CHAPTERS.map((stepItem, idx) => {
               const isActive = idx === activeIndex;
@@ -285,7 +285,7 @@ export function HomeEcosystemHero() {
                   aria-selected={isActive}
                   onClick={() => setActiveIndex(idx)}
                   className={`group relative flex flex-col pt-4 pb-2 text-left transition-colors cursor-pointer sm:pr-6 ${
-                    idx > 0 ? "border-t border-[#653819]/10 sm:border-t-0" : ""
+                    idx > 0 ? "border-t border-brand-brown/10 sm:border-t-0" : ""
                   }`}
                 >
                   {/* Active gliding chapter hairline */}
@@ -313,8 +313,8 @@ export function HomeEcosystemHero() {
                       <span
                         className={`font-display text-lg font-bold transition-colors sm:text-xl ${
                           isActive
-                            ? "text-[#1C1E21]"
-                            : "text-[#1C1E21]/60 group-hover:text-[#1C1E21]"
+                            ? "text-ink"
+                            : "text-ink/60 group-hover:text-ink"
                         }`}
                       >
                         {stepItem.title}
@@ -324,7 +324,7 @@ export function HomeEcosystemHero() {
                     {idx < STORY_CHAPTERS.length - 1 && (
                       <ArrowRight
                         aria-hidden="true"
-                        className="hidden h-4 w-4 shrink-0 text-[#653819]/35 sm:block"
+                        className="hidden h-4 w-4 shrink-0 text-brand-brown/35 sm:block"
                         strokeWidth={1.8}
                       />
                     )}
@@ -332,7 +332,7 @@ export function HomeEcosystemHero() {
 
                   <span
                     className={`mt-1 text-xs leading-relaxed transition-colors sm:text-[13px] ${
-                      isActive ? "text-[#4B5563]" : "text-[#4B5563]/65"
+                      isActive ? "text-muted" : "text-muted/65"
                     }`}
                   >
                     {stepItem.subtitle}

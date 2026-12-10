@@ -14,9 +14,9 @@ export const metadata: Metadata = {
 export default function ItPartnershipsPage() {
   return (
     <>
-      <div className="border-b border-[#653819]/15 bg-[#F7F3EC] px-5 py-3 text-center text-sm text-[#653819]">
+      <div className="border-b border-brand-brown/15 bg-canvas px-5 py-3 text-center text-sm text-brand-brown">
         Looking for sales, strategy or business growth support?{" "}
-        <Link href="/business-development" className="inline-block py-1 font-bold text-[#006747] underline underline-offset-4">Explore Business Development</Link>.
+        <Link href="/business-development" className="inline-block py-1 font-bold text-brand-green underline underline-offset-4">Explore Business Development</Link>.
       </div>
       <ItPartnershipsLandingClient />
     </>

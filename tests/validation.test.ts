@@ -153,3 +153,10 @@ test("repeated subsidiary parameters do not throw", () => {
   assert.equal(resolveSubsidiaryPillar(["hopndrop", "waste"]), "hopndrop");
   assert.equal(resolveSubsidiaryPillar([]), "greenery");
 });
+
+test("quote rejects unlisted divisions and impossible dates", () => {
+  const base = { type: "quote", fullName: "Test Person", phone: "082 555 1234", pillar: "Old S Green (Greenery & Home Maintenance)", suburb: "Bellville", notes: "Cut the lawn", popiaConsent: true };
+  assert.equal(serviceQuoteSchema.safeParse({ ...base, preferredDate: "2027-02-28" }).success, true);
+  assert.equal(serviceQuoteSchema.safeParse({ ...base, preferredDate: "2027-02-30" }).success, false);
+  assert.equal(serviceQuoteSchema.safeParse({ ...base, pillar: "unknown" }).success, false);
+});
