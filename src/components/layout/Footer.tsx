@@ -19,7 +19,7 @@ export function Footer() {
   const pathname = usePathname() || "/";
 
   return (
-    <footer className="border-t-2 border-[#FE5000] bg-[#2C180B] text-[#F8F5F0]">
+    <footer className="border-t-2 border-brand-orange bg-brand-brown-dark text-[#F8F5F0]">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-9">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Brand Heritage & Direct Contact */}
@@ -74,24 +74,24 @@ export function Footer() {
                       sourcePage: `${pathname}#footer`,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 py-0.5 transition-colors hover:text-[#FE5000]"
+                  className="inline-flex items-center gap-1.5 py-0.5 transition-colors hover:text-brand-orange"
                 >
-                  <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#FE5000]" strokeWidth={1.9} />
+                  <MessageCircle className="h-3.5 w-3.5 shrink-0 text-brand-orange" strokeWidth={1.9} />
                   <span>WhatsApp</span>
                   <ArrowUpRight className="h-3 w-3 opacity-70" strokeWidth={1.9} />
                 </a>
                 <a
                   href={SITE_CONFIG.contact.phoneHref}
-                  className="inline-flex items-center gap-1.5 py-0.5 transition-colors hover:text-[#FE5000]"
+                  className="inline-flex items-center gap-1.5 py-0.5 transition-colors hover:text-brand-orange"
                 >
-                  <Phone className="h-3.5 w-3.5 shrink-0 text-[#FE5000]" strokeWidth={1.9} />
+                  <Phone className="h-3.5 w-3.5 shrink-0 text-brand-orange" strokeWidth={1.9} />
                   <span>{SITE_CONFIG.contact.phoneDisplay}</span>
                 </a>
                 <a
                   href={`mailto:${SITE_CONFIG.contact.email}`}
-                  className="inline-flex items-center gap-1.5 py-0.5 transition-colors hover:text-[#FE5000]"
+                  className="inline-flex items-center gap-1.5 py-0.5 transition-colors hover:text-brand-orange"
                 >
-                  <Mail className="h-3.5 w-3.5 shrink-0 text-[#FE5000]" strokeWidth={1.9} />
+                  <Mail className="h-3.5 w-3.5 shrink-0 text-brand-orange" strokeWidth={1.9} />
                   <span>{SITE_CONFIG.contact.email}</span>
                 </a>
               </div>

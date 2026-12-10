@@ -4,9 +4,9 @@ import { SubsidiariesLandingClient } from "@/components/sections/SubsidiariesLan
 import { resolveSubsidiaryPillar } from "@/lib/validation";
 
 export const metadata: Metadata = {
-  title: "Services & Operating Divisions | Old S Green, HOP n Drop & GCWR",
+  title: "Local Services | Old School Greenery, Hop & Drop & GCWR",
   description:
-    "Dependable Cape Town teams for garden & home maintenance (Old S Green), commercial & residential moving (HOP n Drop), and garage cleaning & waste recycling (GCWR) — supporting R.E.A.C.H. youth training on every job.",
+    "Explore three Old School service brands in Cape Town: Greenery & Maintenance, Hop & Drop moving services, and GCWR garage cleaning and waste recycling.",
   alternates: {
     canonical: "/subsidiaries",
   },
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default async function SubsidiariesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ pillar?: string; division?: string }>;
+  searchParams: Promise<{ pillar?: string | string[]; division?: string | string[] }>;
 }) {
   const params = await searchParams;
   const initialPillar = resolveSubsidiaryPillar(params.pillar ?? params.division);

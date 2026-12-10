@@ -79,7 +79,7 @@ function ScrollRevealDetailCard({
             "--card-accent-soft": `${accentColor}16`,
           } as React.CSSProperties
         }
-        className="relative h-full overflow-hidden rounded-xl border border-[#E2DDD5] bg-white/90 px-4 py-4 text-sm leading-relaxed font-medium text-[#1C1E21] shadow-[0_1px_2px_rgba(44,24,11,0.04)] transition-[transform,border-color,box-shadow,background-color] duration-300 ease-out will-change-transform group-hover:-translate-y-1 group-hover:border-[#653819]/35 group-hover:bg-white group-hover:shadow-[0_14px_32px_-16px_rgba(44,24,11,0.22)] motion-reduce:group-hover:translate-y-0"
+        className="relative h-full overflow-hidden rounded-xl border border-border bg-white/90 px-4 py-4 text-sm leading-relaxed font-medium text-ink shadow-[0_1px_2px_rgba(44,24,11,0.04)] transition-[transform,border-color,box-shadow,background-color] duration-300 ease-out will-change-transform group-hover:-translate-y-1 group-hover:border-brand-brown/35 group-hover:bg-white group-hover:shadow-[0_14px_32px_-16px_rgba(44,24,11,0.22)] motion-reduce:group-hover:translate-y-0"
       >
         {/* Zero-rerender pointer-tracking accent spotlight */}
         {!prefersReduced && (
@@ -160,7 +160,7 @@ function AcronymStoryRow({ step, index }: AcronymStoryRowProps) {
       ref={rowRef}
       id={`acronym-story-${step.letter.toLowerCase()}`}
       className={`scroll-mt-28 py-16 sm:py-24 lg:py-28 ${
-        index > 0 ? "border-t border-[#653819]/15" : ""
+        index > 0 ? "border-t border-brand-brown/15" : ""
       }`}
     >
       <div className="grid grid-cols-1 gap-8 sm:grid-cols-12 sm:items-start sm:gap-10">
@@ -169,7 +169,7 @@ function AcronymStoryRow({ step, index }: AcronymStoryRowProps) {
           <div className="flex items-center gap-4">
             <span
               aria-hidden="true"
-              className="hidden h-3 w-3 -ml-[34px] shrink-0 rounded-full ring-4 ring-[#F7F3EC] sm:inline-block"
+              className="hidden h-3 w-3 -ml-[34px] shrink-0 rounded-full ring-4 ring-canvas sm:inline-block"
               style={{ backgroundColor: accentColor }}
             />
             <motion.span
@@ -200,7 +200,7 @@ function AcronymStoryRow({ step, index }: AcronymStoryRowProps) {
                 ? undefined
                 : { opacity: titleOpacity, y: titleY }
             }
-            className="font-display text-3xl leading-[1.06] font-extrabold text-[#1C1E21] sm:text-4xl lg:text-[3rem]"
+            className="font-display text-3xl leading-[1.06] font-extrabold text-ink sm:text-4xl lg:text-[3rem]"
           >
             <span className="sr-only">
               {step.letter} stands for {step.title}
@@ -209,7 +209,7 @@ function AcronymStoryRow({ step, index }: AcronymStoryRowProps) {
           </motion.h2>
 
           {/* Word-by-word scroll-scrubbed lead paragraph */}
-          <p className="mt-5 max-w-2xl font-display text-xl leading-snug font-semibold text-[#2C180B] sm:text-2xl">
+          <p className="mt-5 max-w-2xl font-display text-xl leading-snug font-semibold text-brand-brown-dark sm:text-2xl">
             {prefersReduced
               ? step.summary
               : summaryWords.map((word, wordIdx) => {
@@ -231,7 +231,7 @@ function AcronymStoryRow({ step, index }: AcronymStoryRowProps) {
             style={
               prefersReduced ? undefined : { opacity: bodyOpacity, y: bodyY }
             }
-            className="mt-4 max-w-2xl text-base leading-relaxed text-[#4B5563] sm:text-lg sm:leading-[1.75]"
+            className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg sm:leading-[1.75]"
           >
             {step.body}
           </motion.p>
@@ -285,14 +285,14 @@ export function ReachAcronymStorySection() {
   return (
     <section
       aria-label="How the five stages work"
-      className="paper-grain relative border-b border-[#653819]/15 bg-[#F7F3EC] text-[#1C1E21]"
+      className="paper-grain relative border-b border-brand-brown/15 bg-canvas text-ink"
     >
       <div className="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <div ref={storyListRef} className="relative sm:pl-9">
           {/* Smooth Vertical Progress Spine */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-20 bottom-20 left-2 hidden w-[2px] bg-[#653819]/15 sm:block"
+            className="pointer-events-none absolute top-20 bottom-20 left-2 hidden w-[2px] bg-brand-brown/15 sm:block"
           >
             <motion.div
               style={
@@ -300,7 +300,7 @@ export function ReachAcronymStorySection() {
                   ? { scaleY: 1, transformOrigin: "top" }
                   : { scaleY: threadProgress, transformOrigin: "top" }
               }
-              className="h-full w-full bg-gradient-to-b from-[#653819] via-[#C43B00] to-[#006747]"
+              className="h-full w-full bg-gradient-to-b from-brand-brown via-brand-orange-cta to-brand-green"
             />
           </div>
 

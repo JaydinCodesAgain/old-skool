@@ -1,0 +1,1063 @@
+diff --git a/PHASE_2_SETUP.md b/PHASE_2_SETUP.md
+new file mode 100644
+index 0000000..8b02650
+--- /dev/null
++++ b/PHASE_2_SETUP.md
+@@ -0,0 +1,27 @@
++# Phase 2 — Brand and business refinement
++
++This release is based on the delivered Phase 1 snapshot, not a fresh checkout of the remote repository. It preserves the Phase 1 backend changes, all four service IDs and routes, and existing form payload labels. No dependencies were added.
++
++## Changes
++- New `/about`: founder introduction, values and community mission. No invented biography or portrait.
++- New `/business-development`: strategy, planning, sales, relationships, marketing and business resources; links to existing IT/funding and contact pathways. The areas are framed as topics to discuss, not guarantees of availability.
++- Homepage: parent-brand logo-led editorial hero, clear commercial and community pathways, founder introduction and existing testimonial/contact flow.
++- Services: three brand groups, four service choices, with both GCWR services under one brand. Original URLs, query aliases and backend labels remain unchanged.
++- R.E.A.C.H.: broader community programme framing and clearer Academy relationship; selected placement, consent, earning and per-booking claims made less absolute.
++- Updated navigation, footer links, canonical metadata, social sharing image and sitemap. Existing `/it-partnerships` remains available.
++
++## Apply
++If Phase 1 is already present, use `git apply --check old-school-phase2.patch` followed by `git apply old-school-phase2.patch`. Otherwise use the cumulative ZIP (contains both phases) or apply Phase 1 first. Back up local work before replacing files.
++
++Run `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. Then run `npm run dev` and verify the new pages, mobile navigation, services selectors, scope builder, quotation delivery and WhatsApp links. Test at 320, 390, 768, 1024, 1280 and 1440 px. Verify final metadata and actual sharing previews.
++
++## Verified here
++- 3 new brand regression tests and 5 existing Phase 1 HTTP tests passed using Node 22.
++- 19 changed TypeScript/TSX files parsed with no syntax errors (not full type checking).
++- Full dependency installation blocked by missing cached Zod package; full suite, lint, typecheck, production build and browser visual QA are not verified.
++
++## Owner decisions before launch
++- Confirm current business-development service scope, the three-brand public hierarchy, founder title and approved biography/portrait. No approved company-wide photograph was available, so the homepage deliberately uses the official parent logo instead.
++- Confirm the Academy and R.E.A.C.H. relationship, eligibility, course details, guardian consent process, placements and compensation. Existing Academy/service pages still contain operational claims needing confirmation.
++- Confirm insurance, waste handling, partner relationships, testimonials, contact details and service coverage. See OWNER_INPUT_REQUIRED.md. Do not treat revised copy as business approval.
++- Phase 3 (durable enquiry storage, distributed rate limiting, component architecture and shared schemas) and Phase 4 (full runtime QA, analytics and launch checks) remain outstanding.
+diff --git a/src/app/about/page.tsx b/src/app/about/page.tsx
+new file mode 100644
+index 0000000..d5c5ad7
+--- /dev/null
++++ b/src/app/about/page.tsx
+@@ -0,0 +1,60 @@
++import type { Metadata } from "next";
++import Link from "next/link";
++import { ArrowRight } from "lucide-react";
++import { BrandLogo } from "@/components/ui/BrandLogo";
++import { SITE_CONFIG } from "@/data/site-config";
++import { BRAND_VALUES } from "@/data/brand-story";
++
++export const metadata: Metadata = {
++  title: "About Us — Traditional Values, Modern Thinking",
++  description: "Meet Charles Carstens and discover the values behind Old School Business Development, its local services and the R.E.A.C.H. community programme.",
++  alternates: { canonical: "/about" },
++};
++
++export default function AboutPage() {
++  return (
++    <div className="bg-[#F7F3EC] text-[#1C1E21]">
++      <section className="paper-grain border-b border-[#653819]/15">
++        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[1.3fr_1fr] lg:py-24">
++          <div>
++            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#653819]">Our story · Cape Town</p>
++            <h1 className="mt-4 font-display text-4xl font-extrabold leading-tight sm:text-6xl">Old-school values.<br /><span className="italic text-[#653819]">Forward thinking.</span></h1>
++            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#4B5563]">Old School was built around a simple belief: honesty, hard work and integrity still matter in business. We help entrepreneurs turn ideas into action, while creating opportunities for people in our communities.</p>
++            <Link href="/business-development" className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#006747] px-6 py-3 text-sm font-bold text-white hover:bg-[#005238]">Explore business development <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
++          </div>
++          <div className="rounded-3xl border border-[#653819]/20 bg-[#FFFCF7] p-8 text-center shadow-sm sm:p-12">
++            <BrandLogo variant="main" className="mx-auto max-w-full" imgClassName="h-auto max-h-56 w-auto" />
++            <p className="mt-5 border-t border-[#653819]/20 pt-5 font-display text-xl italic text-[#653819]">{SITE_CONFIG.tagline}</p>
++          </div>
++        </div>
++      </section>
++      <section aria-labelledby="founder-heading" className="mx-auto grid max-w-6xl gap-8 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_1.5fr] lg:py-20">
++        <div className="rounded-2xl bg-[#2C180B] p-8 text-[#F7F3EC]">
++          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#FFB085]">Meet the founder</p>
++          <p className="mt-8 font-display text-4xl font-semibold">{SITE_CONFIG.contact.founderName}</p>
++          <p className="mt-2 text-sm text-[#F7F3EC]/80">{SITE_CONFIG.contact.founderTitle}</p>
++          <a href={SITE_CONFIG.contact.whatsappHref} className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#F7F3EC] px-5 py-2 text-sm font-bold text-[#2C180B] hover:bg-white">Speak to Charles <ArrowRight aria-hidden="true" className="h-4 w-4" /></a>
++        </div>
++        <div className="self-center">
++          <h2 id="founder-heading" className="font-display text-3xl font-bold sm:text-4xl">Good business starts with good relationships.</h2>
++          <p className="mt-4 text-base leading-relaxed text-[#4B5563]">Charles Carstens is the brand owner behind Old School. The company’s approach puts practical business development, sales improvement and stronger customer relationships at the centre of its work.</p>
++          <p className="mt-4 text-base leading-relaxed text-[#4B5563]">That same approach informs our local services and R.E.A.C.H. programme: do the work properly, develop people and build something that lasts.</p>
++          <Link href="/experience" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-[#006747] underline underline-offset-4">Read our client testimonials <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
++        </div>
++      </section>
++      <section aria-labelledby="values-heading" className="border-y border-[#653819]/15 bg-white">
++        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
++          <h2 id="values-heading" className="font-display text-3xl font-bold">The values we work by</h2>
++          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
++            {BRAND_VALUES.map((value, index) => <article key={value.title} className="rounded-xl border border-[#E2DDD5] bg-[#F7F3EC] p-5"><span className="text-xs font-bold text-[#A63100]">0{index + 1}</span><h3 className="mt-3 font-display text-xl font-bold text-[#653819]">{value.title}</h3><p className="mt-2 text-sm leading-relaxed text-[#4B5563]">{value.description}</p></article>)}
++          </div>
++        </div>
++      </section>
++      <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
++        <h2 className="font-display text-3xl font-bold">Business and community, together.</h2>
++        <p className="mt-3 max-w-2xl leading-relaxed text-[#4B5563]">Our vision is to help businesses achieve repeatable growth and contribute to social empowerment and skills development through practical programmes.</p>
++        <div className="mt-6 flex flex-wrap gap-3"><Link href="/reach" className="inline-flex min-h-12 items-center rounded-full bg-[#006747] px-6 text-sm font-bold text-white">Discover R.E.A.C.H.</Link><Link href="/subsidiaries" className="inline-flex min-h-12 items-center rounded-full border border-[#653819]/40 px-6 text-sm font-bold text-[#653819]">Explore local services</Link></div>
++      </section>
++    </div>
++  );
++}
+diff --git a/src/app/business-development/page.tsx b/src/app/business-development/page.tsx
+new file mode 100644
+index 0000000..bbaffa0
+--- /dev/null
++++ b/src/app/business-development/page.tsx
+@@ -0,0 +1,52 @@
++import type { Metadata } from "next";
++import Link from "next/link";
++import { ArrowRight } from "lucide-react";
++import { BUSINESS_OFFERINGS } from "@/data/brand-story";
++import { SITE_CONFIG } from "@/data/site-config";
++
++export const metadata: Metadata = {
++  title: "Business Development & Sales Consulting in Cape Town",
++  description: "Discuss business strategy, sales development, goal setting, customer relationships and practical business growth with Old School Business Development.",
++  alternates: { canonical: "/business-development" },
++};
++
++export default function BusinessDevelopmentPage() {
++  const enquiry = `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent("Hi Charles, I'd like to discuss business development and growth for my business.")}`;
++  return (
++    <div className="bg-[#F7F3EC] text-[#1C1E21]">
++      <section className="bg-[#2C180B] text-[#F7F3EC]">
++        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:py-24">
++          <div>
++            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFB085]">Business development · Cape Town</p>
++            <h1 className="mt-4 font-display text-4xl font-extrabold leading-tight sm:text-6xl">Good ideas.<br /><span className="italic text-[#FFB085]">Better business.</span></h1>
++            <p className="mt-5 max-w-xl text-lg leading-relaxed">Practical support for entrepreneurs and SMEs who want clearer direction, stronger sales and sustainable growth.</p>
++            <a href={enquiry} className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C43B00] px-6 py-3 text-sm font-bold text-white hover:bg-[#A63100]">Discuss your business <ArrowRight aria-hidden="true" className="h-4 w-4" /></a>
++          </div>
++          <div className="rounded-2xl border border-[#F7F3EC]/25 p-7 sm:p-9">
++            <p className="text-xs font-bold uppercase tracking-widest text-[#FFB085]">Our approach</p>
++            <p className="mt-4 font-display text-3xl leading-snug">Understand the business.<br />Set a clear direction.<br />Build better habits.</p>
++            <p className="mt-5 border-t border-white/20 pt-5 text-sm leading-relaxed text-[#F7F3EC]/85">Traditional values with modern creative thinking.</p>
++          </div>
++        </div>
++      </section>
++      <section aria-labelledby="offerings-heading" className="mx-auto max-w-6xl px-5 py-14 sm:px-8 lg:py-20">
++        <p className="text-xs font-bold uppercase tracking-widest text-[#653819]">Start with what you need</p>
++        <h2 id="offerings-heading" className="mt-2 font-display text-3xl font-bold sm:text-4xl">Areas we can discuss</h2>
++        <p className="mt-3 max-w-2xl leading-relaxed text-[#4B5563]">Every business is different. Talk to Charles about the support that fits your goals, current needs and available resources.</p>
++        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
++          {BUSINESS_OFFERINGS.map((offering, index) => <article key={offering.title} className="rounded-xl border border-[#E2DDD5] bg-white p-6"><p className="text-xs font-bold text-[#A63100]">0{index + 1}</p><h3 className="mt-3 font-display text-xl font-bold text-[#653819]">{offering.title}</h3><p className="mt-3 text-sm leading-relaxed text-[#4B5563]">{offering.description}</p></article>)}
++        </div>
++      </section>
++      <section aria-labelledby="complement-heading" className="border-y border-[#006747]/15 bg-[#EAF0E9]">
++        <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
++          <h2 id="complement-heading" className="font-display text-3xl font-bold text-[#102D25]">Tools to support your next step</h2>
++          <div className="mt-6 grid gap-5 sm:grid-cols-2">
++            <article className="rounded-xl border border-[#006747]/20 bg-white p-6"><h3 className="font-display text-xl font-bold">IT & digital support</h3><p className="mt-3 text-sm leading-relaxed text-[#4B5563]">Explore practical digital tools and simpler business workflows.</p><Link href="/it-partnerships" className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-[#006747] underline underline-offset-4">Explore IT support <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></article>
++            <article className="rounded-xl border border-[#006747]/20 bg-white p-6"><h3 className="font-display text-xl font-bold">Funding introductions</h3><p className="mt-3 text-sm leading-relaxed text-[#4B5563]">Discuss finance needs and introductions to independent lending partners. Approval and terms are determined by the lender.</p><Link href="/it-partnerships#models" className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-[#006747] underline underline-offset-4">Explore funding support <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></article>
++          </div>
++        </div>
++      </section>
++      <section className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-14 sm:px-8 lg:flex-row lg:items-center lg:justify-between"><div><h2 className="font-display text-3xl font-bold">Where do you want to take your business?</h2><p className="mt-3 text-[#4B5563]">Start with a conversation with {SITE_CONFIG.contact.founderName}.</p></div><Link href="/contact" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#006747] px-6 text-sm font-bold text-white">Get in touch <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></section>
++    </div>
++  );
++}
+diff --git a/src/app/it-partnerships/page.tsx b/src/app/it-partnerships/page.tsx
+index 98f8442..6a87d19 100644
+--- a/src/app/it-partnerships/page.tsx
++++ b/src/app/it-partnerships/page.tsx
+@@ -1,4 +1,5 @@
+ import type { Metadata } from "next";
++import Link from "next/link";
+ import { ItPartnershipsLandingClient } from "@/components/sections/ItPartnershipsLandingClient";
+ 
+ export const metadata: Metadata = {
+@@ -11,5 +12,13 @@ export const metadata: Metadata = {
+ };
+ 
+ export default function ItPartnershipsPage() {
+-  return <ItPartnershipsLandingClient />;
++  return (
++    <>
++      <div className="border-b border-[#653819]/15 bg-[#F7F3EC] px-5 py-3 text-center text-sm text-[#653819]">
++        Looking for sales, strategy or business growth support?{" "}
++        <Link href="/business-development" className="inline-block py-1 font-bold text-[#006747] underline underline-offset-4">Explore Business Development</Link>.
++      </div>
++      <ItPartnershipsLandingClient />
++    </>
++  );
+ }
+diff --git a/src/app/layout.tsx b/src/app/layout.tsx
+index 3117481..320009d 100644
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -31,7 +31,7 @@ export const metadata: Metadata = {
+     template: "%s | Old School Business Development",
+   },
+   description:
+-    "Old School business values. Modern execution. Real opportunities. Business development & consulting, the Old School Academy & R.E.A.C.H. programme, active operating subsidiaries (Old S Green, HOP n Drop, GCWR), IT solutions, and flexible SME funding in Cape Town.",
++    "Old School business values. Modern execution. Real opportunities. Business development & consulting, the Old School Academy & R.E.A.C.H. programme, active operating subsidiaries (Old School Greenery, Hop & Drop, GCWR), IT solutions, and flexible SME funding in Cape Town.",
+   keywords: [
+     "Old School Business Development",
+     "Business Dev Academy Cape Town",
+@@ -53,8 +53,8 @@ export const metadata: Metadata = {
+       "An interconnected Cape Town business-development ecosystem spanning SME consulting, practical skills training, operating subsidiaries, IT solutions, and funding introductions.",
+     images: [
+       {
+-        url: "/images/greenery-team.jpg",
+-        alt: "Old School Business Development — Building businesses. Developing people.",
++        url: "/logos/main-logo.png",
++        alt: "Old School — A business development company",
+       },
+     ],
+   },
+@@ -70,7 +70,7 @@ const jsonLd = {
+       alternateName: "Old Business Dev Academy & R.E.A.C.H. Programme",
+       url: SITE_CONFIG.url,
+       description:
+-        "Practical business, trade, agriculture, logistics, cleaning operations, and IT training for local youth from Grade 10 upwards with paid on-the-job placement.",
++        "Practical skills development and learning pathways through the Old School Academy and R.E.A.C.H. programme.",
+       telephone: "+27825958175",
+       email: SITE_CONFIG.contact.email,
+       founder: {
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 78e835a..0983b0f 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -7,7 +7,7 @@ export const metadata: Metadata = {
+       "Old School Business Development | Building Businesses. Developing People.",
+   },
+   description:
+-    "Old School Business Development connects SME advisory, practical youth skills training through the Academy and R.E.A.C.H., active local subsidiaries (Old S Green, HOP n Drop, GCWR), IT solutions, and business funding introductions in Cape Town.",
++    "Old School Business Development helps Cape Town entrepreneurs grow through practical business support, local services and the R.E.A.C.H. community development programme.",
+   alternates: {
+     canonical: "/",
+   },
+diff --git a/src/app/reach/page.tsx b/src/app/reach/page.tsx
+index 0fab188..e92c518 100644
+--- a/src/app/reach/page.tsx
++++ b/src/app/reach/page.tsx
+@@ -4,7 +4,7 @@ import { ReachJourneyClient } from "@/components/sections/ReachJourneyClient";
+ export const metadata: Metadata = {
+   title: "R.E.A.C.H. Programme — Recruit, Equip, Activate, Create, Hand Back",
+   description:
+-    "Explore the R.E.A.C.H. journey by Old School Business Development: recruiting local Cape Town talent from Grade 10+, equipping them with practical skills, activating them in real subsidiaries, creating sustainable earning, and handing value back.",
++    "Explore Old School’s R.E.A.C.H. community development model: recruit locally, equip with skills, activate through real work, create sustainable earning and hand value back.",
+   alternates: {
+     canonical: "/reach",
+   },
+diff --git a/src/app/sitemap.ts b/src/app/sitemap.ts
+index c14a5b5..b24e8e7 100644
+--- a/src/app/sitemap.ts
++++ b/src/app/sitemap.ts
+@@ -4,6 +4,8 @@ import { SITE_CONFIG } from "@/data/site-config";
+ export default function sitemap(): MetadataRoute.Sitemap {
+   const routes = [
+     "",
++    "/about",
++    "/business-development",
+     "/academy",
+     "/reach",
+     "/subsidiaries",
+diff --git a/src/app/subsidiaries/page.tsx b/src/app/subsidiaries/page.tsx
+index 3117633..c630f21 100644
+--- a/src/app/subsidiaries/page.tsx
++++ b/src/app/subsidiaries/page.tsx
+@@ -4,9 +4,9 @@ import { SubsidiariesLandingClient } from "@/components/sections/SubsidiariesLan
+ import { resolveSubsidiaryPillar } from "@/lib/validation";
+ 
+ export const metadata: Metadata = {
+-  title: "Services & Operating Divisions | Old S Green, HOP n Drop & GCWR",
++  title: "Local Services | Old School Greenery, Hop & Drop & GCWR",
+   description:
+-    "Dependable Cape Town teams for garden & home maintenance (Old S Green), commercial & residential moving (HOP n Drop), and garage cleaning & waste recycling (GCWR) — supporting R.E.A.C.H. youth training on every job.",
++    "Explore three Old School service brands in Cape Town: Greenery & Maintenance, Hop & Drop moving services, and GCWR garage cleaning and waste recycling.",
+   alternates: {
+     canonical: "/subsidiaries",
+   },
+diff --git a/src/components/layout/Header.tsx b/src/components/layout/Header.tsx
+index ea2d542..22843b8 100644
+--- a/src/components/layout/Header.tsx
++++ b/src/components/layout/Header.tsx
+@@ -32,15 +32,15 @@ const MOBILE_PATHWAYS = [
+   },
+   {
+     label: "Service Clients",
+-    detail: "Old S Green · HOP n Drop · GCWR",
++    detail: "Greenery · Hop & Drop · GCWR",
+     href: "/subsidiaries",
+     accent: "#006747",
+     icon: Wrench,
+   },
+   {
+-    label: "Partners & Funders",
+-    detail: "IT Solutions · SME Funding · CSI",
+-    href: "/it-partnerships",
++    label: "Business Owners & Partners",
++    detail: "Strategy · Sales · IT · Funding",
++    href: "/business-development",
+     accent: "#653819",
+     icon: Briefcase,
+   },
+@@ -75,6 +75,7 @@ export function Header() {
+     if (href === "/subsidiaries" && pathname.startsWith("/services/")) {
+       return true;
+     }
++    if (href === "/business-development" && pathname === "/it-partnerships") return true;
+     if (href === "/academy" && pathname.startsWith("/courses")) {
+       return true;
+     }
+@@ -126,7 +127,7 @@ export function Header() {
+         {/* Desktop Primary Navigation — crisp modern floating pill rail */}
+         <nav
+           aria-label="Primary Navigation"
+-          className="hidden items-center gap-0.5 rounded-full border border-[#653819]/12 bg-white/80 p-1.5 shadow-[0_2px_12px_-6px_rgba(44,24,11,0.12)] backdrop-blur-md lg:flex"
++          className="hidden items-center gap-0.5 rounded-full border border-[#653819]/12 bg-white/80 p-1.5 shadow-[0_2px_12px_-6px_rgba(44,24,11,0.12)] backdrop-blur-md xl:flex"
+         >
+           {SITE_CONFIG.navLinks.map((item) => {
+             const active = isNavItemActive(item.href);
+@@ -135,7 +136,7 @@ export function Header() {
+                 key={item.href}
+                 href={item.href}
+                 aria-current={active ? "page" : undefined}
+-                className={`relative inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-semibold tracking-tight transition-colors xl:px-3.5 xl:text-sm ${
++                className={`relative inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-semibold tracking-tight transition-colors 2xl:px-3.5 2xl:text-sm ${
+                   active
+                     ? "text-white"
+                     : "text-[#1C1E21] hover:text-[#C43B00]"
+@@ -177,7 +178,7 @@ export function Header() {
+             aria-expanded={mobileOpen}
+             aria-controls="mobile-nav-drawer"
+             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#653819]/20 bg-white text-[#1C1E21] shadow-xs transition-colors hover:border-[#C43B00] hover:text-[#C43B00] lg:hidden cursor-pointer"
++            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#653819]/20 bg-white text-[#1C1E21] shadow-xs transition-colors hover:border-[#C43B00] hover:text-[#C43B00] xl:hidden cursor-pointer"
+           >
+             {mobileOpen ? (
+               <X className="h-5 w-5" strokeWidth={2} />
+@@ -201,7 +202,7 @@ export function Header() {
+               exit={{ opacity: 0 }}
+               transition={{ duration: 0.2 }}
+               onClick={() => setMobileOpen(false)}
+-              className="fixed inset-0 top-20 z-40 bg-[#2C180B]/55 backdrop-blur-xs lg:hidden"
++              className="fixed inset-0 top-20 z-40 bg-[#2C180B]/55 backdrop-blur-xs xl:hidden"
+               aria-hidden="true"
+             />
+             <motion.div
+@@ -210,7 +211,7 @@ export function Header() {
+               animate={{ opacity: 1, y: 0 }}
+               exit={{ opacity: 0, y: -12 }}
+               transition={SPRING_PHYSICS}
+-              className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto border-b border-[#E2DDD5] bg-[#F7F3EC] px-4 pt-5 pb-7 shadow-2xl lg:hidden"
++              className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto border-b border-[#E2DDD5] bg-[#F7F3EC] px-4 pt-5 pb-7 shadow-2xl xl:hidden"
+             >
+               {/* Direct Audience Pathways */}
+               <div>
+diff --git a/src/components/sections/ContactHubClient.tsx b/src/components/sections/ContactHubClient.tsx
+index 8e6a4fa..1c1de8d 100644
+--- a/src/components/sections/ContactHubClient.tsx
++++ b/src/components/sections/ContactHubClient.tsx
+@@ -63,7 +63,7 @@ const DIRECT_CHANNELS = [
+ const SPECIALISED_PATHWAYS = [
+   {
+     title: "Book an Operating Crew",
+-    subtitle: "Old S Green · HOP n Drop · GCWR",
++    subtitle: "Greenery · Hop & Drop · GCWR",
+     description:
+       "Need garden maintenance, commercial moving, garage clearing, or waste recycling? Jump straight to our interactive scope builder and quote form.",
+     href: "/subsidiaries#quote",
+@@ -323,7 +323,7 @@ export function ContactHubClient() {
+                     <Mail className="h-4 w-4 shrink-0 text-[#FFB88C]" />
+                     <div className="min-w-0">
+                       <span className="block truncate font-medium">{SITE_CONFIG.contact.hopDropEmail}</span>
+-                      <span className="block text-[11px] text-[#F8F5F0]/65">HOP n Drop Logistics dispatch</span>
++                      <span className="block text-[11px] text-[#F8F5F0]/65">Hop & Drop logistics dispatch</span>
+                     </div>
+                   </a>
+                 </div>
+diff --git a/src/components/sections/HomeShowcaseClient.tsx b/src/components/sections/HomeShowcaseClient.tsx
+index 7229454..10eeb52 100644
+--- a/src/components/sections/HomeShowcaseClient.tsx
++++ b/src/components/sections/HomeShowcaseClient.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import React, { useState } from "react";
+-import Image from "next/image";
++import { BrandLogo } from "@/components/ui/BrandLogo";
+ import Link from "next/link";
+ import { ArrowRight, Mail, MessageCircle, Phone } from "lucide-react";
+ import { SITE_CONFIG } from "@/data/site-config";
+@@ -14,8 +14,8 @@ const PRIMARY_ROUTES = [
+     href: "/subsidiaries#quote",
+   },
+   {
+-    label: "Explore business support & funding",
+-    href: "/it-partnerships",
++    label: "Grow your business",
++    href: "/business-development",
+   },
+   {
+     label: "Find your training path",
+@@ -31,48 +31,47 @@ const ECOSYSTEM_PILLARS = [
+   {
+     number: "01",
+     eyebrow: "Business Development",
+-    title: "Advisory, IT Systems & Funding Introductions",
+-    who: "For South African SMEs, founders & corporate CSI partners",
++    title: "Practical Business Development",
++    who: "For entrepreneurs and small businesses",
+     summary:
+-      "Hands-on commercial strategy, practical cloud & CRM workflows, and transparent introductions to third-party business lending partners.",
++      "Business analysis, sales strategy and client relationships, with IT and funding introductions as complementary support.",
+     links: [
+-      { label: "Explore Business Support", href: "/it-partnerships" },
+-      { label: "Sponsor R.E.A.C.H. learners", href: "/it-partnerships#models" },
++      { label: "Business Development", href: "/business-development" },
++      { label: "IT & Funding", href: "/it-partnerships" },
+     ],
+     accent: "#653819",
+   },
+   {
+     number: "02",
+     eyebrow: "Commercial Operations",
+-    title: "Four Supervised Cape Town Service Crews",
++    title: "Three Local Service Brands",
+     who: "For homeowners, residential estates, landlords & businesses",
+     summary:
+-      "Dependable local crews delivering garden & home maintenance, insured moves, garage clear-outs, and responsible waste & eWaste recycling.",
++      "Garden and home maintenance, moving and delivery, garage clear-outs and waste recycling.",
+     links: [
+-      { label: "Old S Green", href: "/services/old-s-green" },
+-      { label: "HOP n Drop", href: "/services/hop-n-drop" },
+-      { label: "Garage Cleaning (GCWR)", href: "/services/gcwr" },
+-      { label: "Waste & Recycling", href: "/services/waste-recycling" },
++      { label: "Old School Greenery", href: "/services/old-s-green" },
++      { label: "Hop & Drop", href: "/services/hop-n-drop" },
++      { label: "GCWR · Garage Cleaning", href: "/services/gcwr" },
++      { label: "GCWR · Waste & Recycling", href: "/services/waste-recycling" },
+     ],
+     accent: "#006747",
+   },
+   {
+     number: "03",
+-    eyebrow: "Youth Development",
++    eyebrow: "Community Development",
+     title: "Old School Academy & R.E.A.C.H. Programme",
+-    who: "For local youth from Grade 10 upwards & parents",
++    who: "For local communities, prospective learners and parents",
+     summary:
+-      "Structured practical business, trade, logistics, cleaning, and IT training paired with supervised real-world exposure inside our operating crews.",
++      "R.E.A.C.H. aims to create local opportunities through practical skills and real work. The Academy focuses on learning pathways.",
+     links: [
+-      { label: "Apply to the Academy", href: "/academy#apply" },
+-      { label: "Browse training modules", href: "/courses" },
++      { label: "Explore R.E.A.C.H.", href: "/reach" },
++      { label: "Explore the Academy", href: "/academy" },
+     ],
+     accent: "#A63100",
+   },
+ ] as const;
+ 
+ const FEATURED_QUOTE = TESTIMONIALS[1]; // Jean Beaumont, Essence Hair and Beauty
+-const HERO_PHOTO = SITE_CONFIG.homeHeroPhoto;
+ const LINK_FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#006747]";
+ 
+ export function HomeShowcaseClient() {
+@@ -98,48 +97,22 @@ export function HomeShowcaseClient() {
+ 
+   return (
+     <div className="bg-[#F7F3EC] text-[#1C1E21]">
+-      <section
+-        aria-labelledby="home-hero-heading"
+-        className="relative isolate flex min-h-108 items-end overflow-hidden bg-[#102D25] text-white sm:min-h-112 lg:min-h-124 xl:min-h-144"
+-      >
+-        {HERO_PHOTO && (
+-          <>
+-            <Image
+-              src={HERO_PHOTO.src}
+-              alt={HERO_PHOTO.alt}
+-              fill
+-              priority
+-              sizes="(max-width: 639px) 640px, 100vw"
+-              style={{
+-                "--hero-mobile-position": HERO_PHOTO.mobilePosition,
+-                "--hero-desktop-position": HERO_PHOTO.desktopPosition,
+-              } as React.CSSProperties}
+-              className="origin-bottom-right scale-[1.22] object-cover object-(--hero-mobile-position) sm:scale-100 lg:object-(--hero-desktop-position)"
+-            />
+-            <div
+-              aria-hidden="true"
+-              className="absolute inset-0 bg-[linear-gradient(0deg,#0A221B_0%,#0A221BF5_15%,#0A221BB8_40%,#0A221B33_66%,transparent_86%)] lg:bg-[linear-gradient(90deg,#0A221BED_0%,#0A221BE0_29%,#0A221BA6_45%,#0A221B26_68%,transparent_84%),linear-gradient(0deg,#0A221B63_0%,transparent_46%)]"
+-            />
+-          </>
+-        )}
+-        <div className="relative mx-auto w-full max-w-6xl px-5 pt-12 pb-7 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
+-          <p className="flex items-center gap-3 text-xs font-bold uppercase">
+-            <span aria-hidden="true" className="h-0.5 w-7 bg-[#FF9669]" />
+-            Old School Business Development
+-          </p>
+-          <h1
+-            id="home-hero-heading"
+-            className="mt-4 max-w-3xl font-display text-[2.15rem] leading-[1.04] font-extrabold sm:text-5xl lg:text-[3.75rem] xl:text-[4.25rem]"
+-          >
+-            Building businesses.{" "}
+-            <span className="block font-semibold text-[#FFE9DC] italic">
+-              Developing people.
+-            </span>
+-          </h1>
+-          <p className="mt-5 max-w-[32rem] text-base leading-relaxed sm:text-lg">
+-            A connected Cape Town ecosystem uniting SME business support, four
+-            supervised service crews, and practical youth skills training.
+-          </p>
++      <section aria-labelledby="home-hero-heading" className="paper-grain relative border-b border-[#653819]/20 bg-[#F7F3EC]">
++        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:px-8 lg:py-20">
++          <div>
++            <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.12em] text-[#653819]"><span aria-hidden="true" className="h-0.5 w-7 bg-[#FE5000]" />Cape Town · Old School Business Development</p>
++            <h1 id="home-hero-heading" className="mt-5 font-display text-[2.65rem] font-extrabold leading-[1.04] text-[#1C1E21] sm:text-5xl lg:text-[3.75rem]">Building businesses. <span className="block font-semibold italic text-[#653819]">Developing people.</span></h1>
++            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#4B5563] sm:text-lg">We help entrepreneurs grow, deliver practical local services and create opportunities for people in our communities. Traditional values with modern creative thinking.</p>
++            <div className="mt-7 flex flex-wrap gap-3">
++              <Link href="/business-development" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#006747] px-6 py-3 text-sm font-bold text-white hover:bg-[#005238]">Grow your business <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
++              <Link href="/subsidiaries" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#653819]/40 px-6 py-3 text-sm font-bold text-[#653819] hover:bg-white">Explore local services</Link>
++            </div>
++          </div>
++          <div className="relative overflow-hidden rounded-3xl border border-[#653819]/20 bg-[#2C180B] p-5 text-[#F7F3EC] shadow-lg sm:p-8">
++            <div className="rounded-2xl border border-[#E2DDD5] bg-[#FFFCF7] px-6 py-7 text-center sm:px-10 sm:py-10"><BrandLogo variant="main" priority className="mx-auto max-w-full" imgClassName="h-auto max-h-52 w-auto" /></div>
++            <p className="mt-6 text-center font-display text-xl italic leading-relaxed">Good old-fashioned values.<br />A modern way of doing business.</p>
++            <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 border-t border-white/20 pt-5 text-xs font-bold tracking-wide text-[#FFB085]"><span>Honesty</span><span>Hard work</span><span>Integrity</span></div>
++          </div>
+         </div>
+       </section>
+ 
+@@ -183,18 +156,16 @@ export function HomeShowcaseClient() {
+         <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-14 lg:px-8">
+           <div className="max-w-2xl">
+             <p className="text-xs font-bold tracking-[0.15em] text-[#653819] uppercase">
+-              One Connected Ecosystem
++              One Shared Purpose
+             </p>
+             <h2
+               id="home-ecosystem-overview-heading"
+               className="mt-2 font-display text-2xl leading-tight font-extrabold text-[#1C1E21] sm:text-3xl"
+             >
+-              Three interconnected divisions working under one roof.
++              Three ways we help businesses and people.
+             </h2>
+             <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563] sm:text-base">
+-              Commercial services fund and host live workplace training, while
+-              business advisory and corporate partnerships help local enterprises
+-              and Cape Town youth grow together.
++              Business development, local services and community empowerment share the same commitment to honest work and lasting progress.
+             </p>
+           </div>
+ 
+@@ -243,6 +214,13 @@ export function HomeShowcaseClient() {
+         </div>
+       </section>
+ 
++      <section aria-labelledby="home-founder-heading" className="border-b border-[#653819]/15 bg-[#F7F3EC]">
++        <div className="mx-auto grid max-w-6xl gap-6 px-5 py-12 sm:px-6 lg:grid-cols-[1fr_1.5fr] lg:items-center lg:px-8">
++          <div className="rounded-2xl bg-[#2C180B] p-6 text-[#F7F3EC]"><p className="text-xs font-bold uppercase tracking-widest text-[#FFB085]">Meet the founder</p><p className="mt-4 font-display text-3xl font-bold">{SITE_CONFIG.contact.founderName}</p><p className="mt-2 text-sm">{SITE_CONFIG.contact.founderTitle}</p></div>
++          <div><h2 id="home-founder-heading" className="font-display text-3xl font-bold text-[#653819]">Good business begins with people.</h2><p className="mt-3 leading-relaxed text-[#4B5563]">Old School believes that honesty, hard work and integrity are the foundations of lasting business relationships. Get to know the values behind our work.</p><Link href="/about" className={`mt-3 inline-flex min-h-11 items-center gap-2 font-bold text-[#006747] underline underline-offset-4 ${LINK_FOCUS}`}>Discover our story <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></div>
++        </div>
++      </section>
++
+       <section
+         aria-labelledby="home-proof-heading"
+         className="border-b border-[#653819]/15 bg-[#FFFCF7]"
+@@ -289,12 +267,12 @@ export function HomeShowcaseClient() {
+               id="home-connection-heading"
+               className="max-w-xl font-display text-2xl leading-tight font-extrabold text-[#102D25] sm:text-4xl"
+             >
+-              Young people learn on real jobs
++              Skills for real opportunities
+             </h2>
+           </div>
+           <div className="max-w-md">
+             <p className="text-base leading-relaxed text-[#374151]">
+-              Through R.E.A.C.H., learners gain supervised work experience alongside local crews.
++              R.E.A.C.H. aims to recruit locally, equip people with skills and connect learning with real work and sustainable earning.
+             </p>
+             <Link
+               href="/reach"
+@@ -360,7 +338,7 @@ export function HomeShowcaseClient() {
+                       className="min-h-11 w-full rounded-lg border border-[#D4CCC0] bg-white px-3.5 py-2.5 text-sm text-[#1C1E21] focus:border-[#C43B00] focus:outline-none focus:ring-2 focus:ring-[#C43B00]/20"
+                     >
+                       <option value="General enquiry">General enquiry</option>
+-                      <option value="Book a local crew (Old S Green / HOP n Drop / GCWR)">Book a local crew (Old S Green / HOP n Drop / GCWR)</option>
++                      <option value="Book a local service (Greenery / Hop & Drop / GCWR)">Book a local service (Greenery / Hop & Drop / GCWR)</option>
+                       <option value="Business support, IT or funding">Business support, IT or funding</option>
+                       <option value="Train with Old School Academy">Train with Old School Academy</option>
+                       <option value="Sponsor learner training">Sponsor learner training</option>
+diff --git a/src/components/sections/ReachJourneyClient.tsx b/src/components/sections/ReachJourneyClient.tsx
+index 044aa2c..cecc31d 100644
+--- a/src/components/sections/ReachJourneyClient.tsx
++++ b/src/components/sections/ReachJourneyClient.tsx
+@@ -133,6 +133,13 @@ export function ReachJourneyClient() {
+           </div>
+         </div>
+       </section>
++      <section aria-labelledby="reach-purpose-heading" className="border-b border-[#653819]/15 bg-[#F7F3EC]">
++        <div className="mx-auto grid max-w-6xl gap-6 px-5 py-12 sm:px-6 lg:grid-cols-2 lg:px-8">
++          <div><h2 id="reach-purpose-heading" className="font-display text-3xl font-bold text-[#653819]">Community development, through real opportunity.</h2><p className="mt-4 leading-relaxed text-[#4B5563]">R.E.A.C.H. is Old School’s broader social development programme. Its aim is to recruit locally, build practical skills, connect people with work and create sustainable earning opportunities, especially for unemployed and under-skilled people.</p></div>
++          <div className="rounded-xl border border-[#E2DDD5] bg-white p-6"><h3 className="font-display text-xl font-bold">Looking for a learning pathway?</h3><p className="mt-3 text-sm leading-relaxed text-[#4B5563]">The Academy is the learner-focused part of this approach. Enquire about eligibility, available training and placement arrangements before applying.</p><Link href="/academy" className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-[#006747] underline underline-offset-4">Explore the Academy <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></div>
++        </div>
++      </section>
++
+ 
+       {/* FLUID SCROLL-DRIVEN LETTER-BY-LETTER STORY */}
+       <ReachAcronymStorySection />
+diff --git a/src/components/sections/SubsidiariesLandingClient.tsx b/src/components/sections/SubsidiariesLandingClient.tsx
+index fcb6dfb..ccf1556 100644
+--- a/src/components/sections/SubsidiariesLandingClient.tsx
++++ b/src/components/sections/SubsidiariesLandingClient.tsx
+@@ -22,7 +22,7 @@ import {
+   X,
+ } from "lucide-react";
+ import { trackEvent } from "@/lib/analytics";
+-import { SUBSIDIARIES, type SubsidiaryId } from "@/data/subsidiaries";
++import { SERVICE_BRANDS, SUBSIDIARIES, type SubsidiaryId } from "@/data/subsidiaries";
+ import { SITE_CONFIG } from "@/data/site-config";
+ import { BrandLogo } from "@/components/ui/BrandLogo";
+ import { ServiceQuoteForm } from "@/components/forms/IntakeForms";
+@@ -316,7 +316,7 @@ export function SubsidiariesLandingClient({
+               className="inline-flex items-center gap-2.5 text-xs font-bold tracking-[0.16em] text-[#FFB085] uppercase"
+             >
+               <span aria-hidden="true" className="h-[2px] w-7 bg-[#FE5000]" />
+-              <span>Cape Town Operating Divisions</span>
++              <span>Cape Town Local Services</span>
+             </motion.p>
+ 
+             <h1
+@@ -326,7 +326,7 @@ export function SubsidiariesLandingClient({
+               <MaskedTextLines
+                 delayStart={0.08}
+                 lines={[
+-                  <span key="s1">Four local crews.</span>,
++                  <span key="s1">Three service brands.</span>,
+                   <span key="s2" className="text-[#FF8A4C]">
+                     One Old School standard.
+                   </span>,
+@@ -340,9 +340,7 @@ export function SubsidiariesLandingClient({
+               transition={{ duration: 0.6, delay: 0.24, ease: EDITORIAL_EASE }}
+               className="mt-4 max-w-xl text-base leading-relaxed text-[#F7F3EC]/90 sm:text-lg"
+             >
+-              Choose a service division below for gardens &amp; home maintenance,
+-              insured moves, garage clear-outs, or responsible waste &amp;
+-              eWaste recycling across Cape Town and the Western Cape.
++              Choose garden and home maintenance, moving and delivery, or GCWR garage cleaning and waste recycling across Cape Town and the Western Cape.
+             </motion.p>
+ 
+             <motion.div
+@@ -392,48 +390,52 @@ export function SubsidiariesLandingClient({
+         className="border-b border-[#E2DDD5] bg-white"
+       >
+         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+-          <div
+-            role="group"
+-            aria-label="Old School Operating Divisions"
+-            className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
+-          >
+-            {SUBSIDIARIES.map((sub) => {
+-              const subMeta = DIVISION_META[sub.id];
+-              const Icon = subMeta.icon;
+-              const isActive = sub.id === activePillar;
+-              return (
+-                <button
+-                  key={sub.id}
+-                  type="button"
+-                  aria-pressed={isActive}
+-                  onClick={() => selectDivision(sub.id, "services_tab_bar")}
+-                  className={`group flex items-center gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-all duration-200 cursor-pointer ${
+-                    isActive
+-                      ? "bg-[#2C180B] text-white border-[#2C180B] shadow-md"
+-                      : "border-[#E2DDD5] bg-[#F7F3EC]/65 text-[#1C1E21] hover:border-[#653819]/45 hover:bg-white"
+-                  }`}
+-                >
+-                  <span
+-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white transition-transform duration-200 group-hover:scale-105"
+-                    style={{ backgroundColor: subMeta.accent }}
+-                  >
+-                    <Icon className="h-5 w-5" strokeWidth={2} />
+-                  </span>
+-                  <div className="min-w-0 flex-1">
+-                    <span className="block truncate font-display text-base font-bold">
+-                      {sub.shortName}
+-                    </span>
+-                    <span
+-                      className={`block truncate text-xs ${
+-                        isActive ? "text-[#F7F3EC]/75" : "text-[#4B5563]"
+-                      }`}
+-                    >
+-                      {sub.badgeText}
+-                    </span>
+-                  </div>
+-                </button>
+-              );
+-            })}
++          <p className="mb-4 text-sm font-semibold text-[#653819]">Choose one of our three service brands. GCWR has two service categories.</p>
++          <div className="grid gap-4 lg:grid-cols-3">
++            {SERVICE_BRANDS.map((brand) => (
++              <div key={brand.name} role="group" aria-label={brand.name} className="rounded-2xl border border-[#E2DDD5] bg-[#FFFCF7] p-3">
++                <h2 className="mb-3 px-1 text-sm font-bold text-[#653819]">{brand.name}</h2>
++                <div className="grid gap-2">
++                  {SUBSIDIARIES.filter((sub) => brand.ids.some((id) => id === sub.id)).map((sub) => {
++                    const subMeta = DIVISION_META[sub.id];
++                    const Icon = subMeta.icon;
++                    const isActive = sub.id === activePillar;
++                    return (
++                      <button
++                        key={sub.id}
++                        type="button"
++                        aria-pressed={isActive}
++                        onClick={() => selectDivision(sub.id, "services_tab_bar")}
++                        className={`group flex w-full items-center gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-all duration-200 cursor-pointer ${
++                          isActive
++                            ? "bg-[#2C180B] text-white border-[#2C180B] shadow-md"
++                            : "border-[#E2DDD5] bg-[#F7F3EC]/65 text-[#1C1E21] hover:border-[#653819]/45 hover:bg-white"
++                        }`}
++                      >
++                        <span
++                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white transition-transform duration-200 group-hover:scale-105"
++                          style={{ backgroundColor: subMeta.accent }}
++                        >
++                          <Icon className="h-5 w-5" strokeWidth={2} />
++                        </span>
++                        <div className="min-w-0 flex-1">
++                          <span className="block font-display text-base font-bold">
++                            {sub.shortName}
++                          </span>
++                          <span
++                            className={`block text-xs ${
++                              isActive ? "text-[#F7F3EC]/75" : "text-[#4B5563]"
++                            }`}
++                          >
++                            {sub.badgeText}
++                          </span>
++                        </div>
++                      </button>
++                    );
++                  })}
++                </div>
++              </div>
++            ))}
+           </div>
+         </div>
+       </section>
+@@ -792,12 +794,10 @@ export function SubsidiariesLandingClient({
+                     <HeartHandshake className="h-5 w-5" strokeWidth={1.8} />
+                   </span>
+                   <h2 className="mt-4 font-display text-2xl font-bold text-white">
+-                    Every Booking Supports R.E.A.C.H.
++                    Local Work. Community Opportunity.
+                   </h2>
+                   <p className="mt-2 text-sm leading-relaxed text-[#E6F2EE]/90">
+-                    Hiring an Old School division gives you dependable local
+-                    execution while directly creating supervised on-the-job
+-                    training experience for Cape Town youth.
++                    Our local services support the aims of R.E.A.C.H.: practical skills, community opportunity and sustainable earning.
+                   </p>
+                 </div>
+                 <div className="mt-4">
+diff --git a/src/data/brand-story.ts b/src/data/brand-story.ts
+new file mode 100644
+index 0000000..e2b087c
+--- /dev/null
++++ b/src/data/brand-story.ts
+@@ -0,0 +1,18 @@
++// Based on the Old School Brand Strategy (1 October 2022), pp. 3–12.
++// Confirm current service scope with the owner before publishing.
++export const BUSINESS_OFFERINGS = [
++  { title: "Business analysis & strategy", description: "Understand where your business stands, identify obstacles and put a practical growth plan in place." },
++  { title: "Planning & goal setting", description: "Turn ideas into clear priorities, achievable goals and a plan you can follow." },
++  { title: "Sales development", description: "Discuss sales strategy, sales training and consulting to build a more consistent approach to winning work." },
++  { title: "Client relationships", description: "Strengthen the way you communicate with customers, follow up and build lasting relationships." },
++  { title: "Branding & marketing", description: "Explore clearer positioning, awareness and ways to reach the right customers." },
++  { title: "Business resources", description: "Discuss the tools, financial resources and specialist support your business may need." },
++] as const;
++
++export const BRAND_VALUES = [
++  { title: "Integrity", description: "Be truthful and do business honestly." },
++  { title: "Competence", description: "Take pride in professional, dependable work." },
++  { title: "Care", description: "Treat people with sincerity and respect." },
++  { title: "Approachability", description: "Be friendly, helpful and easy to talk to." },
++  { title: "Spirit", description: "Meet challenges with energy and creative thinking." },
++] as const;
+diff --git a/src/data/ecosystem.ts b/src/data/ecosystem.ts
+index a503e89..5c7a491 100644
+--- a/src/data/ecosystem.ts
++++ b/src/data/ecosystem.ts
+@@ -45,7 +45,7 @@ export const ECOSYSTEM_ITEMS: EcosystemItem[] = [
+     problemSolved:
+       "Bridges the gap between a working business idea and consistent sales, structured operations, and dependable follow-through.",
+     nextActionLabel: "Discuss Business Strategy",
+-    nextActionHref: "/it-partnerships",
++    nextActionHref: "/business-development",
+     secondaryLabel: "See Client Endorsements",
+     secondaryHref: "/experience",
+     image: "/images/hopndrop-office.jpg",
+@@ -108,7 +108,7 @@ export const ECOSYSTEM_ITEMS: EcosystemItem[] = [
+     highlights: [
+       "Lawn care, tree felling, pruning & water-wise irrigation",
+       "Interior/exterior painting, gutters, carports & aluminium fittings",
+-      "Every booking creates live field training for R.E.A.C.H. learners",
++      "Supports the aims of R.E.A.C.H.",
+     ],
+   },
+   {
+@@ -223,7 +223,7 @@ export const HERO_EXPLORER_CARDS = [
+     label: "Business Development",
+     eyebrow: "01 · Advisory",
+     summary: "Commercial strategy, sales structure & hands-on SME consulting.",
+-    href: "/it-partnerships",
++    href: "/business-development",
+     accent: "#653819",
+     surface: "#F5EFEA",
+     image: "/images/hopndrop-office.jpg",
+diff --git a/src/data/reach.ts b/src/data/reach.ts
+index a5e5ed9..167f50b 100644
+--- a/src/data/reach.ts
++++ b/src/data/reach.ts
+@@ -18,14 +18,14 @@ export const REACH_STEPS: ReachStep[] = [
+     title: "Recruit Locally",
+     shortTitle: "Recruit Locally",
+     summary:
+-      "Opening real starting doors for driven Cape Town youth from Grade 10 upwards, right in the neighbourhoods we serve.",
++      "Opening opportunities for local people, especially unemployed and under-skilled community members.",
+     body:
+       "Opportunity should not require a university degree, an expensive commute, or a polished CV just to get started. We recruit directly from local communities, focusing on character, reliability, and willingness to learn.",
+     details: [
+-      "Open to motivated learners from Grade 10, Grade 11, Matric, and post-school youth",
+-      "Simple onboarding via online application or WhatsApp with zero red tape",
+-      "Parent or guardian involvement and verified consent for applicants under 18",
+-      "Priority given to unemployed or under-skilled local youth ready to show up",
++      "Prospective Academy learners can enquire about entry requirements",
++      "Enquire through our online forms or WhatsApp",
++      "Parent or guardian involvement and consent required for minor applicants",
++      "Priority given to unemployed or under-skilled local people",
+     ],
+     impactLine: "Opportunity starts right where people live.",
+     accent: "brown",
+@@ -41,7 +41,7 @@ export const REACH_STEPS: ReachStep[] = [
+       "Inside the Old School Business Development Academy, learners build transferable skills across five practical tracks: Business Development, Agriculture & Home Maintenance, Logistics & Moving, Cleaning & Recycling Operations, and IT Basics.",
+     details: [
+       "Work-readiness foundations: punctuality, integrity, safety, and clear client communication",
+-      "Practical modules spanning 2 to 4 weeks across workshops and digital check-ins",
++      "Discuss available practical training modules and schedules with the Academy",
+       "Commercial fundamentals including job scoping, quoting discipline, and admin trackers",
+       "Guided by experienced mentors who hold learners to genuine workplace standards",
+     ],
+@@ -55,11 +55,11 @@ export const REACH_STEPS: ReachStep[] = [
+     title: "Activate through Real Work",
+     shortTitle: "Activate Work",
+     summary:
+-      "Moving directly from training into supervised real-world experience inside Old School's active Cape Town operating crews.",
++      "Connecting practical learning with real work and appropriate supervision.",
+     body:
+-      "Because Old School runs live operating divisions, learners do not wait around for hypothetical internships. Eligible learners step onto real client sites alongside seasoned supervisors inside Old S Green, HOP n Drop, Old School GCWR, and SME IT teams.",
++      "The aim is to connect skills development with real work through Old School Greenery, Hop & Drop, GCWR and business support. Availability, eligibility and supervision need to be agreed before any placement.",
+     details: [
+-      "Hands-on field exposure across garden & property maintenance, insured moves, and site clearing",
++      "Potential field experience across garden maintenance, moving and site clearing",
+       "Real client expectations, deadlines, safety checklists, and clean job handovers",
+       "Active field supervision with direct feedback on workmanship and reliability",
+       "Placements aligned with attendance, assessment readiness, and active project schedules",
+@@ -77,9 +77,9 @@ export const REACH_STEPS: ReachStep[] = [
+     body:
+       "Lasting dignity comes from earning fairly for valuable work rather than one-off charity. As learners demonstrate consistency on live projects, practical capability opens doors to repeat contract work, senior crew roles, or independent micro-enterprises.",
+     details: [
+-      "Transparent compensation tied directly to real work completed on site",
++      "Discuss earning opportunities and compensation arrangements before starting work",
+       "Practical track record and verifiable workplace references for future employers",
+-      "Clear growth progression from trainee operator to team lead or specialist",
++      "Potential progression towards specialist or team leadership roles",
+       "Commercial grounding for graduates who go on to run their own local businesses",
+     ],
+     impactLine: "Dignity and income that strengthens whole households.",
+@@ -93,11 +93,11 @@ export const REACH_STEPS: ReachStep[] = [
+     summary:
+       "Strengthening local neighbourhoods through dependable services, peer mentorship, and recycled community opportunity.",
+     body:
+-      "The journey does not end with one paycheck. Graduates who grow through Old School step up as field mentors and crew leaders guiding the next incoming cohort, while commercial revenue helps sustain future training intakes.",
++      "The aim is for people who develop practical skills to share what they learn, help others progress and strengthen their communities.",
+     details: [
+-      "Experienced operators mentor incoming Grade 10+ recruits on live Cape Town sites",
+-      "Stable household earnings circulate directly back into local neighbourhoods",
+-      "Every commercial service booking fuels practical training for the next wave of learners",
++      "Encourage experienced participants to mentor others",
++      "Aim to strengthen households and local neighbourhoods through sustainable earning",
++      "Commercial services aim to support practical skills development and community opportunity",
+       "Builds a lasting culture of pride, craftsmanship, and shared accountability",
+     ],
+     impactLine: "Communities strengthened sustainably from within.",
+diff --git a/src/data/site-config.ts b/src/data/site-config.ts
+index b7ee66b..2b7e366 100644
+--- a/src/data/site-config.ts
++++ b/src/data/site-config.ts
+@@ -5,12 +5,6 @@ export const SITE_CONFIG = {
+   ethos:
+     "Professional, never rigid; traditional in our dealings, never boring in our approach.",
+   url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.old-school.co.za",
+-  homeHeroPhoto: {
+-    src: "/images/greenery-team.jpg",
+-    alt: "Two people pruning a garden and doing exterior maintenance at a home",
+-    mobilePosition: "90% 50%",
+-    desktopPosition: "50% 59%",
+-  },
+   // Editable client contact config — update email/phone here to propagate site-wide
+   contact: {
+     founderName: "Charles Carstens",
+@@ -28,8 +22,9 @@ export const SITE_CONFIG = {
+   },
+   navLinks: [
+     { label: "Home", href: "/" },
++    { label: "About", href: "/about" },
+     { label: "Services", href: "/subsidiaries" },
+-    { label: "Business Support", href: "/it-partnerships" },
++    { label: "Business Development", href: "/business-development" },
+     { label: "Academy", href: "/academy" },
+     { label: "R.E.A.C.H.", href: "/reach" },
+     { label: "Our Work", href: "/experience" },
+@@ -43,15 +38,17 @@ export const SITE_CONFIG = {
+       { label: "Learner Application (Gr 10+)", href: "/academy#apply" },
+     ],
+     subsidiaries: [
+-      { label: "All Operating Divisions", href: "/subsidiaries" },
+-      { label: "Old S Green (Greenery & Home)", href: "/services/old-s-green" },
+-      { label: "HOP n Drop (Logistics & Moves)", href: "/services/hop-n-drop" },
+-      { label: "Garage Cleaning (GCWR)", href: "/services/gcwr" },
+-      { label: "Waste Cleaning & Recycling", href: "/services/waste-recycling" },
++      { label: "All Local Services", href: "/subsidiaries" },
++      { label: "Old School Greenery & Maintenance", href: "/services/old-s-green" },
++      { label: "Hop & Drop (Logistics & Moves)", href: "/services/hop-n-drop" },
++      { label: "GCWR · Garage Cleaning", href: "/services/gcwr" },
++      { label: "GCWR · Waste & Recycling", href: "/services/waste-recycling" },
+       { label: "Request a Service Quote", href: "/subsidiaries#quote" },
+     ],
+     partners: [
+-      { label: "Business Support, IT & Funding", href: "/it-partnerships" },
++      { label: "Business Development", href: "/business-development" },
++      { label: "IT & Funding", href: "/it-partnerships" },
++      { label: "About Old School", href: "/about" },
+       { label: "Our Work & Track Record", href: "/experience" },
+       { label: "RLabs & SOAR/SOAK Collaborations", href: "/experience#partners" },
+       { label: "Work With Old School", href: "/contact" },
+@@ -59,9 +56,9 @@ export const SITE_CONFIG = {
+   },
+   verifiedFacts: [
+     {
+-      figure: "04",
+-      label: "Active Operating Service Pillars",
+-      detail: "Old S Green, HOP n Drop, Garage Cleaning & Waste Recycling",
++      figure: "03",
++      label: "Commercial service brands",
++      detail: "Old School Greenery, Hop & Drop and GCWR",
+     },
+     {
+       figure: "05",
+diff --git a/src/data/subsidiaries.ts b/src/data/subsidiaries.ts
+index 5c9742d..0c64ce0 100644
+--- a/src/data/subsidiaries.ts
++++ b/src/data/subsidiaries.ts
+@@ -1,5 +1,12 @@
+ export type SubsidiaryId = "greenery" | "hopndrop" | "garage" | "waste";
+ 
++// Public brand grouping; service IDs and form values stay backwards compatible.
++export const SERVICE_BRANDS = [
++  { name: "Old School Greenery & Maintenance", ids: ["greenery"] },
++  { name: "Hop & Drop", ids: ["hopndrop"] },
++  { name: "Old School GCWR", ids: ["garage", "waste"] },
++] as const satisfies readonly { name: string; ids: readonly SubsidiaryId[] }[];
++
+ export interface SubsidiaryInfo {
+   id: SubsidiaryId;
+   name: string;
+@@ -25,13 +32,13 @@ export interface SubsidiaryInfo {
+ export const SUBSIDIARIES: SubsidiaryInfo[] = [
+   {
+     id: "greenery",
+-    name: "Old S Green (Old School Greenery & Maintenance)",
+-    shortName: "Old S Green",
++    name: "Old School Greenery & Maintenance",
++    shortName: "Old School Greenery",
+     logoVariant: "greenery",
+     tagline: "Nature's Balance, Crafted with Care",
+     oneLiner: "Agriculture, year-round garden care & full home maintenance.",
+     description:
+-      "A beautiful garden and well-kept home shouldn't be hard work. Our supervised Old S Green teams keep residential and commercial properties neat, healthy, and maintained year-round — from lawn care and tree felling to custom aluminium doors, painting, and carports.",
++      "A beautiful garden and well-kept home shouldn't be hard work. Our Old School Greenery teams keep residential and commercial properties neat, healthy, and maintained year-round — from lawn care and tree felling to custom aluminium doors, painting, and carports.",
+     accentColor: "#006747",
+     accentBg: "#E6F2EE",
+     accentBorder: "#006747",
+@@ -43,7 +50,7 @@ export const SUBSIDIARIES: SubsidiaryInfo[] = [
+           "Lawn / grass cutting & precision edging",
+           "Seasonal clean-ups, pruning & plant care",
+           "Tree felling & hedge trimming",
+-          "Irrigation, fertilization & soil maintenance",
++          "Irrigation, fertilisation & soil maintenance",
+           "Path & driveway clearing and de-weeding",
+           "Garage & yard tidying",
+         ],
+@@ -62,7 +69,7 @@ export const SUBSIDIARIES: SubsidiaryInfo[] = [
+     highlights: [
+       "Reliable recurring maintenance schedules",
+       "Trained local teams under experienced supervision",
+-      "Every booking funds R.E.A.C.H. youth apprenticeships",
++      "Supports Old School’s R.E.A.C.H. community development aims",
+     ],
+     image: "/images/greenery-team.jpg",
+     imageAlt: "Old School Greenery & Maintenance team caring for a residential garden and home",
+@@ -70,7 +77,7 @@ export const SUBSIDIARIES: SubsidiaryInfo[] = [
+   {
+     id: "hopndrop",
+     name: "Hop & Drop Logistics & Movers",
+-    shortName: "HOP n Drop",
++    shortName: "Hop & Drop",
+     logoVariant: "hopndrop",
+     tagline: "Fast, Friendly, Reliable Movers — Make Your Move",
+     oneLiner: "Fast, dependable local delivery, office moves & fleet logistics.",
+@@ -111,7 +118,7 @@ export const SUBSIDIARIES: SubsidiaryInfo[] = [
+   },
+   {
+     id: "garage",
+-    name: "Garage Cleaning (Old School GCWR)",
++    name: "Old School GCWR — Garage Cleaning",
+     shortName: "Garage Cleaning",
+     logoVariant: "cleaning",
+     tagline: "Reuse, Refurbish, Repurpose",
+@@ -143,8 +150,8 @@ export const SUBSIDIARIES: SubsidiaryInfo[] = [
+   },
+   {
+     id: "waste",
+-    name: "Waste Cleaning & Recycling (GCWR)",
+-    shortName: "Waste Cleaning",
++    name: "Old School GCWR — Waste & Recycling",
++    shortName: "Waste & Recycling",
+     logoVariant: "cleaning",
+     tagline: "Structured Waste Removal & Responsible Site Clearing",
+     oneLiner: "Structured waste removal, eWaste & commercial site clearing.",
+diff --git a/tests/brand-story.test.ts b/tests/brand-story.test.ts
+new file mode 100644
+index 0000000..ff0115e
+--- /dev/null
++++ b/tests/brand-story.test.ts
+@@ -0,0 +1,27 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { existsSync } from "node:fs";
++import { SERVICE_BRANDS, SUBSIDIARIES } from "../src/data/subsidiaries.ts";
++import { SITE_CONFIG } from "../src/data/site-config.ts";
++import { BRAND_VALUES, BUSINESS_OFFERINGS } from "../src/data/brand-story.ts";
++
++test("three commercial brands cover every existing service exactly once", () => {
++  assert.equal(SERVICE_BRANDS.length, 3);
++  const ids = SERVICE_BRANDS.flatMap((brand) => [...brand.ids]);
++  assert.deepEqual([...ids].sort(), SUBSIDIARIES.map((service) => service.id).sort());
++  assert.deepEqual([...SERVICE_BRANDS[2].ids], ["garage", "waste"]);
++});
++
++test("new public routes are linked in navigation and have source pages", () => {
++  for (const route of ["/about", "/business-development"]) {
++    assert.ok(SITE_CONFIG.navLinks.some((link) => link.href === route));
++    assert.ok(existsSync(`src/app${route}/page.tsx`));
++    assert.ok(SITE_CONFIG.footerColumns.partners.some((link) => link.href === route));
++  }
++});
++
++test("brand values and core business topics are represented", () => {
++  assert.equal(BRAND_VALUES.length, 5);
++  assert.ok(BUSINESS_OFFERINGS.some((topic) => topic.title === "Sales development"));
++  assert.ok(BUSINESS_OFFERINGS.some((topic) => topic.title === "Client relationships"));
++});

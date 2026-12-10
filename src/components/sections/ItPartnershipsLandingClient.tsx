@@ -169,7 +169,7 @@ export function ItPartnershipsLandingClient() {
   );
 
   return (
-    <div className="bg-[#F7F3EC] text-[#1C1E21]">
+    <div className="bg-canvas text-ink">
       {/* 1. FULL-WIDTH PHOTOGRAPHIC HERO — SUBTLE PHOTO PARALLAX ON DESKTOP, STEADY COPY */}
       <section
         aria-labelledby="it-hero-heading"
@@ -203,7 +203,7 @@ export function ItPartnershipsLandingClient() {
             <p className="inline-flex items-center gap-2.5 text-[11px] font-bold tracking-[0.18em] text-[#FFB085] uppercase">
               <span
                 aria-hidden="true"
-                className="h-[2px] w-7 bg-[#FE5000]"
+                className="h-[2px] w-7 bg-brand-orange"
               />
               <span>Cape Town · SME Systems &amp; Partnerships</span>
             </p>
@@ -215,7 +215,7 @@ export function ItPartnershipsLandingClient() {
               Business Support, IT &amp; Funding Introductions.
             </h1>
 
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-[#F7F3EC]/90 sm:text-lg">
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-canvas/90 sm:text-lg">
               Hands-on business advisory, practical cloud and CRM systems, and
               transparent introductions to South African lending partners.
             </p>
@@ -223,7 +223,7 @@ export function ItPartnershipsLandingClient() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
                 href="#partner-intake"
-                className="btn-sheen btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C43B00] px-6 py-3 text-sm font-bold text-white shadow-[0_12px_28px_-8px_rgba(196,59,0,0.55)] transition-colors hover:bg-[#A63100] sm:text-base"
+                className="btn-sheen btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-orange-cta px-6 py-3 text-sm font-bold text-white shadow-[0_12px_28px_-8px_rgba(196,59,0,0.55)] transition-colors hover:bg-brand-orange-hover sm:text-base"
               >
                 <span>Discuss a project</span>
                 <ArrowDown className="h-4 w-4" strokeWidth={2.2} />
@@ -231,7 +231,7 @@ export function ItPartnershipsLandingClient() {
 
               <a
                 href="#models"
-                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full border border-white/40 bg-[#1A0F08]/35 px-6 py-3 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:border-white hover:bg-white hover:text-[#1C1E21] sm:text-base"
+                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full border border-white/40 bg-[#1A0F08]/35 px-6 py-3 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:border-white hover:bg-white hover:text-ink sm:text-base"
               >
                 <span>Explore partnerships</span>
               </a>
@@ -243,35 +243,35 @@ export function ItPartnershipsLandingClient() {
       {/* 2. DEDICATED FUNDING FACTS STRIP — COMPACT, PEEKS INTO FIRST SCREEN */}
       <section
         aria-labelledby="funding-facts-heading"
-        className="border-b border-[#E2DDD5] bg-white"
+        className="border-b border-border bg-white"
       >
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-7 lg:px-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:gap-8">
             <div className="shrink-0 lg:w-44">
               <h2
                 id="funding-facts-heading"
-                className="font-sans text-[11px] font-bold tracking-[0.16em] text-[#A63100] uppercase"
+                className="font-sans text-[11px] font-bold tracking-[0.16em] text-brand-orange-hover uppercase"
               >
                 Funding Introduction Overview
               </h2>
-              <p className="mt-1 text-xs leading-snug text-[#4B5563]">
+              <p className="mt-1 text-xs leading-snug text-muted">
                 Approval &amp; terms subject to independent lending partner assessment.
               </p>
             </div>
 
-            <dl className="grid flex-1 grid-cols-1 divide-y divide-[#E2DDD5] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            <dl className="grid flex-1 grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
               {FUNDING_FACTS.map((fact) => (
                 <div
                   key={fact.label}
                   className="py-3 first:pt-0 last:pb-0 sm:px-4 sm:py-2 sm:first:pl-0 lg:px-5 lg:py-0"
                 >
-                  <dt className="text-[11px] font-bold tracking-[0.12em] text-[#653819] uppercase">
+                  <dt className="text-[11px] font-bold tracking-[0.12em] text-brand-brown uppercase">
                     {fact.label}
                   </dt>
-                  <dd className="mt-1 font-display text-base font-bold text-[#1C1E21] sm:text-[1.05rem]">
+                  <dd className="mt-1 font-display text-base font-bold text-ink sm:text-[1.05rem]">
                     {fact.value}
                   </dd>
-                  <dd className="mt-0.5 text-xs text-[#4B5563]">
+                  <dd className="mt-0.5 text-xs text-muted">
                     {fact.note}
                   </dd>
                 </div>
@@ -284,20 +284,20 @@ export function ItPartnershipsLandingClient() {
       {/* 3. TWO-PILLAR COMMERCIAL CAPABILITY MATRIX */}
       <section
         aria-labelledby="capabilities-heading"
-        className="border-b border-[#E2DDD5] bg-[#F7F3EC] py-16 sm:py-20"
+        className="border-b border-border bg-canvas py-16 sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] text-[#653819] uppercase">
+            <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] text-brand-brown uppercase">
               <span
                 aria-hidden="true"
-                className="h-[2px] w-6 bg-[#653819]"
+                className="h-[2px] w-6 bg-brand-brown"
               />
               <span>Core Commercial Capabilities</span>
             </p>
             <h2
               id="capabilities-heading"
-              className="mt-3 font-display text-3xl leading-[1.08] font-extrabold text-[#1C1E21] sm:text-4xl"
+              className="mt-3 font-display text-3xl leading-[1.08] font-extrabold text-ink sm:text-4xl"
             >
               Operational efficiency paired with flexible growth capital.
             </h2>
@@ -307,10 +307,10 @@ export function ItPartnershipsLandingClient() {
             {CAPABILITY_PILLARS.map((pillar) => (
               <article
                 key={pillar.code}
-                className="card-editorial flex flex-col justify-between rounded-2xl border border-[#E2DDD5] bg-white p-7 sm:p-8"
+                className="card-editorial flex flex-col justify-between rounded-2xl border border-border bg-white p-7 sm:p-8"
               >
                 <div>
-                  <div className="flex items-center justify-between border-b border-[#E2DDD5] pb-3.5">
+                  <div className="flex items-center justify-between border-b border-border pb-3.5">
                     <span
                       className="text-xs font-bold tracking-[0.14em] uppercase"
                       style={{ color: pillar.accent }}
@@ -323,19 +323,19 @@ export function ItPartnershipsLandingClient() {
                       style={{ backgroundColor: pillar.accent }}
                     />
                   </div>
-                  <h3 className="mt-5 font-display text-2xl font-bold text-[#1C1E21] sm:text-[1.75rem]">
+                  <h3 className="mt-5 font-display text-2xl font-bold text-ink sm:text-[1.75rem]">
                     {pillar.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#4B5563] sm:text-base">
+                  <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
                     {pillar.summary}
                   </p>
                 </div>
 
-                <ul className="mt-6 space-y-3 border-t border-[#E2DDD5] pt-5">
+                <ul className="mt-6 space-y-3 border-t border-border pt-5">
                   {pillar.outcomes.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-2.5 text-sm font-medium text-[#1C1E21]"
+                      className="flex items-start gap-2.5 text-sm font-medium text-ink"
                     >
                       <Check
                         className="mt-0.5 h-4 w-4 shrink-0"
@@ -351,23 +351,23 @@ export function ItPartnershipsLandingClient() {
           </div>
 
           {/* Transparent Funding Process & Regulatory Role Clarification */}
-          <div className="mt-10 rounded-2xl border border-[#653819]/20 bg-white p-6 sm:p-8">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2DDD5] pb-5">
+          <div className="mt-10 rounded-2xl border border-brand-brown/20 bg-white p-6 sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
               <div className="max-w-2xl">
-                <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-[#653819] uppercase">
-                  <ShieldCheck className="h-4 w-4 text-[#006747]" />
+                <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-brand-brown uppercase">
+                  <ShieldCheck className="h-4 w-4 text-brand-green" />
                   <span>Funding Process &amp; Transparency</span>
                 </p>
-                <h3 className="mt-1.5 font-display text-2xl font-bold text-[#1C1E21]">
+                <h3 className="mt-1.5 font-display text-2xl font-bold text-ink">
                   How Old School&apos;s funding introductions work.
                 </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">
                   We believe business owners deserve plain-English clarity about who assesses their
                   application, what is required, and how lending terms are set.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5EFEA] px-3.5 py-1.5 text-xs font-bold text-[#653819]">
-                <Info className="h-3.5 w-3.5 text-[#C43B00]" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-brown-soft px-3.5 py-1.5 text-xs font-bold text-brand-brown">
+                <Info className="h-3.5 w-3.5 text-brand-orange-cta" />
                 <span>Advisor &amp; Introducer Only</span>
               </span>
             </div>
@@ -376,12 +376,12 @@ export function ItPartnershipsLandingClient() {
               {FUNDING_DISCLOSURES.map((item) => (
                 <div
                   key={item.title}
-                  className="rounded-xl border border-[#E2DDD5] bg-[#F8F5F0]/75 p-4 sm:p-5"
+                  className="rounded-xl border border-border bg-[#F8F5F0]/75 p-4 sm:p-5"
                 >
-                  <h4 className="font-display text-base font-bold text-[#1C1E21]">
+                  <h4 className="font-display text-base font-bold text-ink">
                     {item.title}
                   </h4>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563] sm:text-sm">
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted sm:text-sm">
                     {item.detail}
                   </p>
                 </div>
@@ -400,17 +400,17 @@ export function ItPartnershipsLandingClient() {
           className="scroll-mt-28"
         >
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] text-[#006747] uppercase">
-              <span aria-hidden="true" className="h-[2px] w-6 bg-[#006747]" />
+            <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] text-brand-green uppercase">
+              <span aria-hidden="true" className="h-[2px] w-6 bg-brand-green" />
               <span>Engagement Architecture</span>
             </p>
             <h2
               id="models-heading"
-              className="mt-3 font-display text-3xl leading-[1.08] font-extrabold text-[#1C1E21] sm:text-4xl"
+              className="mt-3 font-display text-3xl leading-[1.08] font-extrabold text-ink sm:text-4xl"
             >
               Three structured ways to work with Old School.
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563] sm:text-base">
+            <p className="mt-2.5 text-sm leading-relaxed text-muted sm:text-base">
               Select an engagement model below to pre-select it in the
               partnership brief at the bottom of this page.
             </p>
@@ -427,12 +427,12 @@ export function ItPartnershipsLandingClient() {
                   aria-pressed={isSelected}
                   className={`flex h-full flex-col justify-between rounded-2xl border p-6 text-left transition-all cursor-pointer sm:p-7 ${
                     isSelected
-                      ? "border-[#C43B00] bg-white shadow-sm ring-1 ring-[#C43B00]"
-                      : "border-[#E2DDD5] bg-white hover:border-[#653819]/45"
+                      ? "border-brand-orange-cta bg-white shadow-sm ring-1 ring-brand-orange-cta"
+                      : "border-border bg-white hover:border-brand-brown/45"
                   }`}
                 >
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DDD5] pb-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5">
                       <div className="flex items-center gap-2.5">
                         <span
                           className="inline-flex h-8 w-8 items-center justify-center rounded-lg font-display text-sm font-extrabold text-white"
@@ -440,30 +440,30 @@ export function ItPartnershipsLandingClient() {
                         >
                           {model.number}
                         </span>
-                        <span className="text-[11px] font-bold tracking-[0.12em] text-[#653819] uppercase">
+                        <span className="text-[11px] font-bold tracking-[0.12em] text-brand-brown uppercase">
                           {model.tag}
                         </span>
                       </div>
                       {isSelected && (
-                        <span className="rounded-full bg-[#FFF1EA] px-2.5 py-0.5 text-[10px] font-bold text-[#A63100] uppercase">
+                        <span className="rounded-full bg-brand-orange-soft px-2.5 py-0.5 text-[10px] font-bold text-brand-orange-hover uppercase">
                           Selected
                         </span>
                       )}
                     </div>
 
-                    <h3 className="mt-4 font-display text-xl font-bold text-[#1C1E21]">
+                    <h3 className="mt-4 font-display text-xl font-bold text-ink">
                       {model.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+                    <p className="mt-2 text-sm leading-relaxed text-muted">
                       {model.subtitle}
                     </p>
                   </div>
 
-                  <ul className="mt-5 space-y-2 border-t border-[#E2DDD5] pt-4">
+                  <ul className="mt-5 space-y-2 border-t border-border pt-4">
                     {model.bullets.map((bullet) => (
                       <li
                         key={bullet}
-                        className="flex items-start gap-2 text-xs font-medium leading-relaxed text-[#1C1E21]"
+                        className="flex items-start gap-2 text-xs font-medium leading-relaxed text-ink"
                       >
                         <Check
                           className="mt-0.5 h-3.5 w-3.5 shrink-0"
@@ -482,21 +482,21 @@ export function ItPartnershipsLandingClient() {
 
         {/* Real Client Endorsements — Full Width */}
         <section aria-labelledby="executive-trust-heading">
-          <div className="flex items-end justify-between gap-4 border-b border-[#E2DDD5] pb-4">
+          <div className="flex items-end justify-between gap-4 border-b border-border pb-4">
             <div>
-              <p className="text-xs font-bold tracking-[0.16em] text-[#653819] uppercase">
+              <p className="text-xs font-bold tracking-[0.16em] text-brand-brown uppercase">
                 Client Endorsements
               </p>
               <h2
                 id="executive-trust-heading"
-                className="mt-1.5 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
+                className="mt-1.5 font-display text-2xl font-extrabold text-ink sm:text-3xl"
               >
                 Verified voices from South African business leaders.
               </h2>
             </div>
             <Link
               href="/experience"
-              className="hidden items-center gap-1 text-xs font-bold text-[#A63100] underline underline-offset-4 sm:inline-flex"
+              className="hidden items-center gap-1 text-xs font-bold text-brand-orange-hover underline underline-offset-4 sm:inline-flex"
             >
               <span>Full Track Record</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
@@ -507,22 +507,22 @@ export function ItPartnershipsLandingClient() {
             {TESTIMONIALS.slice(0, 2).map((item) => (
               <blockquote
                 key={item.company}
-                className="card-editorial flex flex-col justify-between rounded-2xl border border-[#E2DDD5] bg-white p-6 sm:p-7"
+                className="card-editorial flex flex-col justify-between rounded-2xl border border-border bg-white p-6 sm:p-7"
               >
                 <div>
-                  <Quote className="h-5 w-5 text-[#C43B00]" strokeWidth={1.8} />
-                  <p className="mt-3 font-display text-lg font-bold leading-snug text-[#1C1E21]">
+                  <Quote className="h-5 w-5 text-brand-orange-cta" strokeWidth={1.8} />
+                  <p className="mt-3 font-display text-lg font-bold leading-snug text-ink">
                     &ldquo;{item.highlight}&rdquo;
                   </p>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563]">
+                  <p className="mt-2.5 text-sm leading-relaxed text-muted">
                     {item.quote}
                   </p>
                 </div>
-                <footer className="mt-5 border-t border-[#E2DDD5] pt-3.5 text-xs">
-                  <span className="block font-bold text-[#1C1E21]">
+                <footer className="mt-5 border-t border-border pt-3.5 text-xs">
+                  <span className="block font-bold text-ink">
                     {item.author}
                   </span>
-                  <span className="text-[#653819]">{item.company}</span>
+                  <span className="text-brand-brown">{item.company}</span>
                 </footer>
               </blockquote>
             ))}
@@ -535,20 +535,20 @@ export function ItPartnershipsLandingClient() {
           aria-labelledby="partner-form-heading"
           className="scroll-mt-28"
         >
-          <div className="rounded-3xl border border-[#E2DDD5] bg-white p-6 shadow-xs sm:p-10 lg:p-12">
-            <div className="border-b border-[#E2DDD5] pb-6">
-              <p className="text-xs font-bold tracking-[0.14em] text-[#653819] uppercase">
+          <div className="rounded-3xl border border-border bg-white p-6 shadow-xs sm:p-10 lg:p-12">
+            <div className="border-b border-border pb-6">
+              <p className="text-xs font-bold tracking-[0.14em] text-brand-brown uppercase">
                 Direct Leadership Brief · 1 Business Day Response
               </p>
               <h2
                 id="partner-form-heading"
-                className="mt-1.5 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
+                className="mt-1.5 font-display text-2xl font-extrabold text-ink sm:text-3xl"
               >
                 Discuss a Project or Partnership
               </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#4B5563]">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
                 Your brief goes straight to{" "}
-                <strong className="text-[#1C1E21]">
+                <strong className="text-ink">
                   {SITE_CONFIG.contact.founderName}
                 </strong>
                 . Expect a direct response within one business day.
@@ -564,8 +564,8 @@ export function ItPartnershipsLandingClient() {
                       onClick={() => setSelectedModel(model.modelValue)}
                       className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                         isSelected
-                          ? "border-[#2C180B] bg-[#2C180B] text-white"
-                          : "border-[#E2DDD5] bg-[#F7F3EC] text-[#4B5563] hover:border-[#653819]/40 hover:text-[#1C1E21]"
+                          ? "border-brand-brown-dark bg-brand-brown-dark text-white"
+                          : "border-border bg-canvas text-muted hover:border-brand-brown/40 hover:text-ink"
                       }`}
                     >
                       {model.tag}
@@ -582,14 +582,14 @@ export function ItPartnershipsLandingClient() {
               />
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2DDD5] pt-4 text-xs text-[#4B5563]">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted">
               <span className="inline-flex items-center gap-1.5">
-                <Phone className="h-3.5 w-3.5 text-[#C43B00]" strokeWidth={2} />
+                <Phone className="h-3.5 w-3.5 text-brand-orange-cta" strokeWidth={2} />
                 <span>
                   Prefer a direct call?{" "}
                   <a
                     href={SITE_CONFIG.contact.phoneHref}
-                    className="font-semibold text-[#1C1E21] underline decoration-[#653819]/35 underline-offset-4 hover:text-[#C43B00]"
+                    className="font-semibold text-ink underline decoration-brand-brown/35 underline-offset-4 hover:text-brand-orange-cta"
                   >
                     {SITE_CONFIG.contact.phoneDisplay}
                   </a>

@@ -150,11 +150,11 @@ export function ExperienceClient() {
   const prefersReduced = useReducedMotion();
 
   return (
-    <div className="bg-[#F7F3EC] text-[#1C1E21]">
+    <div className="bg-canvas text-ink">
       {/* 1. FULL-WIDTH PHOTOGRAPHIC HERO BANNER WITH PARALLAX */}
       <section
         aria-labelledby="experience-heading"
-        className="relative isolate flex min-h-[430px] w-full items-end overflow-hidden border-b border-[#653819]/25 bg-[#1E1108] text-white sm:min-h-[490px] lg:min-h-[530px]"
+        className="relative isolate flex min-h-[430px] w-full items-end overflow-hidden border-b border-brand-brown/25 bg-[#1E1108] text-white sm:min-h-[490px] lg:min-h-[530px]"
       >
         <ScrollParallaxMedia
           strength={18}
@@ -184,7 +184,7 @@ export function ExperienceClient() {
               transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
               className="inline-flex items-center gap-2.5 text-xs font-bold tracking-[0.16em] text-[#FFB085] uppercase"
             >
-              <span aria-hidden="true" className="h-[2px] w-7 bg-[#FE5000]" />
+              <span aria-hidden="true" className="h-[2px] w-7 bg-brand-orange" />
               <span>Experience &amp; Track Record</span>
             </motion.p>
 
@@ -202,7 +202,7 @@ export function ExperienceClient() {
               initial={prefersReduced ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.22, ease: EDITORIAL_EASE }}
-              className="mt-4 max-w-xl text-base leading-relaxed text-[#F7F3EC]/90 sm:text-lg"
+              className="mt-4 max-w-xl text-base leading-relaxed text-canvas/90 sm:text-lg"
             >
               {SITE_CONFIG.contact.founderName} advises small and medium
               businesses directly on strategy, problem-solving, and staying
@@ -218,14 +218,14 @@ export function ExperienceClient() {
             >
               <a
                 href="#client-proof"
-                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C43B00] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-colors hover:bg-[#A63100]"
+                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-orange-cta px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-colors hover:bg-brand-orange-hover"
               >
                 <span>Named client proof</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
               </a>
               <a
                 href="#partners"
-                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full border border-white/40 bg-[#1A0F07]/45 px-6 py-3 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:border-white hover:bg-white hover:text-[#1C1E21]"
+                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full border border-white/40 bg-[#1A0F07]/45 px-6 py-3 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:border-white hover:bg-white hover:text-ink"
               >
                 <span>Community collaborations</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2} />
@@ -239,26 +239,26 @@ export function ExperienceClient() {
       <section
         id="client-proof"
         aria-labelledby="client-proof-heading"
-        className="scroll-mt-28 border-b border-[#653819]/15 bg-white"
+        className="scroll-mt-28 border-b border-brand-brown/15 bg-white"
       >
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.16em] text-[#C43B00] uppercase">
+            <p className="text-xs font-bold tracking-[0.16em] text-brand-orange-cta uppercase">
               Client Proof
             </p>
             <h2
               id="client-proof-heading"
-              className="mt-2 font-display text-3xl leading-[1.1] font-extrabold text-[#1C1E21] sm:text-4xl"
+              className="mt-2 font-display text-3xl leading-[1.1] font-extrabold text-ink sm:text-4xl"
             >
               Named South African businesses we&apos;ve advised.
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563] sm:text-base">
+            <p className="mt-2.5 text-sm leading-relaxed text-muted sm:text-base">
               Confirmed advisory focus paired directly with each client&apos;s
               own words.
             </p>
           </div>
 
-          <div className="mt-10 divide-y divide-[#653819]/15 border-t border-b border-[#653819]/15">
+          <div className="mt-10 divide-y divide-brand-brown/15 border-t border-b border-brand-brown/15">
             {NAMED_CLIENT_PROOF.map((entry, idx) => (
               <motion.article
                 key={entry.id}
@@ -275,18 +275,18 @@ export function ExperienceClient() {
                 {/* Left: Client Identity & Confirmed Advisory Focus */}
                 <div className="lg:col-span-5">
                   <div className="flex items-baseline gap-3">
-                    <span className="font-display text-2xl font-extrabold text-[#C43B00] tabular-nums">
+                    <span className="font-display text-2xl font-extrabold text-brand-orange-cta tabular-nums">
                       0{idx + 1}
                     </span>
-                    <span className="text-xs font-bold tracking-[0.12em] text-[#653819] uppercase">
+                    <span className="text-xs font-bold tracking-[0.12em] text-brand-brown uppercase">
                       {entry.sector}
                     </span>
                   </div>
-                  <h3 className="mt-2 font-display text-2xl font-bold text-[#1C1E21] sm:text-[1.65rem]">
+                  <h3 className="mt-2 font-display text-2xl font-bold text-ink sm:text-[1.65rem]">
                     {entry.client}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">
-                    <strong className="font-semibold text-[#1C1E21]">
+                  <p className="mt-3 text-sm leading-relaxed text-muted">
+                    <strong className="font-semibold text-ink">
                       Advisory focus:{" "}
                     </strong>
                     {entry.focus}
@@ -294,14 +294,14 @@ export function ExperienceClient() {
                 </div>
 
                 {/* Right: Attributed Verbatim Client Excerpt */}
-                <blockquote className="border-l-2 border-[#C43B00] pl-5 lg:col-span-7 lg:pl-7">
-                  <p className="font-display text-xl leading-snug font-semibold text-[#1C1E21] sm:text-2xl">
+                <blockquote className="border-l-2 border-brand-orange-cta pl-5 lg:col-span-7 lg:pl-7">
+                  <p className="font-display text-xl leading-snug font-semibold text-ink sm:text-2xl">
                     &ldquo;{entry.highlight}&rdquo;
                   </p>
                   <p className="mt-3 text-sm leading-relaxed text-[#374151] sm:text-base">
                     &ldquo;{entry.quote}&rdquo;
                   </p>
-                  <footer className="mt-4 text-xs font-bold tracking-[0.06em] text-[#653819] uppercase">
+                  <footer className="mt-4 text-xs font-bold tracking-[0.06em] text-brand-brown uppercase">
                     — {entry.author}, {entry.client}
                   </footer>
                 </blockquote>
@@ -310,12 +310,12 @@ export function ExperienceClient() {
           </div>
 
           {/* Direct CTA right after client stories */}
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-[#653819]/15 bg-[#F7F3EC] px-6 py-6 sm:px-8">
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-brand-brown/15 bg-canvas px-6 py-6 sm:px-8">
             <div className="max-w-lg">
-              <p className="font-display text-xl font-bold text-[#1C1E21]">
+              <p className="font-display text-xl font-bold text-ink">
                 Running an SME in Cape Town?
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
+              <p className="mt-1 text-sm leading-relaxed text-muted">
                 Speak directly with Charles about business strategy, practical
                 IT systems, or flexible funding introductions.
               </p>
@@ -329,16 +329,16 @@ export function ExperienceClient() {
                     sourcePage: "/experience#client-proof",
                   })
                 }
-                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C43B00] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#A63100]"
+                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-orange-cta px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-orange-hover"
               >
                 <span>Talk to Charles about your business</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
               </Link>
               <a
                 href={SITE_CONFIG.contact.phoneHref}
-                className="inline-flex min-h-11 items-center gap-2 px-1 text-sm font-bold text-[#1C1E21] underline decoration-[#653819]/35 underline-offset-4 hover:text-[#C43B00]"
+                className="inline-flex min-h-11 items-center gap-2 px-1 text-sm font-bold text-ink underline decoration-brand-brown/35 underline-offset-4 hover:text-brand-orange-cta"
               >
-                <Phone className="h-4 w-4 text-[#C43B00]" strokeWidth={2} />
+                <Phone className="h-4 w-4 text-brand-orange-cta" strokeWidth={2} />
                 <span>{SITE_CONFIG.contact.phoneDisplay}</span>
               </a>
             </div>
@@ -349,24 +349,24 @@ export function ExperienceClient() {
       {/* 3. VISUAL FIELD WORK STRIP — OUR OPERATING CREWS IN CAPE TOWN */}
       <section
         aria-labelledby="field-work-heading"
-        className="border-b border-[#653819]/15 bg-[#EFE8DC]"
+        className="border-b border-brand-brown/15 bg-[#EFE8DC]"
       >
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <p className="text-xs font-bold tracking-[0.16em] text-[#653819] uppercase">
+              <p className="text-xs font-bold tracking-[0.16em] text-brand-brown uppercase">
                 On the Ground
               </p>
               <h2
                 id="field-work-heading"
-                className="mt-1.5 font-display text-3xl leading-[1.1] font-extrabold text-[#1C1E21]"
+                className="mt-1.5 font-display text-3xl leading-[1.1] font-extrabold text-ink"
               >
                 Everyday work across our Cape Town service crews.
               </h2>
             </div>
             <Link
               href="/subsidiaries"
-              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-[#C43B00] underline decoration-[#C43B00]/40 underline-offset-4 transition-colors hover:text-[#A63100]"
+              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-brand-orange-cta underline decoration-brand-orange-cta/40 underline-offset-4 transition-colors hover:text-brand-orange-hover"
             >
               <span>Explore service divisions</span>
               <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
@@ -387,8 +387,8 @@ export function ExperienceClient() {
                 }}
                 className="group h-full"
               >
-                <figure className="flex h-full flex-col overflow-hidden rounded-xl border border-[#653819]/15 bg-white transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-md">
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#2C180B]">
+                <figure className="flex h-full flex-col overflow-hidden rounded-xl border border-brand-brown/15 bg-white transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-md">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-brand-brown-dark">
                     <Image
                       src={item.image}
                       alt={item.alt}
@@ -399,24 +399,24 @@ export function ExperienceClient() {
                   </div>
                   <figcaption className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                     <div>
-                      <p className="font-display text-lg font-bold text-[#1C1E21]">
+                      <p className="font-display text-lg font-bold text-ink">
                         {item.division}
                       </p>
-                      <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
+                      <p className="mt-1 text-sm leading-relaxed text-muted">
                         {item.caption}
                       </p>
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-4">
                       <Link
                         href={item.href}
-                        className="inline-flex min-h-9 items-center gap-1.5 text-xs font-bold text-[#C43B00] underline decoration-[#C43B00]/35 underline-offset-4 hover:text-[#A63100]"
+                        className="inline-flex min-h-9 items-center gap-1.5 text-xs font-bold text-brand-orange-cta underline decoration-brand-orange-cta/35 underline-offset-4 hover:text-brand-orange-hover"
                       >
                         <span>Request a quote</span>
                         <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
                       </Link>
                       <Link
                         href={item.detailHref}
-                        className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-[#653819] hover:text-[#1C1E21]"
+                        className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-brand-brown hover:text-ink"
                       >
                         <span>Division details</span>
                       </Link>
@@ -433,17 +433,17 @@ export function ExperienceClient() {
       <section
         id="partners"
         aria-labelledby="community-partners-heading"
-        className="scroll-mt-32 border-b border-[#653819]/15 bg-[#F7F3EC]"
+        className="scroll-mt-32 border-b border-brand-brown/15 bg-canvas"
       >
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
-              <p className="text-xs font-bold tracking-[0.16em] text-[#006747] uppercase">
+              <p className="text-xs font-bold tracking-[0.16em] text-brand-green uppercase">
                 Community Work
               </p>
               <h2
                 id="community-partners-heading"
-                className="mt-2 font-display text-3xl leading-[1.1] font-extrabold text-[#1C1E21] sm:text-4xl"
+                className="mt-2 font-display text-3xl leading-[1.1] font-extrabold text-ink sm:text-4xl"
               >
                 Collaborations around youth skills and R.E.A.C.H.
               </h2>
@@ -456,7 +456,7 @@ export function ExperienceClient() {
             </div>
 
             <div className="lg:col-span-5">
-              <figure className="overflow-hidden rounded-xl border border-[#006747]/20 bg-white">
+              <figure className="overflow-hidden rounded-xl border border-brand-green/20 bg-white">
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#004630]">
                   <Image
                     src="/images/reach-community.jpg"
@@ -466,24 +466,24 @@ export function ExperienceClient() {
                     className="object-cover object-center"
                   />
                 </div>
-                <figcaption className="border-t border-[#E2DDD5] px-4 py-2.5 text-xs text-[#4B5563]">
+                <figcaption className="border-t border-border px-4 py-2.5 text-xs text-muted">
                   Youth readiness and local skills pathways through R.E.A.C.H.
                 </figcaption>
               </figure>
             </div>
           </div>
 
-          <div className="mt-10 divide-y divide-[#653819]/15 border-t border-b border-[#653819]/15">
+          <div className="mt-10 divide-y divide-brand-brown/15 border-t border-b border-brand-brown/15">
             {COMMUNITY_COLLABORATIONS.map((item) => (
               <div
                 key={item.id}
                 className="grid grid-cols-1 gap-3 py-7 sm:py-8 lg:grid-cols-12 lg:gap-10"
               >
                 <div className="lg:col-span-4">
-                  <h3 className="font-display text-2xl font-bold text-[#1C1E21]">
+                  <h3 className="font-display text-2xl font-bold text-ink">
                     {item.name}
                   </h3>
-                  <p className="mt-1 text-xs font-bold tracking-[0.1em] text-[#006747] uppercase">
+                  <p className="mt-1 text-xs font-bold tracking-[0.1em] text-brand-green uppercase">
                     {item.role}
                   </p>
                 </div>
@@ -495,7 +495,7 @@ export function ExperienceClient() {
                   {item.href && item.linkLabel && (
                     <Link
                       href={item.href}
-                      className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-[#006747] underline decoration-[#006747]/40 underline-offset-4 transition-colors hover:text-[#1C1E21]"
+                      className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-brand-green underline decoration-brand-green/40 underline-offset-4 transition-colors hover:text-ink"
                     >
                       <span>{item.linkLabel}</span>
                       <ArrowRight className="h-4 w-4" strokeWidth={2} />
@@ -507,12 +507,12 @@ export function ExperienceClient() {
           </div>
 
           {/* Direct CTA right after community section */}
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-[#006747]/20 bg-white px-6 py-6 sm:px-8">
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-brand-green/20 bg-white px-6 py-6 sm:px-8">
             <div className="max-w-lg">
-              <p className="font-display text-xl font-bold text-[#1C1E21]">
+              <p className="font-display text-xl font-bold text-ink">
                 Sponsor learner training in Cape Town.
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
+              <p className="mt-1 text-sm leading-relaxed text-muted">
                 Explore practical cohort sponsorships or workplace training
                 collaborations with Old School.
               </p>
@@ -526,7 +526,7 @@ export function ExperienceClient() {
                     sourcePage: "/experience#partners",
                   })
                 }
-                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-[#006747] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#005238]"
+                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-green px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#005238]"
               >
                 <span>Discuss a training partnership</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
@@ -540,9 +540,9 @@ export function ExperienceClient() {
                     sourcePage: "/experience#partners",
                   })
                 }
-                className="inline-flex min-h-11 items-center gap-2 px-1 text-sm font-bold text-[#1C1E21] underline decoration-[#653819]/35 underline-offset-4 hover:text-[#006747]"
+                className="inline-flex min-h-11 items-center gap-2 px-1 text-sm font-bold text-ink underline decoration-brand-brown/35 underline-offset-4 hover:text-brand-green"
               >
-                <MessageCircle className="h-4 w-4 text-[#006747]" strokeWidth={2} />
+                <MessageCircle className="h-4 w-4 text-brand-green" strokeWidth={2} />
                 <span>WhatsApp Charles</span>
               </a>
             </div>
@@ -553,7 +553,7 @@ export function ExperienceClient() {
       {/* 5. SHORTENED STATIC COMPANY TIMELINE — WARM ESPRESSO CONTRAST BAND */}
       <section
         aria-labelledby="timeline-heading"
-        className="bg-[#2C180B] text-white"
+        className="bg-brand-brown-dark text-white"
       >
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="max-w-2xl">
@@ -583,7 +583,7 @@ export function ExperienceClient() {
                   <h3 className="font-display text-lg font-bold text-white sm:text-xl">
                     {step.title}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#F7F3EC]/80">
+                  <p className="mt-1.5 text-sm leading-relaxed text-canvas/80">
                     {step.detail}
                   </p>
                 </div>

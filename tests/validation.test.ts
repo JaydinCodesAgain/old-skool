@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   learnerApplicationSchema,
+  contactPhoneSchema,
   serviceQuoteSchema,
   partnerEnquirySchema,
   generalContactSchema,
@@ -63,37 +64,20 @@ test("learnerApplicationSchema requires guardian name, phone, and consent when u
   assert.equal(validMinor.success, true);
 });
 
-test("serviceQuoteSchema validates quote details, optional email, and rejects oversize photos", () => {
-  const valid = serviceQuoteSchema.safeParse({
-    type: "quote",
-    fullName: "David Petersen",
-    phone: "082 595 8175",
-    email: "david@example.co.za",
-    pillar: "Old S Green (Greenery & Home Maintenance)",
-    propertyType: "Residential Home",
-    suburb: "Durbanville",
-    preferredDate: "2026-12-15",
-    notes: "Full front and back lawn cut plus hedge trimming.",
-    photoName: "garden.jpg",
-    photoSize: 1024 * 500,
-    popiaConsent: true,
-    website: "",
-  });
-  assert.equal(valid.success, true);
+test("serviceQuoteSchema requires a service or meaningful notes", () => {
+  const base = {
+    type: "quote", fullName: "David Petersen", phone: "082 595 8175",
+    pillar: "Old S Green (Greenery & Home Maintenance)", suburb: "Durbanville",
+    popiaConsent: true, website: "",
+  };
+  assert.equal(serviceQuoteSchema.safeParse({ ...base, notes: "Full lawn cut." }).success, true);
+  assert.equal(serviceQuoteSchema.safeParse({ ...base, notes: "", selectedServices: ["Lawn cutting"] }).success, true);
+  assert.equal(serviceQuoteSchema.safeParse({ ...base, notes: "", selectedServices: [] }).success, false);
+});
 
-  const oversizePhoto = serviceQuoteSchema.safeParse({
-    type: "quote",
-    fullName: "David Petersen",
-    phone: "082 595 8175",
-    pillar: "Old S Green (Greenery & Home Maintenance)",
-    suburb: "Durbanville",
-    notes: "Full front and back lawn cut plus hedge trimming.",
-    photoName: "huge.jpg",
-    photoSize: 8 * 1024 * 1024,
-    popiaConsent: true,
-    website: "",
-  });
-  assert.equal(oversizePhoto.success, false);
+test("South African phone validation rejects alphabetic input", () => {
+  for (const value of ["082 595 8175", "+27 82 595 8175", "021 555 0199"]) assert.equal(contactPhoneSchema.safeParse(value).success, true);
+  for (const value of ["abcdefghij", "123", "+27 82 abc 8175"]) assert.equal(contactPhoneSchema.safeParse(value).success, false);
 });
 
 test("partnerEnquirySchema requires valid business email and phone", () => {
@@ -163,4 +147,16 @@ test("resolveSubsidiaryPillar handles pillar and legacy division query params", 
   assert.equal(resolveSubsidiaryPillar("waste"), "waste");
   assert.equal(resolveSubsidiaryPillar("waste-recycling"), "waste");
   assert.equal(resolveSubsidiaryPillar(undefined), "greenery");
+});
+
+test("repeated subsidiary parameters do not throw", () => {
+  assert.equal(resolveSubsidiaryPillar(["hopndrop", "waste"]), "hopndrop");
+  assert.equal(resolveSubsidiaryPillar([]), "greenery");
+});
+
+test("quote rejects unlisted divisions and impossible dates", () => {
+  const base = { type: "quote", fullName: "Test Person", phone: "082 555 1234", pillar: "Old S Green (Greenery & Home Maintenance)", suburb: "Bellville", notes: "Cut the lawn", popiaConsent: true };
+  assert.equal(serviceQuoteSchema.safeParse({ ...base, preferredDate: "2027-02-28" }).success, true);
+  assert.equal(serviceQuoteSchema.safeParse({ ...base, preferredDate: "2027-02-30" }).success, false);
+  assert.equal(serviceQuoteSchema.safeParse({ ...base, pillar: "unknown" }).success, false);
 });

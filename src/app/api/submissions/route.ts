@@ -1,134 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
 import { submissionSchema } from "@/lib/validation";
-import { SITE_CONFIG } from "@/data/site-config";
-import type { z } from "zod";
+import { createSubmissionReference, readSubmissionBody, SubmissionBodyError } from "@/lib/submission-http";
 
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
-const MAX_REQUESTS_PER_WINDOW = 10;
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+import { createSubmissionStore, rateLimitBucket } from "@/lib/submissions/store";
+import { processSubmission } from "@/lib/submissions/process";
+import { randomUUID } from "node:crypto";
+import { notifySubmission } from "@/lib/submissions/notification";
 
-function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
-  }
-  return req.headers.get("x-real-ip") || "unknown";
-}
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const entry = rateLimitMap.get(ip);
-
-  if (!entry || now > entry.resetAt) {
-    rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return false;
-  }
-
-  if (entry.count >= MAX_REQUESTS_PER_WINDOW) {
-    return true;
-  }
-
-  entry.count += 1;
-  return false;
-}
-
-type SubmissionPayload = z.infer<typeof submissionSchema>;
-
-function formatEmailText(referenceId: string, data: SubmissionPayload): string {
-  const header = [
-    `Reference: ${referenceId}`,
-    `Submission Type: ${data.type.toUpperCase()}`,
-    `Received: ${new Date().toISOString()}`,
-    "----------------------------------------",
-  ];
-
-  if (data.type === "quote") {
-    return [
-      ...header,
-      `Service Division: ${data.pillar}`,
-      `Customer Name: ${data.fullName}`,
-      `Phone / WhatsApp: ${data.phone}`,
-      `Email: ${data.email || "Not provided"}`,
-      `Suburb / Area: ${data.suburb}`,
-      `Property Type: ${data.propertyType || "Not specified"}`,
-      `Preferred Date: ${data.preferredDate || "Flexible"}`,
-      `Supporting Photo Reference: ${data.photoName ? `${data.photoName} (${Math.round((data.photoSize || 0) / 1024)} KB)` : "None attached"}`,
-      "",
-      "Scope of Work:",
-      data.notes,
-    ].join("\n");
-  }
-
-  if (data.type === "learner") {
-    return [
-      ...header,
-      `Applicant Name: ${data.fullName}`,
-      `Phone / WhatsApp: ${data.phone}`,
-      `Local Area / Suburb: ${data.localArea}`,
-      `Highest Grade Passed: ${data.gradePassed}`,
-      `Track of Interest: ${data.trackOfInterest}`,
-      `Under 18 Applicant: ${data.isUnder18 ? "YES — Guardian verification required before enrolment" : "No"}`,
-      ...(data.isUnder18
-        ? [
-            `Parent / Guardian Name: ${data.guardianName || ""}`,
-            `Parent / Guardian Phone: ${data.guardianPhone || ""}`,
-            `Guardian Consent Confirmed: ${data.guardianConsent ? "Yes" : "No"}`,
-          ]
-        : []),
-    ].join("\n");
-  }
-
-  if (data.type === "partner") {
-    return [
-      ...header,
-      `Organisation / Business: ${data.companyName}`,
-      `Contact Person: ${data.fullName}${data.role ? ` (${data.role})` : ""}`,
-      `Email: ${data.email}`,
-      `Phone / WhatsApp: ${data.phone}`,
-      `Engagement Model: ${data.interestArea}`,
-      `Preferred Call Date: ${data.preferredCallDate || "Flexible"}`,
-      "",
-      "Brief / Goals:",
-      data.notes,
-    ].join("\n");
-  }
-
-  return [
-    ...header,
-    `Full Name: ${data.fullName}`,
-    `Business / Organisation: ${data.company || "Not provided"}`,
-    `Email: ${data.email}`,
-    `Phone / WhatsApp: ${data.phone}`,
-    `Enquiry Type: ${data.enquiryType}`,
-    "",
-    "Message:",
-    data.message,
-  ].join("\n");
-}
-
-function getReplyTo(data: SubmissionPayload): string | undefined {
-  if ("email" in data && typeof data.email === "string" && data.email.trim().length > 0) {
-    return data.email.trim();
-  }
-  return undefined;
-}
+export const runtime = "nodejs";
+export const maxDuration = 45;
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = getClientIp(req);
-    if (isRateLimited(ip)) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "Too many submissions from this address. Please wait a few minutes or contact us via WhatsApp.",
-        },
-        { status: 429 }
-      );
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SECRET_KEY;
+    const secret = process.env.SUBMISSION_RATE_LIMIT_SECRET;
+    if (!url || !key || !secret) {
+      return NextResponse.json({ ok: false, error: "Online submissions are temporarily unavailable. Please contact us via WhatsApp or phone." }, { status: 503 });
+    }
+    const store = createSubmissionStore(url, key);
+    const bucket = rateLimitBucket(req.headers, secret, process.env.VERCEL === "1");
+    if (!(await store.takeRateLimit(bucket))) {
+      return NextResponse.json({ ok: false, error: "Too many submissions. Please wait a few minutes or contact us via WhatsApp." }, { status: 429, headers: { "Retry-After": "600" } });
     }
 
-    const body = await req.json().catch(() => null);
-    if (!body || typeof body !== "object") {
+    const body = await readSubmissionBody(req);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
       return NextResponse.json(
         { ok: false, error: "Invalid request payload." },
         { status: 400 }
@@ -136,7 +33,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Honeypot check: silently accept to avoid tipping off bots
-    if (typeof body.website === "string" && body.website.trim().length > 0) {
+    if ("website" in body && typeof body.website === "string" && body.website.trim().length > 0) {
       return NextResponse.json({ ok: true, id: "filtered" }, { status: 200 });
     }
 
@@ -153,108 +50,31 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
-    const referenceId = `OS-${Date.now().toString(36).toUpperCase()}`;
-
-    // Optional Resend email delivery
-    const resendApiKey = process.env.RESEND_API_KEY;
-    const toEmail = process.env.SUBMISSION_TO_EMAIL || SITE_CONFIG.contact.email;
-
-    if (resendApiKey) {
-      const subject =
-        data.type === "quote"
-          ? `[Quote Request ${referenceId}] ${data.pillar} — ${data.suburb}`
-          : data.type === "learner"
-            ? `[Academy Application ${referenceId}] ${data.fullName} (${data.trackOfInterest})`
-            : data.type === "contact"
-              ? `[Contact Enquiry ${referenceId}] ${data.enquiryType} — ${data.fullName}`
-              : `[Partner / Funding Enquiry ${referenceId}] ${data.companyName}`;
-
-      const replyTo = getReplyTo(data);
-
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from:
-            process.env.RESEND_FROM_EMAIL ||
-            "Old School Website <onboarding@resend.dev>",
-          to: [toEmail],
-          ...(replyTo ? { reply_to: replyTo } : {}),
-          subject,
-          text: formatEmailText(referenceId, data),
-        }),
-      });
-
-      if (!res.ok) {
-        console.error("Resend delivery failed:", await res.text());
-        return NextResponse.json(
-          {
-            ok: false,
-            error:
-              "We could not deliver your request right now. Please try WhatsApp or call us directly.",
-          },
-          { status: 502 }
-        );
-      }
-
-      return NextResponse.json({
-        ok: true,
-        id: referenceId,
-        delivery: "email",
-      });
+    const suppliedId = req.headers.get("Idempotency-Key");
+    if (suppliedId && !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(suppliedId)) {
+      return NextResponse.json({ ok: false, error: "Invalid submission request ID." }, { status: 400 });
     }
-
-    // Optional generic webhook delivery
-    const webhookUrl = process.env.SUBMISSION_WEBHOOK_URL;
-    if (webhookUrl) {
-      const res = await fetch(webhookUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          referenceId,
-          receivedAt: new Date().toISOString(),
-          ...data,
-        }),
-      });
-
-      if (!res.ok) {
-        console.error("Webhook delivery failed:", res.status);
-        return NextResponse.json(
-          {
-            ok: false,
-            error:
-              "We could not deliver your request right now. Please try WhatsApp or call us directly.",
-          },
-          { status: 502 }
-        );
-      }
-
-      return NextResponse.json({
-        ok: true,
-        id: referenceId,
-        delivery: "webhook",
-      });
+    const requestId = suppliedId || randomUUID();
+    // Do not retain the honeypot field or stale guardian details from adult applicants.
+    const payload = { ...data };
+    delete payload.website;
+    if (payload.type === "learner" && !payload.isUnder18) {
+      delete payload.guardianName;
+      delete payload.guardianPhone;
+      delete payload.guardianConsent;
     }
-
-    // Fallback when neither RESEND_API_KEY nor SUBMISSION_WEBHOOK_URL is configured
-    console.info(`[Submission ${referenceId}]`, {
-      type: data.type,
-      receivedAt: new Date().toISOString(),
+    const result = await processSubmission({
+      store, requestId, referenceId: createSubmissionReference(), payload,
+      notify: (id) => notifySubmission(id, payload),
+      onNotificationProblem: (id) => console.error("Submission requires staff notification review:", id),
     });
-
-    return NextResponse.json({
-      ok: true,
-      id: referenceId,
-      delivery: "logged",
-    });
+    if (!result) return NextResponse.json({ ok: false, error: "The request ID was already used for different information. Please contact us via WhatsApp." }, { status: 409 });
+    return NextResponse.json({ ok: true, id: result.referenceId, delivery: "stored", duplicate: result.duplicate }, { status: result.duplicate ? 200 : 201 });
   } catch (error) {
-    console.error("Submission handler error:", error);
-    return NextResponse.json(
-      { ok: false, error: "An unexpected error occurred. Please try again." },
-      { status: 500 }
-    );
+    if (error instanceof SubmissionBodyError) {
+      return NextResponse.json({ ok: false, error: error.message }, { status: error.status });
+    }
+    console.error("Submission handler failed.", error instanceof Error ? error.name : "UnknownError");
+    return NextResponse.json({ ok: false, error: "We could not confirm your submission. Please retry with the same information or contact us via WhatsApp." }, { status: 503 });
   }
 }

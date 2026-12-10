@@ -36,15 +36,15 @@ type MagneticButtonProps = LinkButtonProps | ActionButtonProps;
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "btn-tactile bg-[#C43B00] text-white border border-[#C43B00] hover:bg-[#A63100] hover:border-[#A63100]",
+    "btn-tactile bg-brand-orange-cta text-white border border-brand-orange-cta hover:bg-brand-orange-hover hover:border-brand-orange-hover",
   secondary:
-    "btn-tactile border border-[#2C180B]/25 bg-white text-[#1C1E21] hover:border-[#C43B00] hover:text-[#C43B00]",
+    "btn-tactile border border-brand-brown-dark/25 bg-white text-ink hover:border-brand-orange-cta hover:text-brand-orange-cta",
   green:
-    "btn-tactile bg-[#006747] text-white border border-[#006747] hover:bg-[#0A875F] hover:border-[#0A875F]",
+    "btn-tactile bg-brand-green text-white border border-brand-green hover:bg-brand-green-light hover:border-brand-green-light",
   brown:
-    "btn-tactile bg-[#2C180B] text-white border border-[#2C180B] hover:bg-[#653819] hover:border-[#653819]",
+    "btn-tactile bg-brand-brown-dark text-white border border-brand-brown-dark hover:bg-brand-brown hover:border-brand-brown",
   ghost:
-    "btn-tactile bg-transparent text-[#1C1E21] hover:bg-[#F5EFEA] hover:text-[#653819]",
+    "btn-tactile bg-transparent text-ink hover:bg-brand-brown-soft hover:text-brand-brown",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -64,7 +64,7 @@ export function MagneticButton(props: MagneticButtonProps) {
   } = props;
 
   const baseClass = cn(
-    "inline-flex items-center justify-center font-semibold tracking-tight transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FE5000] disabled:opacity-60 disabled:cursor-not-allowed",
+    "inline-flex items-center justify-center font-semibold tracking-tight transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange disabled:opacity-60 disabled:cursor-not-allowed",
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
     className

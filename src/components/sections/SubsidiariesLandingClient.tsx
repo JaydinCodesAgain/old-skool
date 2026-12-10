@@ -22,7 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
-import { SUBSIDIARIES, type SubsidiaryId } from "@/data/subsidiaries";
+import { SERVICE_BRANDS, SUBSIDIARIES, type SubsidiaryId } from "@/data/subsidiaries";
 import { SITE_CONFIG } from "@/data/site-config";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ServiceQuoteForm } from "@/components/forms/IntakeForms";
@@ -281,11 +281,11 @@ export function SubsidiariesLandingClient({
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F3EC] text-[#1C1E21]">
+    <div className="min-h-screen bg-canvas text-ink">
       {/* 1. UNIFIED FULL-WIDTH PHOTOGRAPHIC HERO BANNER WITH SUBTLE PARALLAX */}
       <section
         aria-labelledby="services-hero-heading"
-        className="relative isolate flex min-h-[420px] w-full items-end overflow-hidden border-b border-[#653819]/25 bg-[#1E1108] text-white sm:min-h-[470px] lg:min-h-[500px]"
+        className="relative isolate flex min-h-[420px] w-full items-end overflow-hidden border-b border-brand-brown/25 bg-[#1E1108] text-white sm:min-h-[470px] lg:min-h-[500px]"
       >
         <ScrollParallaxMedia
           strength={18}
@@ -315,8 +315,8 @@ export function SubsidiariesLandingClient({
               transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
               className="inline-flex items-center gap-2.5 text-xs font-bold tracking-[0.16em] text-[#FFB085] uppercase"
             >
-              <span aria-hidden="true" className="h-[2px] w-7 bg-[#FE5000]" />
-              <span>Cape Town Operating Divisions</span>
+              <span aria-hidden="true" className="h-[2px] w-7 bg-brand-orange" />
+              <span>Cape Town Local Services</span>
             </motion.p>
 
             <h1
@@ -326,7 +326,7 @@ export function SubsidiariesLandingClient({
               <MaskedTextLines
                 delayStart={0.08}
                 lines={[
-                  <span key="s1">Four local crews.</span>,
+                  <span key="s1">Three service brands.</span>,
                   <span key="s2" className="text-[#FF8A4C]">
                     One Old School standard.
                   </span>,
@@ -338,11 +338,9 @@ export function SubsidiariesLandingClient({
               initial={prefersReduced ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.24, ease: EDITORIAL_EASE }}
-              className="mt-4 max-w-xl text-base leading-relaxed text-[#F7F3EC]/90 sm:text-lg"
+              className="mt-4 max-w-xl text-base leading-relaxed text-canvas/90 sm:text-lg"
             >
-              Choose a service division below for gardens &amp; home maintenance,
-              insured moves, garage clear-outs, or responsible waste &amp;
-              eWaste recycling across Cape Town and the Western Cape.
+              Choose garden and home maintenance, moving and delivery, or GCWR garage cleaning and waste recycling across Cape Town and the Western Cape.
             </motion.p>
 
             <motion.div
@@ -353,7 +351,7 @@ export function SubsidiariesLandingClient({
             >
               <a
                 href="#quote"
-                className="btn-sheen btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C43B00] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-colors hover:bg-[#A63100]"
+                className="btn-sheen btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-orange-cta px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-colors hover:bg-brand-orange-hover"
               >
                 <span>Request a Free Quote</span>
                 <ArrowDown className="h-4 w-4" strokeWidth={2.2} />
@@ -368,7 +366,7 @@ export function SubsidiariesLandingClient({
                     sourcePage: `/subsidiaries#${activePillar}-hero`,
                   })
                 }
-                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full border border-white/40 bg-[#1A0F07]/45 px-5 py-3 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:border-white hover:bg-white hover:text-[#1C1E21]"
+                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full border border-white/40 bg-[#1A0F07]/45 px-5 py-3 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:border-white hover:bg-white hover:text-ink"
               >
                 <MessageCircle className="h-4 w-4" strokeWidth={2} />
                 <span>WhatsApp Crew</span>
@@ -376,9 +374,9 @@ export function SubsidiariesLandingClient({
 
               <a
                 href={SITE_CONFIG.contact.phoneHref}
-                className="inline-flex min-h-11 items-center gap-2 px-2 text-sm font-bold text-[#F7F3EC] underline decoration-white/35 underline-offset-4 hover:text-[#FFB085]"
+                className="inline-flex min-h-11 items-center gap-2 px-2 text-sm font-bold text-canvas underline decoration-white/35 underline-offset-4 hover:text-[#FFB085]"
               >
-                <Phone className="h-4 w-4 text-[#FE5000]" strokeWidth={2} />
+                <Phone className="h-4 w-4 text-brand-orange" strokeWidth={2} />
                 <span>{SITE_CONFIG.contact.phoneDisplay}</span>
               </a>
             </motion.div>
@@ -389,52 +387,55 @@ export function SubsidiariesLandingClient({
       {/* 2. IN-PAGE DIVISION SELECTOR (CLEAN, NON-STICKY — NEVER FIGHTS THE MAIN HEADER) */}
       <section
         aria-label="Choose an operating division"
-        className="border-b border-[#E2DDD5] bg-white"
+        className="border-b border-border bg-white"
       >
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-          <div
-            role="tablist"
-            aria-label="Old School Operating Divisions"
-            className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {SUBSIDIARIES.map((sub) => {
-              const subMeta = DIVISION_META[sub.id];
-              const Icon = subMeta.icon;
-              const isActive = sub.id === activePillar;
-              return (
-                <button
-                  key={sub.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => selectDivision(sub.id, "services_tab_bar")}
-                  className={`group flex items-center gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-all duration-200 cursor-pointer ${
-                    isActive
-                      ? "bg-[#2C180B] text-white border-[#2C180B] shadow-md"
-                      : "border-[#E2DDD5] bg-[#F7F3EC]/65 text-[#1C1E21] hover:border-[#653819]/45 hover:bg-white"
-                  }`}
-                >
-                  <span
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white transition-transform duration-200 group-hover:scale-105"
-                    style={{ backgroundColor: subMeta.accent }}
-                  >
-                    <Icon className="h-5 w-5" strokeWidth={2} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <span className="block truncate font-display text-base font-bold">
-                      {sub.shortName}
-                    </span>
-                    <span
-                      className={`block truncate text-xs ${
-                        isActive ? "text-[#F7F3EC]/75" : "text-[#4B5563]"
-                      }`}
-                    >
-                      {sub.badgeText}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
+          <p className="mb-4 text-sm font-semibold text-brand-brown">Choose one of our three service brands. GCWR has two service categories.</p>
+          <div className="grid gap-4 lg:grid-cols-3">
+            {SERVICE_BRANDS.map((brand) => (
+              <div key={brand.name} role="group" aria-label={brand.name} className="rounded-2xl border border-border bg-[#FFFCF7] p-3">
+                <h2 className="mb-3 px-1 text-sm font-bold text-brand-brown">{brand.name}</h2>
+                <div className="grid gap-2">
+                  {SUBSIDIARIES.filter((sub) => brand.ids.some((id) => id === sub.id)).map((sub) => {
+                    const subMeta = DIVISION_META[sub.id];
+                    const Icon = subMeta.icon;
+                    const isActive = sub.id === activePillar;
+                    return (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => selectDivision(sub.id, "services_tab_bar")}
+                        className={`group flex w-full items-center gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-all duration-200 cursor-pointer ${
+                          isActive
+                            ? "bg-brand-brown-dark text-white border-brand-brown-dark shadow-md"
+                            : "border-border bg-canvas/65 text-ink hover:border-brand-brown/45 hover:bg-white"
+                        }`}
+                      >
+                        <span
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white transition-transform duration-200 group-hover:scale-105"
+                          style={{ backgroundColor: subMeta.accent }}
+                        >
+                          <Icon className="h-5 w-5" strokeWidth={2} />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <span className="block font-display text-base font-bold">
+                            {sub.shortName}
+                          </span>
+                          <span
+                            className={`block text-xs ${
+                              isActive ? "text-canvas/75" : "text-muted"
+                            }`}
+                          >
+                            {sub.badgeText}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -453,11 +454,10 @@ export function SubsidiariesLandingClient({
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
               transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
-              role="tabpanel"
               className="space-y-8"
             >
               {/* Active Division Summary Card — Clean Copy + Prominent Brand Logo Showcase (No Duplicate Photo) */}
-              <div className="grid grid-cols-1 gap-8 overflow-hidden rounded-3xl border border-[#E2DDD5] bg-white p-6 shadow-xs sm:p-9 lg:grid-cols-12 lg:items-center">
+              <div className="grid grid-cols-1 gap-8 overflow-hidden rounded-3xl border border-border bg-white p-6 shadow-xs sm:p-9 lg:grid-cols-12 lg:items-center">
                 <div className="lg:col-span-8">
                   <span
                     className="inline-flex rounded-full px-3 py-1 text-[11px] font-bold tracking-[0.1em] text-white uppercase"
@@ -468,12 +468,12 @@ export function SubsidiariesLandingClient({
 
                   <h2
                     id="division-overview-heading"
-                    className="mt-3.5 font-display text-3xl leading-[1.08] font-extrabold text-[#1C1E21] sm:text-4xl"
+                    className="mt-3.5 font-display text-3xl leading-[1.08] font-extrabold text-ink sm:text-4xl"
                   >
                     {currentSubsidiary.name}
                   </h2>
 
-                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#4B5563] sm:text-base">
+                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
                     {currentSubsidiary.description}
                   </p>
 
@@ -481,7 +481,7 @@ export function SubsidiariesLandingClient({
                     {currentSubsidiary.highlights.map((hl) => (
                       <li
                         key={hl}
-                        className="flex items-start gap-2 rounded-xl bg-[#F7F3EC] px-3.5 py-2.5 text-xs font-medium leading-snug text-[#1C1E21]"
+                        className="flex items-start gap-2 rounded-xl bg-canvas px-3.5 py-2.5 text-xs font-medium leading-snug text-ink"
                       >
                         <Check
                           className="mt-0.5 h-3.5 w-3.5 shrink-0"
@@ -504,7 +504,7 @@ export function SubsidiariesLandingClient({
                     </a>
                     <Link
                       href={`/services/${PILLAR_TO_SERVICE_SLUG[activePillar]}`}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#E2DDD5] bg-[#F7F3EC] px-4 py-2 text-xs font-bold text-[#1C1E21] transition-colors hover:border-[#653819] hover:bg-white sm:text-sm"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-canvas px-4 py-2 text-xs font-bold text-ink transition-colors hover:border-brand-brown hover:bg-white sm:text-sm"
                     >
                       <span>Full division page &amp; FAQs</span>
                       <ArrowRight className="h-4 w-4" strokeWidth={2} />
@@ -512,7 +512,7 @@ export function SubsidiariesLandingClient({
                     {currentSubsidiary.contactEmail && (
                       <a
                         href={`mailto:${currentSubsidiary.contactEmail}`}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#653819] hover:text-[#C43B00]"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-brown hover:text-brand-orange-cta"
                       >
                         <Mail className="h-3.5 w-3.5" />
                         <span>{currentSubsidiary.contactEmail}</span>
@@ -523,7 +523,7 @@ export function SubsidiariesLandingClient({
 
                 {/* Calm, Prominent Division Logo Panel */}
                 <div className="lg:col-span-4">
-                  <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E2DDD5] bg-[#F7F3EC]/80 px-6 py-10 text-center">
+                  <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-canvas/80 px-6 py-10 text-center">
                     <BrandLogo
                       variant={currentSubsidiary.logoVariant}
                       className="h-24 w-auto max-w-[240px] sm:h-28"
@@ -535,11 +535,11 @@ export function SubsidiariesLandingClient({
                       className="mt-5 h-[2px] w-10 rounded-full"
                       style={{ backgroundColor: meta.accent }}
                     />
-                    <p className="mt-3.5 font-display text-sm font-medium italic text-[#653819]">
+                    <p className="mt-3.5 font-display text-sm font-medium italic text-brand-brown">
                       &ldquo;{currentSubsidiary.tagline}&rdquo;
                     </p>
-                    <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B5563]">
-                      <MapPin className="h-3.5 w-3.5 text-[#C43B00]" />
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-muted">
+                      <MapPin className="h-3.5 w-3.5 text-brand-orange-cta" />
                       <span>Cape Town &amp; Western Cape</span>
                     </p>
                   </div>
@@ -548,7 +548,7 @@ export function SubsidiariesLandingClient({
 
               {/* Interactive Scope Builder */}
               <div>
-                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2DDD5] pb-4">
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
                   <div>
                     <p
                       className="text-xs font-bold tracking-[0.14em] uppercase"
@@ -556,10 +556,10 @@ export function SubsidiariesLandingClient({
                     >
                       Interactive Scope Builder
                     </p>
-                    <h3 className="mt-1 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl">
+                    <h3 className="mt-1 font-display text-2xl font-extrabold text-ink sm:text-3xl">
                       Select the services you need
                     </h3>
-                    <p className="mt-1 text-sm text-[#4B5563]">
+                    <p className="mt-1 text-sm text-muted">
                       Tap items below to pre-fill your quote scope and WhatsApp
                       message automatically.
                     </p>
@@ -578,7 +578,7 @@ export function SubsidiariesLandingClient({
                       <button
                         type="button"
                         onClick={() => setSelectedServices([])}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#E2DDD5] bg-white px-3 py-1.5 text-xs font-bold text-[#653819] hover:border-[#C43B00] hover:text-[#C43B00] cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-full border border-border bg-white px-3 py-1.5 text-xs font-bold text-brand-brown hover:border-brand-orange-cta hover:text-brand-orange-cta cursor-pointer"
                       >
                         <X className="h-3.5 w-3.5" strokeWidth={2.2} />
                         <span>Clear</span>
@@ -595,16 +595,16 @@ export function SubsidiariesLandingClient({
                   {currentSubsidiary.services.map((group, groupIdx) => (
                     <div
                       key={group.groupTitle ?? groupIdx}
-                      className="rounded-2xl border border-[#E2DDD5] bg-white p-5 sm:p-6"
+                      className="rounded-2xl border border-border bg-white p-5 sm:p-6"
                     >
-                      <div className="flex items-center justify-between gap-3 border-b border-[#E2DDD5] pb-3">
+                      <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
                         <h4
                           className="text-xs font-bold tracking-[0.14em] uppercase"
                           style={{ color: meta.accent }}
                         >
                           {group.groupTitle ?? "Included Services"}
                         </h4>
-                        <span className="text-[11px] font-semibold text-[#4B5563]">
+                        <span className="text-[11px] font-semibold text-muted">
                           {group.items.length} services
                         </span>
                       </div>
@@ -620,8 +620,8 @@ export function SubsidiariesLandingClient({
                                 onClick={() => toggleServiceSelection(item)}
                                 className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left text-sm transition-colors duration-200 cursor-pointer ${
                                   isChecked
-                                    ? "border-transparent font-semibold text-[#1C1E21]"
-                                    : "border-[#E2DDD5]/80 bg-[#FDFBF7] text-[#1C1E21] hover:border-[#653819]/40 hover:bg-white"
+                                    ? "border-transparent font-semibold text-ink"
+                                    : "border-border/80 bg-[#FDFBF7] text-ink hover:border-brand-brown/40 hover:bg-white"
                                 }`}
                                 style={
                                   isChecked
@@ -660,14 +660,14 @@ export function SubsidiariesLandingClient({
 
               {/* Execution Workflow + Ideal Customers / Considerations */}
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                <div className="rounded-2xl border border-[#E2DDD5] bg-white p-6 lg:col-span-7">
+                <div className="rounded-2xl border border-border bg-white p-6 lg:col-span-7">
                   <p
                     className="text-xs font-bold tracking-[0.14em] uppercase"
                     style={{ color: meta.accent }}
                   >
                     How It Works
                   </p>
-                  <h3 className="mt-1 font-display text-2xl font-bold text-[#1C1E21]">
+                  <h3 className="mt-1 font-display text-2xl font-bold text-ink">
                     {meta.workflowTitle}
                   </h3>
                   <ol className="mt-5 space-y-3.5">
@@ -684,7 +684,7 @@ export function SubsidiariesLandingClient({
                         }}
                         className="group"
                       >
-                        <div className="flex items-start gap-3.5 rounded-xl border border-[#E2DDD5]/80 bg-[#F7F3EC]/60 p-4 transition-[transform,border-color,background-color] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:border-[#653819]/35 group-hover:bg-white">
+                        <div className="flex items-start gap-3.5 rounded-xl border border-border/80 bg-canvas/60 p-4 transition-[transform,border-color,background-color] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:border-brand-brown/35 group-hover:bg-white">
                           <span
                             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white tabular-nums"
                             style={{ backgroundColor: meta.accent }}
@@ -692,10 +692,10 @@ export function SubsidiariesLandingClient({
                             {step.num}
                           </span>
                           <div>
-                            <h4 className="font-display text-base font-bold text-[#1C1E21]">
+                            <h4 className="font-display text-base font-bold text-ink">
                               {step.title}
                             </h4>
-                            <p className="mt-1 text-xs leading-relaxed text-[#4B5563] sm:text-sm">
+                            <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
                               {step.detail}
                             </p>
                           </div>
@@ -706,14 +706,14 @@ export function SubsidiariesLandingClient({
                 </div>
 
                 <div className="space-y-5 lg:col-span-5">
-                  <div className="rounded-2xl border border-[#E2DDD5] bg-white p-6">
+                  <div className="rounded-2xl border border-border bg-white p-6">
                     <h3
                       className="text-xs font-bold tracking-[0.14em] uppercase"
                       style={{ color: meta.accent }}
                     >
                       Ideal Customers
                     </h3>
-                    <ul className="mt-3.5 space-y-2 text-sm font-medium text-[#1C1E21]">
+                    <ul className="mt-3.5 space-y-2 text-sm font-medium text-ink">
                       {meta.customers.map((customer) => (
                         <li key={customer} className="flex items-center gap-2.5">
                           <span
@@ -726,11 +726,11 @@ export function SubsidiariesLandingClient({
                     </ul>
                   </div>
 
-                  <div className="rounded-2xl border border-[#E2DDD5] bg-white p-6">
-                    <h3 className="text-xs font-bold tracking-[0.14em] text-[#653819] uppercase">
+                  <div className="rounded-2xl border border-border bg-white p-6">
+                    <h3 className="text-xs font-bold tracking-[0.14em] text-brand-brown uppercase">
                       Good to Know
                     </h3>
-                    <ul className="mt-3.5 space-y-2 text-sm leading-relaxed text-[#4B5563]">
+                    <ul className="mt-3.5 space-y-2 text-sm leading-relaxed text-muted">
                       {meta.considerations.map((note) => (
                         <li key={note} className="flex items-start gap-2">
                           <Check
@@ -751,7 +751,7 @@ export function SubsidiariesLandingClient({
       </section>
 
       {/* 4. GROUP STANDARDS & R.E.A.C.H. IMPACT STRIP */}
-      <section className="border-y border-[#E2DDD5] bg-white py-12 sm:py-14">
+      <section className="border-y border-border bg-white py-12 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <motion.div
@@ -761,21 +761,21 @@ export function SubsidiariesLandingClient({
               transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
               className="group"
             >
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#E2DDD5] bg-[#F7F3EC] p-6 transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-md sm:p-7">
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-border bg-canvas p-6 transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-md sm:p-7">
                 <div>
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#653819] text-white">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-brown text-white">
                     <ShieldCheck className="h-5 w-5" strokeWidth={1.8} />
                   </span>
-                  <h2 className="mt-4 font-display text-2xl font-bold text-[#1C1E21]">
+                  <h2 className="mt-4 font-display text-2xl font-bold text-ink">
                     Supervised Crews &amp; Straight Quotes
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
                     Uniformed local crews working under experienced supervisors,
                     with clear scope agreements before work begins and tidy
                     handovers on completion.
                   </p>
                 </div>
-                <p className="mt-4 text-xs font-bold tracking-[0.12em] text-[#653819] uppercase">
+                <p className="mt-4 text-xs font-bold tracking-[0.12em] text-brand-brown uppercase">
                   {SITE_CONFIG.contact.hours}
                 </p>
               </div>
@@ -788,18 +788,16 @@ export function SubsidiariesLandingClient({
               transition={{ duration: 0.6, delay: 0.1, ease: EDITORIAL_EASE }}
               className="group"
             >
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#006747]/25 bg-[#006747] p-6 text-white transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-lg sm:p-7">
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-brand-green/25 bg-brand-green p-6 text-white transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-lg sm:p-7">
                 <div>
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-[#FFD3BD]">
                     <HeartHandshake className="h-5 w-5" strokeWidth={1.8} />
                   </span>
                   <h2 className="mt-4 font-display text-2xl font-bold text-white">
-                    Every Booking Supports R.E.A.C.H.
+                    Local Work. Community Opportunity.
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#E6F2EE]/90">
-                    Hiring an Old School division gives you dependable local
-                    execution while directly creating supervised on-the-job
-                    training experience for Cape Town youth.
+                  <p className="mt-2 text-sm leading-relaxed text-brand-green-soft/90">
+                    Our local services support the aims of R.E.A.C.H.: practical skills, community opportunity and sustainable earning.
                   </p>
                 </div>
                 <div className="mt-4">
@@ -830,14 +828,14 @@ export function SubsidiariesLandingClient({
           transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
           className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
         >
-          <div className="rounded-3xl border border-[#E2DDD5] bg-white p-6 shadow-xs sm:p-10 lg:p-12">
-            <div className="border-b border-[#E2DDD5] pb-6">
-              <p className="text-xs font-bold tracking-[0.14em] text-[#653819] uppercase">
+          <div className="rounded-3xl border border-border bg-white p-6 shadow-xs sm:p-10 lg:p-12">
+            <div className="border-b border-border pb-6">
+              <p className="text-xs font-bold tracking-[0.14em] text-brand-brown uppercase">
                 Free Estimate · 1 Business Day Response
               </p>
               <h2
                 id="quote-form-heading"
-                className="mt-1.5 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
+                className="mt-1.5 font-display text-2xl font-extrabold text-ink sm:text-3xl"
               >
                 Request a Free Quote
               </h2>
@@ -850,11 +848,12 @@ export function SubsidiariesLandingClient({
                     <button
                       key={`quote-tab-${sub.id}`}
                       type="button"
+                      aria-pressed={isActive}
                       onClick={() => selectDivision(sub.id, "quote_form_tabs")}
                       className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                         isActive
-                          ? "border-[#2C180B] bg-[#2C180B] text-white"
-                          : "border-[#E2DDD5] bg-[#F7F3EC] text-[#4B5563] hover:border-[#653819]/40 hover:text-[#1C1E21]"
+                          ? "border-brand-brown-dark bg-brand-brown-dark text-white"
+                          : "border-border bg-canvas text-muted hover:border-brand-brown/40 hover:text-ink"
                       }`}
                     >
                       {sub.shortName}
@@ -865,7 +864,7 @@ export function SubsidiariesLandingClient({
 
               {selectedServices.length > 0 && (
                 <div className="mt-4 flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-semibold text-[#653819]">
+                  <span className="text-[11px] font-semibold text-brand-brown">
                     Selected:
                   </span>
                   {selectedServices.map((svc) => (
@@ -873,16 +872,16 @@ export function SubsidiariesLandingClient({
                       key={svc}
                       type="button"
                       onClick={() => toggleServiceSelection(svc)}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#E2DDD5] bg-[#F7F3EC] px-2.5 py-0.5 text-[11px] font-medium text-[#1C1E21] hover:border-[#C43B00] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-full border border-border bg-canvas px-2.5 py-0.5 text-[11px] font-medium text-ink hover:border-brand-orange-cta cursor-pointer"
                     >
                       <span className="max-w-[180px] truncate">{svc}</span>
-                      <X className="h-3 w-3 text-[#653819]" strokeWidth={2.2} />
+                      <X className="h-3 w-3 text-brand-brown" strokeWidth={2.2} />
                     </button>
                   ))}
                   <button
                     type="button"
                     onClick={() => setSelectedServices([])}
-                    className="ml-1 text-[11px] font-semibold text-[#653819] underline hover:text-[#C43B00] cursor-pointer"
+                    className="ml-1 text-[11px] font-semibold text-brand-brown underline hover:text-brand-orange-cta cursor-pointer"
                   >
                     Clear
                   </button>
@@ -892,7 +891,6 @@ export function SubsidiariesLandingClient({
 
             <div className="mt-6">
               <ServiceQuoteForm
-                key={activePillar}
                 defaultSubsidiary={PILLAR_TO_FORM_LABEL[activePillar]}
                 sourcePage={`/subsidiaries?pillar=${activePillar}`}
                 selectedServices={selectedServices}
@@ -901,12 +899,12 @@ export function SubsidiariesLandingClient({
               />
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2DDD5] pt-4 text-xs text-[#4B5563]">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted">
               <span>
                 Prefer to call?{" "}
                 <a
                   href={SITE_CONFIG.contact.phoneHref}
-                  className="font-semibold text-[#1C1E21] underline decoration-[#653819]/35 underline-offset-4 hover:text-[#C43B00]"
+                  className="font-semibold text-ink underline decoration-brand-brown/35 underline-offset-4 hover:text-brand-orange-cta"
                 >
                   {SITE_CONFIG.contact.phoneDisplay}
                 </a>

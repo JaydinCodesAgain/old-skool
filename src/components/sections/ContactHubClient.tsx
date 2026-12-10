@@ -63,7 +63,7 @@ const DIRECT_CHANNELS = [
 const SPECIALISED_PATHWAYS = [
   {
     title: "Book an Operating Crew",
-    subtitle: "Old S Green · HOP n Drop · GCWR",
+    subtitle: "Greenery · Hop & Drop · GCWR",
     description:
       "Need garden maintenance, commercial moving, garage clearing, or waste recycling? Jump straight to our interactive scope builder and quote form.",
     href: "/subsidiaries#quote",
@@ -101,9 +101,9 @@ const SPECIALISED_PATHWAYS = [
 
 export function ContactHubClient() {
   return (
-    <div className="bg-[#F8F5F0] pb-20 text-[#1C1E21]">
+    <div className="bg-[#F8F5F0] pb-20 text-ink">
       {/* 1. BUSINESS-ORIENTED EDITORIAL HERO WITH PHOTOGRAPHY */}
-      <section className="relative overflow-hidden border-b border-[#653819]/20 bg-[#1E1108] text-[#F8F5F0]">
+      <section className="relative overflow-hidden border-b border-brand-brown/20 bg-[#1E1108] text-[#F8F5F0]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-30"
@@ -115,12 +115,12 @@ export function ContactHubClient() {
         <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <p className="inline-flex items-center gap-2 rounded-full border border-[#FE5000]/40 bg-[#FE5000]/15 px-3.5 py-1 text-xs font-bold tracking-[0.14em] text-[#FFB88C] uppercase">
+              <p className="inline-flex items-center gap-2 rounded-full border border-brand-orange/40 bg-brand-orange/15 px-3.5 py-1 text-xs font-bold tracking-[0.14em] text-[#FFB88C] uppercase">
                 <span>Contact Old School Business Development</span>
               </p>
               <h1 className="mt-4 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-white sm:text-5xl">
                 Direct, reliable communication —{" "}
-                <span className="text-[#FE5000]">built on old-school accountability.</span>
+                <span className="text-brand-orange">built on old-school accountability.</span>
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#F8F5F0]/80 sm:text-lg">
                 Whether you need a commercial service quote, SME advisory and funding support,
@@ -131,7 +131,7 @@ export function ContactHubClient() {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <a
                   href="#contact-form"
-                  className="btn-sheen inline-flex min-h-12 items-center gap-2 rounded-full bg-[#FE5000] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#FE5000]/25 transition-colors hover:bg-[#DC4400]"
+                  className="btn-sheen inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-orange px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-orange/25 transition-colors hover:bg-[#DC4400]"
                 >
                   <span>Send an Enquiry</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
@@ -143,7 +143,7 @@ export function ContactHubClient() {
                   onClick={() =>
                     trackEvent("whatsapp_cta_click", { sourcePage: "/contact#hero" })
                   }
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:bg-[#006747] hover:border-[#006747]"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:bg-brand-green hover:border-brand-green"
                 >
                   <MessageCircle className="h-4 w-4" strokeWidth={2} />
                   <span>WhatsApp {SITE_CONFIG.contact.phoneDisplay}</span>
@@ -199,7 +199,7 @@ export function ContactHubClient() {
                         })
                     : undefined
                 }
-                className="group flex flex-col justify-between rounded-2xl border border-[#E2DDD5] bg-white p-5 shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#FE5000]/50 hover:shadow-md"
+                className="group flex flex-col justify-between rounded-2xl border border-border bg-white p-5 shadow-2xs transition-all hover:-translate-y-0.5 hover:border-brand-orange/50 hover:shadow-md"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span
@@ -208,16 +208,16 @@ export function ContactHubClient() {
                   >
                     <Icon className="h-5 w-5" strokeWidth={1.85} />
                   </span>
-                  <ArrowUpRight className="h-4 w-4 text-[#4B5563] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FE5000]" />
+                  <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-orange" />
                 </div>
                 <div className="mt-4">
-                  <p className="text-[11px] font-bold tracking-[0.12em] text-[#653819] uppercase">
+                  <p className="text-[11px] font-bold tracking-[0.12em] text-brand-brown uppercase">
                     {item.label}
                   </p>
-                  <p className="mt-1 truncate font-display text-lg font-bold text-[#1C1E21]">
+                  <p className="mt-1 truncate font-display text-lg font-bold text-ink">
                     {item.value}
                   </p>
-                  <p className="mt-1 text-xs text-[#4B5563]">{item.detail}</p>
+                  <p className="mt-1 text-xs text-muted">{item.detail}</p>
                 </div>
               </a>
             );
@@ -233,17 +233,17 @@ export function ContactHubClient() {
       >
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left: Standard Business Contact Form */}
-          <div className="rounded-3xl border border-[#E2DDD5] bg-white p-6 shadow-xs sm:p-9 lg:col-span-7">
-            <p className="text-xs font-bold tracking-[0.16em] text-[#A63100] uppercase">
+          <div className="rounded-3xl border border-border bg-white p-6 shadow-xs sm:p-9 lg:col-span-7">
+            <p className="text-xs font-bold tracking-[0.16em] text-brand-orange-hover uppercase">
               Send a Message
             </p>
             <h2
               id="contact-form-heading"
-              className="mt-2 font-display text-3xl font-extrabold text-[#1C1E21]"
+              className="mt-2 font-display text-3xl font-extrabold text-ink"
             >
               Tell Us How We Can Help
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+            <p className="mt-2 text-sm leading-relaxed text-muted">
               Complete the form below and your enquiry will be routed directly to the right team.
               We typically respond within one business day.
             </p>
@@ -255,7 +255,7 @@ export function ContactHubClient() {
 
           {/* Right: Direct Leadership, Photography & Cape Town Footprint */}
           <aside className="space-y-6 lg:col-span-5">
-            <div className="overflow-hidden rounded-3xl border border-[#653819]/25 bg-[#2C180B] text-[#F8F5F0] shadow-sm">
+            <div className="overflow-hidden rounded-3xl border border-brand-brown/25 bg-brand-brown-dark text-[#F8F5F0] shadow-sm">
               <div className="relative aspect-[16/9] w-full overflow-hidden">
                 <Image
                   src="/images/hopndrop-office.jpg"
@@ -264,7 +264,7 @@ export function ContactHubClient() {
                   sizes="(min-width: 1024px) 440px, 100vw"
                   className="object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#2C180B] via-[#2C180B]/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-brand-brown-dark via-brand-brown-dark/20 to-transparent" />
                 <div className="absolute top-3 left-3 rounded-xl bg-white/95 px-2.5 py-1.5 shadow-sm">
                   <BrandLogo
                     variant="main"
@@ -275,7 +275,7 @@ export function ContactHubClient() {
               </div>
 
               <div className="p-6 sm:p-7">
-                <p className="text-xs font-bold tracking-[0.14em] text-[#FE5000] uppercase">
+                <p className="text-xs font-bold tracking-[0.14em] text-brand-orange uppercase">
                   Leadership &amp; Direct Desk
                 </p>
                 <h3 className="mt-1 font-display text-2xl font-bold text-white">
@@ -290,7 +290,7 @@ export function ContactHubClient() {
                     href={SITE_CONFIG.contact.phoneHref}
                     className="flex items-center gap-3 text-white transition-colors hover:text-[#FFB88C]"
                   >
-                    <Phone className="h-4 w-4 shrink-0 text-[#FE5000]" />
+                    <Phone className="h-4 w-4 shrink-0 text-brand-orange" />
                     <div>
                       <span className="block font-semibold">{SITE_CONFIG.contact.phoneDisplay}</span>
                       <span className="block text-[11px] text-[#F8F5F0]/65">Direct phone &amp; WhatsApp</span>
@@ -300,7 +300,7 @@ export function ContactHubClient() {
                     href={`mailto:${SITE_CONFIG.contact.email}`}
                     className="flex items-center gap-3 text-white transition-colors hover:text-[#FFB88C]"
                   >
-                    <Mail className="h-4 w-4 shrink-0 text-[#FE5000]" />
+                    <Mail className="h-4 w-4 shrink-0 text-brand-orange" />
                     <div className="min-w-0">
                       <span className="block truncate font-semibold">{SITE_CONFIG.contact.email}</span>
                       <span className="block text-[11px] text-[#F8F5F0]/65">General enquiries, quotes &amp; Academy</span>
@@ -323,14 +323,14 @@ export function ContactHubClient() {
                     <Mail className="h-4 w-4 shrink-0 text-[#FFB88C]" />
                     <div className="min-w-0">
                       <span className="block truncate font-medium">{SITE_CONFIG.contact.hopDropEmail}</span>
-                      <span className="block text-[11px] text-[#F8F5F0]/65">HOP n Drop Logistics dispatch</span>
+                      <span className="block text-[11px] text-[#F8F5F0]/65">Hop & Drop logistics dispatch</span>
                     </div>
                   </a>
                 </div>
 
                 <div className="mt-5 space-y-3 border-t border-white/12 pt-5 text-xs text-[#F8F5F0]/80">
                   <div className="flex items-start gap-2.5">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FE5000]" />
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange" />
                     <div>
                       <p className="font-semibold text-white">Service Area</p>
                       <p className="mt-0.5">{SITE_CONFIG.contact.location}</p>
@@ -341,7 +341,7 @@ export function ContactHubClient() {
                     </div>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#FE5000]" />
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange" />
                     <div>
                       <p className="font-semibold text-white">Business Hours</p>
                       <p className="mt-0.5">{SITE_CONFIG.contact.hours}</p>
@@ -351,17 +351,17 @@ export function ContactHubClient() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-[#E2DDD5] bg-white p-6">
+            <div className="rounded-3xl border border-border bg-white p-6">
               <div className="flex items-center gap-2.5">
-                <ShieldCheck className="h-5 w-5 text-[#006747]" />
-                <p className="text-xs font-bold tracking-[0.14em] text-[#653819] uppercase">
+                <ShieldCheck className="h-5 w-5 text-brand-green" />
+                <p className="text-xs font-bold tracking-[0.14em] text-brand-brown uppercase">
                   Our Service Standard
                 </p>
               </div>
-              <p className="mt-2.5 font-display text-lg font-bold text-[#1C1E21]">
+              <p className="mt-2.5 font-display text-lg font-bold text-ink">
                 &ldquo;{SITE_CONFIG.ethos}&rdquo;
               </p>
-              <p className="mt-2 text-xs leading-relaxed text-[#4B5563]">
+              <p className="mt-2 text-xs leading-relaxed text-muted">
                 Every quote, advisory call, and learner enquiry is handled with straight answers,
                 transparent scope, and respectful follow-through.
               </p>
@@ -375,13 +375,13 @@ export function ContactHubClient() {
         aria-labelledby="dedicated-pathways-heading"
         className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8"
       >
-        <div className="border-b border-[#E2DDD5] pb-5">
-          <p className="text-xs font-bold tracking-[0.16em] text-[#653819] uppercase">
+        <div className="border-b border-border pb-5">
+          <p className="text-xs font-bold tracking-[0.16em] text-brand-brown uppercase">
             Need a Specialised Form?
           </p>
           <h2
             id="dedicated-pathways-heading"
-            className="mt-1.5 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
+            className="mt-1.5 font-display text-2xl font-extrabold text-ink sm:text-3xl"
           >
             Go directly to the right Old School division.
           </h2>
@@ -394,7 +394,7 @@ export function ContactHubClient() {
               <Link
                 key={pathway.title}
                 href={pathway.href}
-                className="group flex flex-col overflow-hidden rounded-3xl border border-[#E2DDD5] bg-white transition-all hover:-translate-y-1 hover:border-[#FE5000]/50 hover:shadow-lg"
+                className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-white transition-all hover:-translate-y-1 hover:border-brand-orange/50 hover:shadow-lg"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden">
                   <Image
@@ -414,14 +414,14 @@ export function ContactHubClient() {
                 </div>
                 <div className="flex flex-1 flex-col justify-between p-6">
                   <div>
-                    <h3 className="font-display text-xl font-bold text-[#1C1E21]">
+                    <h3 className="font-display text-xl font-bold text-ink">
                       {pathway.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+                    <p className="mt-2 text-sm leading-relaxed text-muted">
                       {pathway.description}
                     </p>
                   </div>
-                  <div className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#A63100]">
+                  <div className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-orange-hover">
                     <span>{pathway.cta}</span>
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </div>

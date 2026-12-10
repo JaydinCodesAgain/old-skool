@@ -45,7 +45,7 @@ export const ECOSYSTEM_ITEMS: EcosystemItem[] = [
     problemSolved:
       "Bridges the gap between a working business idea and consistent sales, structured operations, and dependable follow-through.",
     nextActionLabel: "Discuss Business Strategy",
-    nextActionHref: "/it-partnerships",
+    nextActionHref: "/business-development",
     secondaryLabel: "See Client Endorsements",
     secondaryHref: "/experience",
     image: "/images/hopndrop-office.jpg",
@@ -108,7 +108,7 @@ export const ECOSYSTEM_ITEMS: EcosystemItem[] = [
     highlights: [
       "Lawn care, tree felling, pruning & water-wise irrigation",
       "Interior/exterior painting, gutters, carports & aluminium fittings",
-      "Every booking creates live field training for R.E.A.C.H. learners",
+      "Supports the aims of R.E.A.C.H.",
     ],
   },
   {
@@ -223,7 +223,7 @@ export const HERO_EXPLORER_CARDS = [
     label: "Business Development",
     eyebrow: "01 · Advisory",
     summary: "Commercial strategy, sales structure & hands-on SME consulting.",
-    href: "/it-partnerships",
+    href: "/business-development",
     accent: "#653819",
     surface: "#F5EFEA",
     image: "/images/hopndrop-office.jpg",

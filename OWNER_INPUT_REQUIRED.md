@@ -36,3 +36,10 @@ This document lists all business, legal, operational, and domain details that Ol
 
 ## 6. Experience & Case Studies
 - **Approved Case Studies & Metrics:** Supply verified project outcomes, measurable results, and client sign-off for case studies beyond the existing testimonials (Essence Hair & Beauty, Jonathan Baartman Engineering, GEARMAXBFN (Pty) Ltd).
+
+## Phase 3 database rollout
+
+- Approve Supabase as a data processor and the hosting region before collecting customer or learner details.
+- Confirm retention and deletion schedule, staff access, MFA, backups and notification exception monitoring. Assign a named owner for reviewing the restricted enquiry table; email notification is not the source of truth.
+- Approve the revised privacy notice and the consent verification process for minors.
+- Configure and verify separate staging and production projects, provider credentials and actual delivery before launch.

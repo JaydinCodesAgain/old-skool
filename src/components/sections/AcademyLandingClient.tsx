@@ -259,11 +259,11 @@ export function AcademyLandingClient({
   };
 
   return (
-    <div className="bg-[#F8F5F0] text-[#1C1E21]">
+    <div className="bg-[#F8F5F0] text-ink">
       {/* 1. FULL-WIDTH PHOTOGRAPHIC HERO BANNER WITH PARALLAX */}
       <section
         aria-labelledby="academy-hero-heading"
-        className="relative isolate flex min-h-[460px] w-full items-end overflow-hidden border-b border-[#653819]/25 bg-[#1E1108] text-[#F8F5F0] sm:min-h-[520px] lg:min-h-[560px]"
+        className="relative isolate flex min-h-[460px] w-full items-end overflow-hidden border-b border-brand-brown/25 bg-[#1E1108] text-[#F8F5F0] sm:min-h-[520px] lg:min-h-[560px]"
       >
         <ScrollParallaxMedia
           strength={18}
@@ -293,7 +293,7 @@ export function AcademyLandingClient({
               transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
               className="inline-flex items-center gap-2.5 text-xs font-bold tracking-[0.16em] text-[#FFB085] uppercase"
             >
-              <span aria-hidden="true" className="h-[2px] w-7 bg-[#FE5000]" />
+              <span aria-hidden="true" className="h-[2px] w-7 bg-brand-orange" />
               <span>Old School Business Development Academy · Cape Town</span>
             </motion.p>
 
@@ -333,7 +333,7 @@ export function AcademyLandingClient({
             >
               <a
                 href="#apply"
-                className="btn-sheen btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-[#C43B00] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-colors hover:bg-[#A63100] sm:text-base"
+                className="btn-sheen btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-orange-cta px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition-colors hover:bg-brand-orange-hover sm:text-base"
               >
                 <span>Apply for Next Intake</span>
                 <ArrowDown className="h-4 w-4" strokeWidth={2.2} />
@@ -366,9 +366,9 @@ export function AcademyLandingClient({
       </section>
 
       {/* KEY CREDIBILITY STRIP */}
-      <section aria-label="Academy highlights" className="border-b border-[#E2DDD5] bg-white">
+      <section aria-label="Academy highlights" className="border-b border-border bg-white">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:divide-x sm:divide-[#E2DDD5]">
+          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:divide-x sm:divide-border">
             {[
               { k: "Entry Point", v: "Grade 10+" },
               { k: "Curriculum", v: "5 Career Tracks" },
@@ -376,10 +376,10 @@ export function AcademyLandingClient({
               { k: "Framework", v: "5-Stage R.E.A.C.H." },
             ].map((item, idx) => (
               <div key={item.k} className={idx > 0 ? "sm:pl-5" : ""}>
-                <dt className="text-[11px] font-bold tracking-[0.12em] text-[#653819] uppercase">
+                <dt className="text-[11px] font-bold tracking-[0.12em] text-brand-brown uppercase">
                   {item.k}
                 </dt>
-                <dd className="mt-0.5 font-display text-base font-bold text-[#1C1E21]">
+                <dd className="mt-0.5 font-display text-base font-bold text-ink">
                   {item.v}
                 </dd>
               </div>
@@ -391,20 +391,20 @@ export function AcademyLandingClient({
       {/* 2. WHY THE ACADEMY WORKS — 3-COLUMN MARKETING & PHOTO SHOWCASE */}
       <section
         aria-labelledby="academy-advantage-heading"
-        className="border-b border-[#E2DDD5] bg-white py-14 sm:py-20"
+        className="border-b border-border bg-white py-14 sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.16em] text-[#FE5000] uppercase">
+            <p className="text-xs font-bold tracking-[0.16em] text-brand-orange uppercase">
               Why Old School Academy
             </p>
             <h2
               id="academy-advantage-heading"
-              className="mt-2 font-display text-3xl font-extrabold text-[#1C1E21] sm:text-4xl"
+              className="mt-2 font-display text-3xl font-extrabold text-ink sm:text-4xl"
             >
               Training grounded in real South African business operations.
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#4B5563]">
+            <p className="mt-3 text-base leading-relaxed text-muted">
               Unlike disconnected classroom programmes, Old School runs active operating
               subsidiaries — giving learners genuine workplace expectations, mentorship, and
               commercial standards from day one.
@@ -425,7 +425,7 @@ export function AcademyLandingClient({
                 }}
                 className="group h-full"
               >
-                <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#E2DDD5] bg-[#F8F5F0]/60 transition-[transform,box-shadow,background-color] duration-300 ease-out group-hover:-translate-y-1 group-hover:bg-white group-hover:shadow-lg">
+                <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-[#F8F5F0]/60 transition-[transform,box-shadow,background-color] duration-300 ease-out group-hover:-translate-y-1 group-hover:bg-white group-hover:shadow-lg">
                   <div className="relative aspect-[16/10] w-full overflow-hidden">
                     <Image
                       src={pillar.image}
@@ -442,10 +442,10 @@ export function AcademyLandingClient({
                     </span>
                   </div>
                   <div className="flex flex-1 flex-col p-6">
-                    <h3 className="font-display text-xl font-bold text-[#1C1E21]">
+                    <h3 className="font-display text-xl font-bold text-ink">
                       {pillar.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+                    <p className="mt-2 text-sm leading-relaxed text-muted">
                       {pillar.description}
                     </p>
                   </div>
@@ -459,24 +459,24 @@ export function AcademyLandingClient({
       {/* 3. INTERACTIVE 5-TRACK CURRICULUM & CAREER EXPLORER */}
       <section
         aria-labelledby="academy-tracks-heading"
-        className="border-b border-[#E2DDD5] bg-[#F8F5F0] py-14 sm:py-20"
+        className="border-b border-border bg-[#F8F5F0] py-14 sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 border-b border-[#E2DDD5] pb-6 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-bold tracking-[0.16em] text-[#FE5000] uppercase">
+              <p className="text-xs font-bold tracking-[0.16em] text-brand-orange uppercase">
                 01 — Five Practical Learning Tracks
               </p>
               <h2
                 id="academy-tracks-heading"
-                className="mt-2 font-display text-3xl font-extrabold text-[#1C1E21] sm:text-4xl"
+                className="mt-2 font-display text-3xl font-extrabold text-ink sm:text-4xl"
               >
                 Explore the curriculum and career pathways.
               </h2>
             </div>
             <Link
               href="/courses"
-              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-[#653819] underline underline-offset-4 hover:text-[#FE5000]"
+              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-brand-brown underline underline-offset-4 hover:text-brand-orange"
             >
               <span>Full Course Platform ({COURSES.length} modules)</span>
               <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
@@ -500,8 +500,8 @@ export function AcademyLandingClient({
                   onClick={() => setSelectedTrack(tab.track)}
                   className={`min-h-11 shrink-0 rounded-full border px-5 py-2 text-sm font-bold transition-colors cursor-pointer ${
                     active
-                      ? "border-[#2C180B] bg-[#2C180B] text-white shadow-sm"
-                      : "border-[#E2DDD5] bg-white text-[#1C1E21] hover:border-[#FE5000]"
+                      ? "border-brand-brown-dark bg-brand-brown-dark text-white shadow-sm"
+                      : "border-border bg-white text-ink hover:border-brand-orange"
                   }`}
                 >
                   {tab.short}
@@ -519,11 +519,11 @@ export function AcademyLandingClient({
               exit={{ opacity: 0, y: -6 }}
               transition={SPRING_PHYSICS}
               role="tabpanel"
-              className="mt-6 grid grid-cols-1 overflow-hidden rounded-3xl border border-[#E2DDD5] bg-white shadow-xs lg:grid-cols-12"
+              className="mt-6 grid grid-cols-1 overflow-hidden rounded-3xl border border-border bg-white shadow-xs lg:grid-cols-12"
             >
               {/* Left Practical Context + Photo */}
-              <div className="border-b border-[#E2DDD5] lg:col-span-5 lg:border-r lg:border-b-0">
-                <div className="relative h-56 w-full overflow-hidden border-b border-[#E2DDD5]">
+              <div className="border-b border-border lg:col-span-5 lg:border-r lg:border-b-0">
+                <div className="relative h-56 w-full overflow-hidden border-b border-border">
                   <Image
                     src={activeTrackMeta.image}
                     alt={`${activeTrackMeta.track} practical learning environment`}
@@ -540,24 +540,24 @@ export function AcademyLandingClient({
                 </div>
 
                 <div className="p-6 sm:p-7">
-                  <h3 className="font-display text-2xl font-bold text-[#1C1E21]">
+                  <h3 className="font-display text-2xl font-bold text-ink">
                     {activeTrackMeta.track}
                   </h3>
 
                   <div className="mt-4 space-y-4">
                     <div>
-                      <p className="text-[11px] font-bold tracking-[0.14em] text-[#653819] uppercase">
+                      <p className="text-[11px] font-bold tracking-[0.14em] text-brand-brown uppercase">
                         What learners practice
                       </p>
-                      <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
+                      <p className="mt-1 text-sm leading-relaxed text-muted">
                         {activeTrackMeta.whatYouDo}
                       </p>
                     </div>
-                    <div className="border-t border-[#E2DDD5] pt-4">
-                      <p className="text-[11px] font-bold tracking-[0.14em] text-[#006747] uppercase">
+                    <div className="border-t border-border pt-4">
+                      <p className="text-[11px] font-bold tracking-[0.14em] text-brand-green uppercase">
                         Progression Pathway
                       </p>
-                      <p className="mt-1 text-sm font-bold text-[#1C1E21]">
+                      <p className="mt-1 text-sm font-bold text-ink">
                         {activeTrackMeta.whereItLeads}
                       </p>
                     </div>
@@ -568,38 +568,38 @@ export function AcademyLandingClient({
               {/* Right Actual Course Modules */}
               <div className="flex flex-col justify-between p-6 sm:p-7 lg:col-span-7">
                 <div>
-                  <p className="text-[11px] font-bold tracking-[0.14em] text-[#FE5000] uppercase">
+                  <p className="text-[11px] font-bold tracking-[0.14em] text-brand-orange uppercase">
                     Included Modules ({trackCourses.length})
                   </p>
                   <div className="mt-4 space-y-4">
                     {trackCourses.map((course) => (
                       <article
                         key={course.id}
-                        className="rounded-2xl border border-[#E2DDD5] bg-[#F8F5F0]/75 p-4 sm:p-5"
+                        className="rounded-2xl border border-border bg-[#F8F5F0]/75 p-4 sm:p-5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-bold tracking-wider text-[#653819] uppercase">
+                          <span className="text-xs font-bold tracking-wider text-brand-brown uppercase">
                             {course.code} · {course.entryLevel}
                           </span>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F2EE] px-2.5 py-0.5 text-xs font-semibold text-[#006747]">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-green-soft px-2.5 py-0.5 text-xs font-semibold text-brand-green">
                             <Clock className="h-3.5 w-3.5" strokeWidth={2} />
                             {course.duration}
                           </span>
                         </div>
-                        <h4 className="mt-2 font-display text-lg font-bold text-[#1C1E21]">
+                        <h4 className="mt-2 font-display text-lg font-bold text-ink">
                           {course.title}
                         </h4>
-                        <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
+                        <p className="mt-1.5 text-sm leading-relaxed text-muted">
                           {course.summary}
                         </p>
-                        <ul className="mt-3 grid grid-cols-1 gap-1.5 border-t border-[#E2DDD5] pt-3 sm:grid-cols-2">
+                        <ul className="mt-3 grid grid-cols-1 gap-1.5 border-t border-border pt-3 sm:grid-cols-2">
                           {course.outcomes.map((outcome) => (
                             <li
                               key={outcome}
-                              className="flex items-start gap-2 text-xs font-medium text-[#1C1E21]"
+                              className="flex items-start gap-2 text-xs font-medium text-ink"
                             >
                               <Check
-                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#006747]"
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-green"
                                 strokeWidth={2.5}
                               />
                               <span>{outcome}</span>
@@ -611,20 +611,20 @@ export function AcademyLandingClient({
                   </div>
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2DDD5] pt-5">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
                   <a
                     href="#apply"
                     onClick={() =>
                       setFormTrack(TRACK_TO_FORM_OPTION[activeTrackMeta.track])
                     }
-                    className="btn-sheen inline-flex min-h-11 items-center gap-2 rounded-full bg-[#C43B00] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#A63100]"
+                    className="btn-sheen inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-orange-cta px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-orange-hover"
                   >
                     <span>Apply for {activeTrackMeta.short}</span>
                     <ArrowRight className="h-4 w-4" strokeWidth={2} />
                   </a>
                   <Link
                     href="/reach"
-                    className="text-xs font-bold text-[#653819] underline underline-offset-4 hover:text-[#C43B00]"
+                    className="text-xs font-bold text-brand-brown underline underline-offset-4 hover:text-brand-orange-cta"
                   >
                     See the 5-stage R.E.A.C.H. model →
                   </Link>
@@ -636,13 +636,13 @@ export function AcademyLandingClient({
       </section>
 
       {/* 4. PROGRAMME INFORMATION AT A GLANCE + CORPORATE SPONSORSHIP BANNER */}
-      <section className="border-b border-[#E2DDD5] bg-white py-14 sm:py-20">
+      <section className="border-b border-border bg-white py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.16em] text-[#006747] uppercase">
+            <p className="text-xs font-bold tracking-[0.16em] text-brand-green uppercase">
               02 — Programme Details &amp; Transparency
             </p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold text-[#1C1E21] sm:text-4xl">
+            <h2 className="mt-2 font-display text-3xl font-extrabold text-ink sm:text-4xl">
               Clear expectations for learners, parents &amp; sponsors.
             </h2>
           </div>
@@ -653,15 +653,15 @@ export function AcademyLandingClient({
               return (
                 <div
                   key={item.title}
-                  className="rounded-2xl border border-[#E2DDD5] bg-[#F8F5F0]/70 p-6"
+                  className="rounded-2xl border border-border bg-[#F8F5F0]/70 p-6"
                 >
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#2C180B] text-[#FFB88C]">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-brown-dark text-[#FFB88C]">
                     <Icon className="h-5 w-5" strokeWidth={1.85} />
                   </span>
-                  <h3 className="mt-4 font-display text-lg font-bold text-[#1C1E21]">
+                  <h3 className="mt-4 font-display text-lg font-bold text-ink">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#4B5563] sm:text-sm">
+                  <p className="mt-2 text-xs leading-relaxed text-muted sm:text-sm">
                     {item.detail}
                   </p>
                 </div>
@@ -670,7 +670,7 @@ export function AcademyLandingClient({
           </div>
 
           {/* Corporate CSI & Business Partnership Callout */}
-          <div className="mt-10 overflow-hidden rounded-3xl border border-[#006747]/25 bg-[#00422D] text-white shadow-lg">
+          <div className="mt-10 overflow-hidden rounded-3xl border border-brand-green/25 bg-[#00422D] text-white shadow-lg">
             <div className="grid grid-cols-1 items-center lg:grid-cols-12">
               <div className="p-7 sm:p-10 lg:col-span-7">
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-[0.12em] text-[#BCE6D3] uppercase">
@@ -680,7 +680,7 @@ export function AcademyLandingClient({
                 <h3 className="mt-4 font-display text-2xl font-extrabold text-white sm:text-3xl">
                   Turn your CSI or skills budget into visible Cape Town employment pathways.
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[#E6F2EE]/90 sm:text-base">
+                <p className="mt-3 text-sm leading-relaxed text-brand-green-soft/90 sm:text-base">
                   Sponsor local Grade 10+ learner cohorts, co-deliver practical workshops, or hire
                   our operating crews (Old S Green, HOP n Drop, GCWR) so commercial revenue directly
                   funds youth training.
@@ -688,7 +688,7 @@ export function AcademyLandingClient({
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <Link
                     href="/it-partnerships"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#00422D] transition-colors hover:bg-[#FFF1EA]"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#00422D] transition-colors hover:bg-brand-orange-soft"
                   >
                     <span>Explore Sponsorship Options</span>
                     <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
@@ -721,12 +721,12 @@ export function AcademyLandingClient({
         {/* 3-Step Learner Journey — Clean Full-Width 3-Column Row */}
         <section aria-labelledby="learner-journey-heading">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.16em] text-[#006747] uppercase">
+            <p className="text-xs font-bold tracking-[0.16em] text-brand-green uppercase">
               How Enrolment Works
             </p>
             <h2
               id="learner-journey-heading"
-              className="mt-2 font-display text-3xl font-extrabold text-[#1C1E21]"
+              className="mt-2 font-display text-3xl font-extrabold text-ink"
             >
               From application to live work in three clear steps.
             </h2>
@@ -755,7 +755,7 @@ export function AcademyLandingClient({
             ].map((item) => (
               <li
                 key={item.step}
-                className="flex flex-col rounded-2xl border border-[#E2DDD5] bg-white p-6 shadow-2xs"
+                className="flex flex-col rounded-2xl border border-border bg-white p-6 shadow-2xs"
               >
                 <span
                   className="flex h-10 w-10 items-center justify-center rounded-xl font-display text-base font-extrabold text-white"
@@ -763,10 +763,10 @@ export function AcademyLandingClient({
                 >
                   {item.step}
                 </span>
-                <h3 className="mt-4 font-display text-xl font-bold text-[#1C1E21]">
+                <h3 className="mt-4 font-display text-xl font-bold text-ink">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+                <p className="mt-2 text-sm leading-relaxed text-muted">
                   {item.desc}
                 </p>
               </li>
@@ -782,17 +782,17 @@ export function AcademyLandingClient({
           >
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-bold tracking-[0.16em] text-[#653819] uppercase">
+                <p className="text-xs font-bold tracking-[0.16em] text-brand-brown uppercase">
                   Quick Self-Check
                 </p>
                 <h2
                   id="eligibility-heading"
-                  className="mt-1 font-display text-2xl font-extrabold text-[#1C1E21]"
+                  className="mt-1 font-display text-2xl font-extrabold text-ink"
                 >
                   Are you ready to apply?
                 </h2>
               </div>
-              <span className="shrink-0 rounded-full border border-[#006747] bg-[#E6F2EE] px-3 py-1 text-xs font-bold text-[#006747]">
+              <span className="shrink-0 rounded-full border border-brand-green bg-brand-green-soft px-3 py-1 text-xs font-bold text-brand-green">
                 {checkedEligibility.length}/{ELIGIBILITY_ITEMS.length} Ready
               </span>
             </div>
@@ -807,26 +807,26 @@ export function AcademyLandingClient({
                     onClick={() => toggleEligibility(item.id)}
                     className={`flex min-h-14 w-full items-start gap-3 rounded-2xl border p-4 text-left transition-colors cursor-pointer ${
                       isChecked
-                        ? "border-[#006747] bg-[#E6F2EE]/55"
-                        : "border-[#E2DDD5] bg-white hover:border-[#653819]"
+                        ? "border-brand-green bg-brand-green-soft/55"
+                        : "border-border bg-white hover:border-brand-brown"
                     }`}
                   >
                     {isChecked ? (
                       <CheckCircle2
-                        className="mt-0.5 h-5 w-5 shrink-0 text-[#006747]"
+                        className="mt-0.5 h-5 w-5 shrink-0 text-brand-green"
                         strokeWidth={2}
                       />
                     ) : (
                       <Circle
-                        className="mt-0.5 h-5 w-5 shrink-0 text-[#4B5563]/50"
+                        className="mt-0.5 h-5 w-5 shrink-0 text-muted/50"
                         strokeWidth={1.8}
                       />
                     )}
                     <div>
-                      <span className="block text-sm font-bold text-[#1C1E21]">
+                      <span className="block text-sm font-bold text-ink">
                         {item.label}
                       </span>
-                      <span className="mt-0.5 block text-xs text-[#4B5563]">
+                      <span className="mt-0.5 block text-xs text-muted">
                         {item.detail}
                       </span>
                     </div>
@@ -840,17 +840,17 @@ export function AcademyLandingClient({
             aria-labelledby="academy-faq-heading"
             className="lg:col-span-7"
           >
-            <p className="text-xs font-bold tracking-[0.16em] text-[#A63100] uppercase">
+            <p className="text-xs font-bold tracking-[0.16em] text-brand-orange-hover uppercase">
               Common Questions
             </p>
             <h2
               id="academy-faq-heading"
-              className="mt-1 font-display text-2xl font-extrabold text-[#1C1E21]"
+              className="mt-1 font-display text-2xl font-extrabold text-ink"
             >
               Frequently Asked Questions
             </h2>
 
-            <div className="mt-4 divide-y divide-[#E2DDD5] overflow-hidden rounded-2xl border border-[#E2DDD5] bg-white">
+            <div className="mt-4 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-white">
               {ACADEMY_FAQS.map((faq, idx) => {
                 const isOpen = openFaq === idx;
                 return (
@@ -859,18 +859,18 @@ export function AcademyLandingClient({
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      className="flex min-h-13 w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-[#1C1E21] hover:bg-[#F8F5F0] cursor-pointer sm:text-base"
+                      className="flex min-h-13 w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-ink hover:bg-[#F8F5F0] cursor-pointer sm:text-base"
                     >
                       <span>{faq.q}</span>
                       <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-[#653819] transition-transform ${
-                          isOpen ? "rotate-180 text-[#C43B00]" : ""
+                        className={`h-4 w-4 shrink-0 text-brand-brown transition-transform ${
+                          isOpen ? "rotate-180 text-brand-orange-cta" : ""
                         }`}
                         strokeWidth={2}
                       />
                     </button>
                     {isOpen && (
-                      <div className="border-t border-[#E2DDD5]/70 bg-[#F8F5F0]/60 px-5 py-4 text-sm leading-relaxed text-[#4B5563]">
+                      <div className="border-t border-border/70 bg-[#F8F5F0]/60 px-5 py-4 text-sm leading-relaxed text-muted">
                         {faq.a}
                       </div>
                     )}
@@ -887,18 +887,18 @@ export function AcademyLandingClient({
           aria-labelledby="apply-form-heading"
           className="scroll-mt-28"
         >
-          <div className="rounded-3xl border border-[#E2DDD5] bg-white p-6 shadow-xs sm:p-10 lg:p-12">
-            <div className="border-b border-[#E2DDD5] pb-6">
-              <p className="text-xs font-bold tracking-[0.14em] text-[#653819] uppercase">
+          <div className="rounded-3xl border border-border bg-white p-6 shadow-xs sm:p-10 lg:p-12">
+            <div className="border-b border-border pb-6">
+              <p className="text-xs font-bold tracking-[0.14em] text-brand-brown uppercase">
                 Learner Application · Cape Town
               </p>
               <h2
                 id="apply-form-heading"
-                className="mt-1.5 font-display text-2xl font-extrabold text-[#1C1E21] sm:text-3xl"
+                className="mt-1.5 font-display text-2xl font-extrabold text-ink sm:text-3xl"
               >
                 Apply for the Next Intake
               </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#4B5563]">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
                 Takes two minutes. No CV needed — our R.E.A.C.H. coordinator
                 will reach out via WhatsApp or phone within 1 business day.
               </p>
@@ -908,7 +908,7 @@ export function AcademyLandingClient({
               <LearnerApplicationForm defaultTrack={formTrack} />
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2DDD5] pt-4 text-xs text-[#4B5563]">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-xs text-muted">
               <span>Have a question before applying?</span>
               <a
                 href={SITE_CONFIG.contact.whatsappHref}
@@ -919,7 +919,7 @@ export function AcademyLandingClient({
                     sourcePage: "/academy#apply",
                   })
                 }
-                className="inline-flex items-center gap-1.5 font-bold text-[#006747] underline decoration-[#006747]/40 underline-offset-4 hover:text-[#1C1E21]"
+                className="inline-flex items-center gap-1.5 font-bold text-brand-green underline decoration-brand-green/40 underline-offset-4 hover:text-ink"
               >
                 <MessageCircle className="h-4 w-4" strokeWidth={2} />
                 <span>WhatsApp Our Coordinator</span>

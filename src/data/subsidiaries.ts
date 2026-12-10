@@ -1,5 +1,12 @@
 export type SubsidiaryId = "greenery" | "hopndrop" | "garage" | "waste";
 
+// Public brand grouping; service IDs and form values stay backwards compatible.
+export const SERVICE_BRANDS = [
+  { name: "Old School Greenery & Maintenance", ids: ["greenery"] },
+  { name: "Hop & Drop", ids: ["hopndrop"] },
+  { name: "Old School GCWR", ids: ["garage", "waste"] },
+] as const satisfies readonly { name: string; ids: readonly SubsidiaryId[] }[];
+
 export interface SubsidiaryInfo {
   id: SubsidiaryId;
   name: string;
@@ -25,13 +32,13 @@ export interface SubsidiaryInfo {
 export const SUBSIDIARIES: SubsidiaryInfo[] = [
   {
     id: "greenery",
-    name: "Old S Green (Old School Greenery & Maintenance)",
-    shortName: "Old S Green",
+    name: "Old School Greenery & Maintenance",
+    shortName: "Old School Greenery",
     logoVariant: "greenery",
     tagline: "Nature's Balance, Crafted with Care",
     oneLiner: "Agriculture, year-round garden care & full home maintenance.",
     description:
-      "A beautiful garden and well-kept home shouldn't be hard work. Our supervised Old S Green teams keep residential and commercial properties neat, healthy, and maintained year-round — from lawn care and tree felling to custom aluminium doors, painting, and carports.",
+      "A beautiful garden and well-kept home shouldn't be hard work. Our Old School Greenery teams keep residential and commercial properties neat, healthy, and maintained year-round — from lawn care and tree felling to custom aluminium doors, painting, and carports.",
     accentColor: "#006747",
     accentBg: "#E6F2EE",
     accentBorder: "#006747",
@@ -43,7 +50,7 @@ export const SUBSIDIARIES: SubsidiaryInfo[] = [
           "Lawn / grass cutting & precision edging",
           "Seasonal clean-ups, pruning & plant care",
           "Tree felling & hedge trimming",
-          "Irrigation, fertilization & soil maintenance",
+          "Irrigation, fertilisation & soil maintenance",
           "Path & driveway clearing and de-weeding",
           "Garage & yard tidying",
         ],
@@ -62,7 +69,7 @@ export const SUBSIDIARIES: SubsidiaryInfo[] = [
     highlights: [
       "Reliable recurring maintenance schedules",
       "Trained local teams under experienced supervision",
-      "Every booking funds R.E.A.C.H. youth apprenticeships",
+      "Supports Old School’s R.E.A.C.H. community development aims",
     ],
     image: "/images/greenery-team.jpg",
     imageAlt: "Old School Greenery & Maintenance team caring for a residential garden and home",
@@ -70,7 +77,7 @@ export const SUBSIDIARIES: SubsidiaryInfo[] = [
   {
     id: "hopndrop",
     name: "Hop & Drop Logistics & Movers",
-    shortName: "HOP n Drop",
+    shortName: "Hop & Drop",
     logoVariant: "hopndrop",
     tagline: "Fast, Friendly, Reliable Movers — Make Your Move",
     oneLiner: "Fast, dependable local delivery, office moves & fleet logistics.",
@@ -111,7 +118,7 @@ export const SUBSIDIARIES: SubsidiaryInfo[] = [
   },
   {
     id: "garage",
-    name: "Garage Cleaning (Old School GCWR)",
+    name: "Old School GCWR — Garage Cleaning",
     shortName: "Garage Cleaning",
     logoVariant: "cleaning",
     tagline: "Reuse, Refurbish, Repurpose",
@@ -143,8 +150,8 @@ export const SUBSIDIARIES: SubsidiaryInfo[] = [
   },
   {
     id: "waste",
-    name: "Waste Cleaning & Recycling (GCWR)",
-    shortName: "Waste Cleaning",
+    name: "Old School GCWR — Waste & Recycling",
+    shortName: "Waste & Recycling",
     logoVariant: "cleaning",
     tagline: "Structured Waste Removal & Responsible Site Clearing",
     oneLiner: "Structured waste removal, eWaste & commercial site clearing.",

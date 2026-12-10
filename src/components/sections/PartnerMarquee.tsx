@@ -8,14 +8,14 @@ interface PartnerMarqueeProps {
 }
 
 const BRAND_HOVER_COLORS: Record<string, string> = {
-  rlabs: "group-hover:border-[#FE5000] group-hover:text-[#FE5000] group-hover:bg-[#FFF1EA]",
-  "soar-soak": "group-hover:border-[#006747] group-hover:text-[#006747] group-hover:bg-[#E6F2EE]",
-  "jonathan-baartman": "group-hover:border-[#653819] group-hover:text-[#653819] group-hover:bg-[#F5EFEA]",
-  gearmaxbfn: "group-hover:border-[#FE5000] group-hover:text-[#FE5000] group-hover:bg-[#FFF1EA]",
-  "essence-hair": "group-hover:border-[#006747] group-hover:text-[#006747] group-hover:bg-[#E6F2EE]",
-  "sa-lending-network": "group-hover:border-[#653819] group-hover:text-[#653819] group-hover:bg-[#F5EFEA]",
-  "cape-estates": "group-hover:border-[#006747] group-hover:text-[#006747] group-hover:bg-[#E6F2EE]",
-  "western-cape-supply": "group-hover:border-[#FE5000] group-hover:text-[#FE5000] group-hover:bg-[#FFF1EA]",
+  rlabs: "group-hover:border-brand-orange group-hover:text-brand-orange group-hover:bg-brand-orange-soft",
+  "soar-soak": "group-hover:border-brand-green group-hover:text-brand-green group-hover:bg-brand-green-soft",
+  "jonathan-baartman": "group-hover:border-brand-brown group-hover:text-brand-brown group-hover:bg-brand-brown-soft",
+  gearmaxbfn: "group-hover:border-brand-orange group-hover:text-brand-orange group-hover:bg-brand-orange-soft",
+  "essence-hair": "group-hover:border-brand-green group-hover:text-brand-green group-hover:bg-brand-green-soft",
+  "sa-lending-network": "group-hover:border-brand-brown group-hover:text-brand-brown group-hover:bg-brand-brown-soft",
+  "cape-estates": "group-hover:border-brand-green group-hover:text-brand-green group-hover:bg-brand-green-soft",
+  "western-cape-supply": "group-hover:border-brand-orange group-hover:text-brand-orange group-hover:bg-brand-orange-soft",
 };
 
 function PartnerPill({
@@ -25,17 +25,17 @@ function PartnerPill({
 }) {
   const hoverStyle =
     BRAND_HOVER_COLORS[partner.id] ??
-    "group-hover:border-[#FE5000] group-hover:text-[#FE5000] group-hover:bg-[#FFF1EA]";
+    "group-hover:border-brand-orange group-hover:text-brand-orange group-hover:bg-brand-orange-soft";
 
   return (
     <div
-      className={`group mx-2.5 flex shrink-0 items-center gap-3 rounded-2xl border border-[#E2DDD5] bg-white px-5 py-3 text-[#4B5563] grayscale transition-all duration-300 hover:grayscale-0 hover:-translate-y-0.5 hover:shadow-md ${hoverStyle}`}
+      className={`group mx-2.5 flex shrink-0 items-center gap-3 rounded-2xl border border-border bg-white px-5 py-3 text-muted grayscale transition-all duration-300 hover:grayscale-0 hover:-translate-y-0.5 hover:shadow-md ${hoverStyle}`}
     >
       <span
         className={`flex h-9 w-9 items-center justify-center rounded-xl font-mono-accent text-xs font-bold transition-colors ${
           partner.featured
-            ? "bg-[#1C1E21] text-white group-hover:bg-[#FE5000]"
-            : "bg-[#F5EFEA] text-[#653819] group-hover:bg-[#006747] group-hover:text-white"
+            ? "bg-ink text-white group-hover:bg-brand-orange"
+            : "bg-brand-brown-soft text-brand-brown group-hover:bg-brand-green group-hover:text-white"
         }`}
       >
         {partner.name
@@ -46,10 +46,10 @@ function PartnerPill({
           .toUpperCase()}
       </span>
       <div className="leading-tight">
-        <div className="font-display text-sm font-bold text-[#1C1E21] transition-colors group-hover:text-current">
+        <div className="font-display text-sm font-bold text-ink transition-colors group-hover:text-current">
           {partner.name}
         </div>
-        <div className="font-mono-accent text-[10px] font-semibold tracking-wider text-[#4B5563]/80 uppercase">
+        <div className="font-mono-accent text-[10px] font-semibold tracking-wider text-muted/80 uppercase">
           {partner.featured ? "Ecosystem Partner" : partner.sector}
         </div>
       </div>
@@ -63,14 +63,14 @@ export function PartnerMarquee({
   return (
     <section
       aria-label={heading}
-      className="border-y border-[#E2DDD5] bg-white/70 py-8"
+      className="border-y border-border bg-white/70 py-8"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
-          <p className="font-mono-accent text-xs font-bold tracking-[0.14em] text-[#653819] uppercase">
+          <p className="font-mono-accent text-xs font-bold tracking-[0.14em] text-brand-brown uppercase">
             {heading}
           </p>
-          <p className="text-xs text-[#4B5563]">
+          <p className="text-xs text-muted">
             Hover any partner to pause &amp; reveal colour
           </p>
         </div>

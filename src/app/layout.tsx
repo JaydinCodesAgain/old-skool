@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: "%s | Old School Business Development",
   },
   description:
-    "Old School business values. Modern execution. Real opportunities. Business development & consulting, the Old School Academy & R.E.A.C.H. programme, active operating subsidiaries (Old S Green, HOP n Drop, GCWR), IT solutions, and flexible SME funding in Cape Town.",
+    "Old School business values. Modern execution. Real opportunities. Business development & consulting, the Old School Academy & R.E.A.C.H. programme, active operating subsidiaries (Old School Greenery, Hop & Drop, GCWR), IT solutions, and flexible SME funding in Cape Town.",
   keywords: [
     "Old School Business Development",
     "Business Dev Academy Cape Town",
@@ -53,8 +53,8 @@ export const metadata: Metadata = {
       "An interconnected Cape Town business-development ecosystem spanning SME consulting, practical skills training, operating subsidiaries, IT solutions, and funding introductions.",
     images: [
       {
-        url: "/images/greenery-team.jpg",
-        alt: "Old School Business Development — Building businesses. Developing people.",
+        url: "/logos/main-logo.png",
+        alt: "Old School — A business development company",
       },
     ],
   },
@@ -70,7 +70,7 @@ const jsonLd = {
       alternateName: "Old Business Dev Academy & R.E.A.C.H. Programme",
       url: SITE_CONFIG.url,
       description:
-        "Practical business, trade, agriculture, logistics, cleaning operations, and IT training for local youth from Grade 10 upwards with paid on-the-job placement.",
+        "Practical skills development and learning pathways through the Old School Academy and R.E.A.C.H. programme.",
       telephone: "+27825958175",
       email: SITE_CONFIG.contact.email,
       founder: {
@@ -123,10 +123,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen bg-[#F8F5F0] text-[#1C1E21] antialiased selection:bg-[#FE5000] selection:text-white">
+      <body className="min-h-screen bg-[#F8F5F0] text-ink antialiased selection:bg-brand-orange selection:text-white">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-[#2C180B] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:outline-2 focus:outline-[#FE5000]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-brand-brown-dark focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:outline-2 focus:outline-brand-orange"
         >
           Skip to main content
         </a>

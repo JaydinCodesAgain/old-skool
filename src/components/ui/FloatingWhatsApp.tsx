@@ -59,7 +59,7 @@ export function FloatingWhatsApp() {
           whileHover={{ y: -3, scale: 1.03 }}
           whileTap={{ scale: 0.96 }}
           transition={SPRING_PHYSICS}
-          className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 inline-flex size-12 items-center justify-center rounded-full border border-white/25 bg-[#006747] text-sm font-bold text-white shadow-lg shadow-black/25 transition-colors hover:bg-[#087853] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FE5000] sm:right-6 sm:bottom-6 sm:w-auto sm:gap-2 sm:pr-4 sm:pl-3"
+          className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 inline-flex size-12 items-center justify-center rounded-full border border-white/25 bg-brand-green text-sm font-bold text-white shadow-lg shadow-black/25 transition-colors hover:bg-[#087853] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-orange sm:right-6 sm:bottom-6 sm:w-auto sm:gap-2 sm:pr-4 sm:pl-3"
         >
           <FaWhatsapp aria-hidden="true" className="size-6 shrink-0" />
           <span className="hidden sm:inline">Let&apos;s chat</span>

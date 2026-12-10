@@ -1,0 +1,746 @@
+--- /dev/null
++++ b/PHASE_1_SETUP.md
+@@ -0,0 +1,45 @@
++# Old School - Phase 1 source update
++
++This release is based on the supplied old-skool-main.zip. It is a focused patch, not a redesign or a complete production-hardening implementation.
++
++## Install and verify locally
++
++Use Node.js 22 or later (22.16 was used for the dependency-free tests).
++
++```bash
++npm ci
++npm run lint
++npm run typecheck
++npm test
++npm run build
++npm run dev
++```
++
++The five submission-http tests passed in the audit environment. Full tests and build were not run because the dependency cache did not contain Zod and the package registry was unavailable in the earlier audit. Check these locally before deploying.
++
++## Configure delivery
++
++Set server-only environment variables in Vercel (Production and your approved test/preview environment). Use either:
++
++- `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (verified sender), `SUBMISSION_TO_EMAIL` (approved recipient); or
++- `SUBMISSION_WEBHOOK_URL` (a trusted HTTPS endpoint that acknowledges only after reliably accepting the enquiry).
++
++If both are set, Resend takes precedence as in the original code. Never prefix these secrets with NEXT_PUBLIC. Do not commit `.env.local`. No credentials are included in this release. Email provider acceptance does not prove inbox delivery; verify actual arrival with a synthetic enquiry. With neither provider configured, normal valid submissions now return HTTP 503 rather than silently disappearing. The original anti-bot honeypot still returns a decoy success intentionally.
++
++## Regression checks
++
++1. With no delivery configuration, submit a valid synthetic quote and confirm the UI shows an error, not success.
++2. Configure delivery and submit test enquiries for all four forms. Check the recipient, contents and reference ID. Simulate provider failure and timeout and confirm the UI does not show success.
++3. Select a service on the subsidiaries page, type notes, change the selection and confirm the notes remain unchanged. Clear all services and ensure a job description is required.
++4. Submit a service-only quote, then check that selected services are listed separately in the delivered payload and email. Use the WhatsApp action to share photos manually; the website does not upload them.
++5. Open `/subsidiaries?pillar=hopndrop&pillar=waste` and confirm the first value is used without a crash.
++6. Check the homepage CTA and keyboard operation of the operating division selector.
++7. Review South African phone validation with actual customer number formats.
++
++## Still outstanding (do not treat this as launch approval)
++
++- Durable submission storage, idempotency, provider delivery receipts and distributed rate limiting are not implemented. The existing instance-local limiter is now bounded but is still unsuitable as a production-wide quota. The app reports uncertain delivery if a timeout occurs; check for an earlier accepted submission before retrying.
++- Existing forms still reset on division changes. Other accessibility issues, full end-to-end tests, analytics and design refactors remain outstanding.
++- About/business development pages and brand/content changes need owner confirmation, including Academy, consent, retention, partnership and insurance claims.
++- Review the schema, copy and approved service options with the owner before production use. WhatsApp photo handling is a deliberate interim choice; confirm it is appropriate for the business's privacy practices.
++- No GitHub or Vercel changes were made. This package is a local source snapshot.
+--- a/package.json
++++ b/package.json
+@@ -6,8 +6,9 @@
+     "dev": "next dev --turbopack",
+     "build": "next build",
+     "start": "next start",
+-    "lint": "next lint",
+-    "test": "node --test tests/validation.test.ts"
++    "lint": "eslint .",
++    "test": "node --experimental-strip-types --test tests/*.test.ts",
++    "typecheck": "tsc --noEmit"
+   },
+   "dependencies": {
+     "@hookform/resolvers": "^5.0.1",
+--- a/src/app/api/submissions/route.ts
++++ b/src/app/api/submissions/route.ts
+@@ -2,9 +2,11 @@
+ import { submissionSchema } from "@/lib/validation";
+ import { SITE_CONFIG } from "@/data/site-config";
+ import type { z } from "zod";
++import { createSubmissionReference, postSubmission, readSubmissionBody, SubmissionBodyError } from "@/lib/submission-http";
+ 
+ const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+ const MAX_REQUESTS_PER_WINDOW = 10;
++const MAX_LOCAL_RATE_LIMIT_KEYS = 10_000;
+ const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+ 
+ function getClientIp(req: NextRequest): string {
+@@ -18,8 +20,15 @@
+ function isRateLimited(ip: string): boolean {
+   const now = Date.now();
+   const entry = rateLimitMap.get(ip);
+-
+-  if (!entry || now > entry.resetAt) {
++  // Bound memory use. This is still instance-local, not a distributed limiter.
++  if (!entry && rateLimitMap.size >= MAX_LOCAL_RATE_LIMIT_KEYS) {
++    for (const [key, value] of rateLimitMap) {
++      if (now >= value.resetAt) rateLimitMap.delete(key);
++    }
++    if (rateLimitMap.size >= MAX_LOCAL_RATE_LIMIT_KEYS) return true;
++  }
++
++  if (!entry || now >= entry.resetAt) {
+     rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+     return false;
+   }
+@@ -52,7 +61,7 @@
+       `Suburb / Area: ${data.suburb}`,
+       `Property Type: ${data.propertyType || "Not specified"}`,
+       `Preferred Date: ${data.preferredDate || "Flexible"}`,
+-      `Supporting Photo Reference: ${data.photoName ? `${data.photoName} (${Math.round((data.photoSize || 0) / 1024)} KB)` : "None attached"}`,
++      `Selected Services: ${data.selectedServices.join(", ") || "Not specified"}`,
+       "",
+       "Scope of Work:",
+       data.notes,
+@@ -127,8 +136,8 @@
+       );
+     }
+ 
+-    const body = await req.json().catch(() => null);
+-    if (!body || typeof body !== "object") {
++    const body = await readSubmissionBody(req);
++    if (!body || typeof body !== "object" || Array.isArray(body)) {
+       return NextResponse.json(
+         { ok: false, error: "Invalid request payload." },
+         { status: 400 }
+@@ -136,7 +145,7 @@
+     }
+ 
+     // Honeypot check: silently accept to avoid tipping off bots
+-    if (typeof body.website === "string" && body.website.trim().length > 0) {
++    if ("website" in body && typeof body.website === "string" && body.website.trim().length > 0) {
+       return NextResponse.json({ ok: true, id: "filtered" }, { status: 200 });
+     }
+ 
+@@ -153,7 +162,7 @@
+     }
+ 
+     const data = parsed.data;
+-    const referenceId = `OS-${Date.now().toString(36).toUpperCase()}`;
++    const referenceId = createSubmissionReference();
+ 
+     // Optional Resend email delivery
+     const resendApiKey = process.env.RESEND_API_KEY;
+@@ -171,7 +180,7 @@
+ 
+       const replyTo = getReplyTo(data);
+ 
+-      const res = await fetch("https://api.resend.com/emails", {
++      const res = await postSubmission("https://api.resend.com/emails", {
+         method: "POST",
+         headers: {
+           Authorization: `Bearer ${resendApiKey}`,
+@@ -189,7 +198,7 @@
+       });
+ 
+       if (!res.ok) {
+-        console.error("Resend delivery failed:", await res.text());
++        console.error("Resend delivery failed:", res.status, referenceId);
+         return NextResponse.json(
+           {
+             ok: false,
+@@ -210,7 +219,7 @@
+     // Optional generic webhook delivery
+     const webhookUrl = process.env.SUBMISSION_WEBHOOK_URL;
+     if (webhookUrl) {
+-      const res = await fetch(webhookUrl, {
++      const res = await postSubmission(webhookUrl, {
+         method: "POST",
+         headers: { "Content-Type": "application/json" },
+         body: JSON.stringify({
+@@ -221,7 +230,7 @@
+       });
+ 
+       if (!res.ok) {
+-        console.error("Webhook delivery failed:", res.status);
++        console.error("Webhook delivery failed:", res.status, referenceId);
+         return NextResponse.json(
+           {
+             ok: false,
+@@ -239,22 +248,21 @@
+       });
+     }
+ 
+-    // Fallback when neither RESEND_API_KEY nor SUBMISSION_WEBHOOK_URL is configured
+-    console.info(`[Submission ${referenceId}]`, {
+-      type: data.type,
+-      receivedAt: new Date().toISOString(),
+-    });
+-
+-    return NextResponse.json({
+-      ok: true,
+-      id: referenceId,
+-      delivery: "logged",
+-    });
++    // Do not acknowledge an enquiry that has neither been stored nor accepted by a provider.
++    console.error("Submission delivery is not configured.");
++    return NextResponse.json(
++      { ok: false, error: "Online submissions are temporarily unavailable. Please contact us via WhatsApp or phone." },
++      { status: 503 }
++    );
+   } catch (error) {
+-    console.error("Submission handler error:", error);
++    if (error instanceof SubmissionBodyError) {
++      return NextResponse.json({ ok: false, error: error.message }, { status: error.status });
++    }
++    // Do not log raw provider errors or submission bodies (may contain personal information).
++    console.error("Submission handler failed.", error instanceof Error ? error.name : "UnknownError");
+     return NextResponse.json(
+-      { ok: false, error: "An unexpected error occurred. Please try again." },
+-      { status: 500 }
++      { ok: false, error: "We could not confirm your submission. Please contact us via WhatsApp or phone before retrying." },
++      { status: 503 }
+     );
+   }
+ }
+--- a/src/app/subsidiaries/page.tsx
++++ b/src/app/subsidiaries/page.tsx
+@@ -15,7 +15,7 @@
+ export default async function SubsidiariesPage({
+   searchParams,
+ }: {
+-  searchParams: Promise<{ pillar?: string; division?: string }>;
++  searchParams: Promise<{ pillar?: string | string[]; division?: string | string[] }>;
+ }) {
+   const params = await searchParams;
+   const initialPillar = resolveSubsidiaryPillar(params.pillar ?? params.division);
+--- a/src/components/forms/IntakeForms.tsx
++++ b/src/components/forms/IntakeForms.tsx
+@@ -12,8 +12,6 @@
+   MessageCircle,
+   Sparkles,
+   ShieldCheck,
+-  ImagePlus,
+-  X,
+ } from "lucide-react";
+ import { MagneticButton } from "@/components/ui/MagneticButton";
+ import { trackEvent } from "@/lib/analytics";
+@@ -22,6 +20,7 @@
+ import { z } from "zod";
+ import {
+   LEARNER_TRACK_OPTIONS,
++  contactPhoneSchema,
+   learnerApplicationSchema,
+   generalContactSchema,
+   type LearnerFormData,
+@@ -472,9 +471,9 @@
+   location: z.string().trim().min(2, "Please provide your Cape Town suburb/area."),
+   propertyType: z.enum(["Residential Home", "Commercial / Office", "Estate / Complex"]),
+   preferredDate: z.string().optional(),
+-  scope: z.string().trim().min(10, "Tell us a quick sentence about the job scope."),
++  scope: z.string().trim().max(2000),
+   contactName: z.string().trim().min(2, "Please enter your name."),
+-  contactPhone: z.string().trim().min(9, "Please enter your phone or WhatsApp number."),
++  contactPhone: contactPhoneSchema,
+   contactEmail: z
+     .string()
+     .trim()
+@@ -509,15 +508,13 @@
+   const [submitted, setSubmitted] = useState(false);
+   const [referenceId, setReferenceId] = useState<string | undefined>();
+   const [submitError, setSubmitError] = useState<string | null>(null);
+-  const [photoFile, setPhotoFile] = useState<{ name: string; size: number } | null>(null);
+-  const [photoError, setPhotoError] = useState<string | null>(null);
+ 
+   const {
+     register,
+     handleSubmit,
+     reset,
+     watch,
+-    setValue,
++    setError,
+     formState: { errors, isSubmitting },
+   } = useForm<LocalQuoteFormData>({
+     resolver: zodResolver(quoteSchema),
+@@ -526,23 +523,12 @@
+       propertyType: "Residential Home",
+       preferredDate: "",
+       contactEmail: "",
+-      scope:
+-        selectedServices.length > 0
+-          ? `Interested in: ${selectedServices.join(", ")}.`
+-          : "",
++      scope: "",
+       popiaConsent: undefined,
+       website: "",
+     },
+   });
+ 
+-  useEffect(() => {
+-    if (selectedServices.length > 0) {
+-      setValue("scope", `Interested in: ${selectedServices.join(", ")}.`, {
+-        shouldValidate: false,
+-      });
+-    }
+-  }, [selectedServices, setValue]);
+-
+   const watchedSubsidiary = watch("subsidiary");
+   const watchedLocation = watch("location");
+   const watchedScope = watch("scope");
+@@ -550,11 +536,15 @@
+   const whatsappPrefill = `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(
+     `Hi Charles, I'd like a quote for ${watchedSubsidiary}${
+       watchedLocation ? ` in ${watchedLocation}` : ""
+-    }.${watchedScope ? ` Scope: ${watchedScope}` : ""}`
++    }.${selectedServices.length ? ` Services: ${selectedServices.join(", ")}.` : ""}${watchedScope ? ` Scope: ${watchedScope}` : ""}`
+   )}`;
+ 
+   const onSubmit = async (data: LocalQuoteFormData) => {
+     setSubmitError(null);
++    if (!selectedServices.length && data.scope.length < 8) {
++      setError("scope", { type: "manual", message: "Select a service or briefly describe the job." }, { shouldFocus: true });
++      return;
++    }
+     const result = await submitToApi({
+       type: "quote",
+       fullName: data.contactName,
+@@ -565,8 +555,7 @@
+       suburb: data.location,
+       preferredDate: data.preferredDate || "",
+       notes: data.scope,
+-      photoName: photoFile?.name,
+-      photoSize: photoFile?.size,
++      selectedServices,
+       popiaConsent: data.popiaConsent,
+       website: data.website || "",
+     });
+@@ -592,18 +581,12 @@
+       {submitted ? (
+         <SuccessPanel
+           key="success"
+-          title="Quote Request Logged"
++          title="Quote Request Submitted"
+           referenceId={referenceId}
+-          whatsappHref={whatsappPrefill}
+-          message={
+-            photoFile
+-              ? "Charles and our operations team have received your job details and will respond within 1 business day. If you would like to send site photos directly right now, tap WhatsApp below."
+-              : "Charles and our operations team have received your job details and will respond within 1 business day with a clear, honest quote. Every job directly supports R.E.A.C.H. youth training."
+-          }
++          whatsappHref={`https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(`Hi Charles, I would like to share site photos for quote ${referenceId ?? "request"}.`)}`}
++          message="Your request has been accepted for processing. To share site photographs, tap WhatsApp below and include your reference number."
+           onReset={() => {
+             reset();
+-            setPhotoFile(null);
+-            setPhotoError(null);
+             setReferenceId(undefined);
+             setSubmitted(false);
+           }}
+@@ -752,84 +735,23 @@
+           {/* Row 4: Scope of Work */}
+           <div>
+             <label htmlFor="quote-scope" className={labelBase}>
+-              Scope of Work <span className="text-[#C43B00]">*</span>
++              {selectedServices.length ? "Additional job details (optional)" : "Scope of Work *"}
+             </label>
+             <textarea
+               id="quote-scope"
+               rows={3}
+               aria-invalid={Boolean(errors.scope)}
++              aria-describedby={errors.scope ? "quote-scope-error" : undefined}
+               placeholder="Briefly describe what you need done (e.g. lawn & tree felling, 2-bedroom move, full garage clear-out)..."
+               className={inputBase}
+               {...register("scope")}
+             />
+-            <FieldError message={errors.scope?.message} />
+-          </div>
+-
+-          {/* Row 5: Clean Optional Photo Attachment */}
+-          <div>
+-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-[#D8D1C6] bg-[#F7F3EC]/55 px-3.5 py-2.5">
+-              <label
+-                htmlFor="quote-photo"
+-                className="inline-flex items-center gap-2 text-xs font-semibold text-[#2C180B] cursor-pointer hover:text-[#C43B00]"
+-              >
+-                <ImagePlus className="h-4 w-4 text-[#653819]" strokeWidth={1.9} />
+-                <span>
+-                  {photoFile ? photoFile.name : "Attach a site photo"}
+-                </span>
+-                {!photoFile && (
+-                  <span className="font-normal text-[#6B7280]">
+-                    (optional, max 5MB)
+-                  </span>
+-                )}
+-              </label>
+-              <input
+-                id="quote-photo"
+-                type="file"
+-                accept="image/*"
+-                className="sr-only"
+-                onChange={(e) => {
+-                  const file = e.target.files?.[0];
+-                  setPhotoError(null);
+-                  if (!file) {
+-                    setPhotoFile(null);
+-                    return;
+-                  }
+-                  if (!file.type.startsWith("image/")) {
+-                    setPhotoError("Please select an image file (JPG, PNG, WebP).");
+-                    setPhotoFile(null);
+-                    return;
+-                  }
+-                  if (file.size > 5 * 1024 * 1024) {
+-                    setPhotoError("Photo must be under 5MB.");
+-                    setPhotoFile(null);
+-                    return;
+-                  }
+-                  setPhotoFile({ name: file.name, size: file.size });
+-                }}
+-              />
+-              {photoFile ? (
+-                <button
+-                  type="button"
+-                  onClick={() => {
+-                    setPhotoFile(null);
+-                    setPhotoError(null);
+-                  }}
+-                  aria-label="Remove attached photo"
+-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#653819] hover:text-[#C43B00] cursor-pointer"
+-                >
+-                  <X className="h-3.5 w-3.5" />
+-                  <span>Remove</span>
+-                </button>
+-              ) : (
+-                <label
+-                  htmlFor="quote-photo"
+-                  className="rounded-md border border-[#D8D1C6] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1C1E21] hover:border-[#653819] cursor-pointer"
+-                >
+-                  Choose file
+-                </label>
+-              )}
+-            </div>
+-            {photoError && <FieldError message={photoError} />}
++            <FieldError id="quote-scope-error" message={errors.scope?.message} />
++          </div>
++
++          <div className="rounded-lg border border-dashed border-[#D8D1C6] bg-[#F7F3EC]/55 px-3.5 py-3 text-xs text-[#4B5563]">
++            <p className="font-semibold text-[#2C180B]">Have site photos?</p>
++            <p className="mt-1">Photos are not uploaded through this form. Submit your quote, then use WhatsApp to send them with your reference number.</p>
+           </div>
+ 
+           <div>
+@@ -935,10 +857,7 @@
+   contactPerson: z.string().trim().min(2, "Please enter your full name."),
+   role: z.string().trim().min(2, "Please share your role or title."),
+   contactEmail: z.string().trim().email("Please enter a valid business email address."),
+-  contactPhone: z
+-    .string()
+-    .trim()
+-    .min(9, "Please enter a valid South African phone or WhatsApp number."),
++  contactPhone: contactPhoneSchema,
+   partnershipModel: z.enum([
+     "Hire IT & Business Solutions / Flexible Funding",
+     "Sponsor & Fund R.E.A.C.H. Learners (CSI / B-BBEE)",
+--- a/src/components/sections/HomeEcosystemHero.tsx
++++ b/src/components/sections/HomeEcosystemHero.tsx
+@@ -156,7 +156,7 @@
+             <div className="mt-6 flex flex-wrap items-center gap-3">
+               <a
+                 href="#ecosystem"
+-                className="btn-sheen btn-tactile inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[#FE5000] px-7 py-3 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(254,80,0,0.5)] transition-colors hover:bg-[#DC4400] sm:text-base"
++                className="btn-sheen btn-tactile inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[#C43B00] px-7 py-3 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(254,80,0,0.5)] transition-colors hover:bg-[#A83200] sm:text-base"
+               >
+                 <span>Explore What We Do</span>
+                 <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
+--- a/src/components/sections/SubsidiariesLandingClient.tsx
++++ b/src/components/sections/SubsidiariesLandingClient.tsx
+@@ -393,7 +393,7 @@
+       >
+         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+           <div
+-            role="tablist"
++            role="group"
+             aria-label="Old School Operating Divisions"
+             className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
+           >
+@@ -405,8 +405,7 @@
+                 <button
+                   key={sub.id}
+                   type="button"
+-                  role="tab"
+-                  aria-selected={isActive}
++                  aria-pressed={isActive}
+                   onClick={() => selectDivision(sub.id, "services_tab_bar")}
+                   className={`group flex items-center gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-all duration-200 cursor-pointer ${
+                     isActive
+@@ -453,7 +452,6 @@
+               animate={{ opacity: 1, y: 0 }}
+               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+               transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+-              role="tabpanel"
+               className="space-y-8"
+             >
+               {/* Active Division Summary Card — Clean Copy + Prominent Brand Logo Showcase (No Duplicate Photo) */}
+@@ -850,6 +848,7 @@
+                     <button
+                       key={`quote-tab-${sub.id}`}
+                       type="button"
++                      aria-pressed={isActive}
+                       onClick={() => selectDivision(sub.id, "quote_form_tabs")}
+                       className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                         isActive
+--- /dev/null
++++ b/src/lib/submission-http.ts
+@@ -0,0 +1,54 @@
++import { randomUUID } from "node:crypto";
++
++export const MAX_SUBMISSION_BYTES = 32 * 1024;
++export const DELIVERY_TIMEOUT_MS = 10_000;
++
++export class SubmissionBodyError extends Error {
++  readonly status: number;
++  constructor(status: number, message: string) {
++    super(message);
++    this.status = status;
++  }
++}
++
++export async function readSubmissionBody(request: Request): Promise<unknown> {
++  if (request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
++    throw new SubmissionBodyError(415, "Please submit JSON.");
++  }
++  const length = request.headers.get("content-length");
++  if (length && Number(length) > MAX_SUBMISSION_BYTES) {
++    throw new SubmissionBodyError(413, "Your submission is too large.");
++  }
++  if (!request.body) throw new SubmissionBodyError(400, "Invalid request payload.");
++  const reader = request.body.getReader();
++  const decoder = new TextDecoder("utf-8", { fatal: true });
++  let size = 0;
++  let text = "";
++  try {
++    while (true) {
++      const { done, value } = await reader.read();
++      if (done) break;
++      size += value.byteLength;
++      if (size > MAX_SUBMISSION_BYTES) {
++        await reader.cancel().catch(() => undefined);
++        throw new SubmissionBodyError(413, "Your submission is too large.");
++      }
++      text += decoder.decode(value, { stream: true });
++    }
++    text += decoder.decode();
++    return JSON.parse(text) as unknown;
++  } catch (error) {
++    if (error instanceof SubmissionBodyError) throw error;
++    throw new SubmissionBodyError(400, "Invalid request payload.");
++  } finally {
++    reader.releaseLock();
++  }
++}
++
++export function createSubmissionReference(): string {
++  return `OS-${randomUUID().toUpperCase()}`;
++}
++
++export async function postSubmission(url: string, init: RequestInit): Promise<Response> {
++  return fetch(url, { ...init, signal: AbortSignal.timeout(DELIVERY_TIMEOUT_MS), redirect: "error", cache: "no-store" });
++}
+--- a/src/lib/validation.ts
++++ b/src/lib/validation.ts
+@@ -8,15 +8,17 @@
+   "IT Basics & Digital Support",
+ ] as const;
+ 
++export const contactPhoneSchema = z.string().trim().max(25).refine((value) => {
++  if (!/^\+?[0-9 ()-]+$/.test(value)) return false;
++  const compact = value.replace(/[ ()-]/g, "");
++  return /^(?:0[1-9]\d{8}|(?:\+27|27|0027)[1-9]\d{8})$/.test(compact);
++}, "Enter a valid South African phone or WhatsApp number.");
++
+ export const learnerApplicationSchema = z
+   .object({
+     type: z.literal("learner"),
+     fullName: z.string().trim().min(2, "Please enter your full name.").max(120),
+-    phone: z
+-      .string()
+-      .trim()
+-      .min(9, "Enter a valid South African phone or WhatsApp number.")
+-      .max(25),
++    phone: contactPhoneSchema,
+     localArea: z.string().trim().min(2, "Please enter your suburb or local area.").max(100),
+     gradePassed: z.enum([
+       "Grade 10",
+@@ -45,7 +47,7 @@
+           message: "Parent or guardian full name is required for applicants under 18.",
+         });
+       }
+-      if (!data.guardianPhone || data.guardianPhone.trim().length < 9) {
++      if (!contactPhoneSchema.safeParse(data.guardianPhone).success) {
+         ctx.addIssue({
+           code: z.ZodIssueCode.custom,
+           path: ["guardianPhone"],
+@@ -66,11 +68,7 @@
+ export const serviceQuoteSchema = z.object({
+   type: z.literal("quote").default("quote"),
+   fullName: z.string().trim().min(2, "Please enter your name.").max(120),
+-  phone: z
+-    .string()
+-    .trim()
+-    .min(9, "Enter a valid phone or WhatsApp number.")
+-    .max(25),
++  phone: contactPhoneSchema,
+   email: z
+     .string()
+     .trim()
+@@ -86,16 +84,18 @@
+   notes: z
+     .string()
+     .trim()
+-    .min(8, "Please briefly describe the job or property scope.")
+     .max(2000),
+-  photoName: z.string().trim().max(160).optional(),
+-  photoSize: z.number().max(5 * 1024 * 1024, "Photo must be under 5MB.").optional(),
++  selectedServices: z.array(z.string().trim().min(1).max(200)).max(40).default([]),
+   popiaConsent: z.literal(true, {
+     errorMap: () => ({
+       message: "Please accept the privacy notice to submit your quote request.",
+     }),
+   }),
+   website: z.string().max(0).optional(), // Honeypot
++}).superRefine((data, ctx) => {
++  if (!data.selectedServices.length && data.notes.length < 8) {
++    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["notes"], message: "Select a service or briefly describe the job." });
++  }
+ });
+ 
+ export const partnerEnquirySchema = z.object({
+@@ -107,7 +107,7 @@
+     .trim()
+     .min(2, "Please enter your business or organisation name.")
+     .max(140),
+-  phone: z.string().trim().min(9, "Enter a valid contact number.").max(25),
++  phone: contactPhoneSchema,
+   email: z.string().trim().email("Enter a valid business email address."),
+   interestArea: z.string().trim().min(1, "Please select an area of interest.").max(120),
+   preferredCallDate: z.string().trim().max(40).optional().or(z.literal("")),
+@@ -125,11 +125,7 @@
+   fullName: z.string().trim().min(2, "Please enter your full name.").max(120),
+   company: z.string().trim().max(140).optional().or(z.literal("")),
+   email: z.string().trim().email("Enter a valid email address."),
+-  phone: z
+-    .string()
+-    .trim()
+-    .min(9, "Enter a valid South African phone or WhatsApp number.")
+-    .max(25),
++  phone: contactPhoneSchema,
+   enquiryType: z.enum([
+     "General Business Enquiry",
+     "Subsidiary Service Quote (Old S Green / HOP n Drop / GCWR)",
+@@ -163,9 +159,9 @@
+ export type GeneralContactFormData = z.infer<typeof generalContactSchema>;
+ 
+ export function resolveSubsidiaryPillar(
+-  raw?: string | null
++  raw?: string | string[] | null
+ ): "greenery" | "hopndrop" | "garage" | "waste" {
+-  const normalized = (raw || "").trim().toLowerCase();
++  const normalized = (Array.isArray(raw) ? raw[0] ?? "" : raw ?? "").trim().toLowerCase();
+   if (
+     normalized === "hopndrop" ||
+     normalized === "hop-n-drop" ||
+--- /dev/null
++++ b/tests/submission-http.test.ts
+@@ -0,0 +1,23 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { createSubmissionReference, readSubmissionBody, MAX_SUBMISSION_BYTES, SubmissionBodyError } from "../src/lib/submission-http.ts";
++
++const request = (body: string, contentType = "application/json") => new Request("https://example.test/api/submissions", { method: "POST", headers: { "Content-Type": contentType }, body });
++
++test("accepts valid JSON", async () => {
++  assert.deepEqual(await readSubmissionBody(request('{"type":"quote"}')), { type: "quote" });
++});
++test("rejects unsupported content types", async () => {
++  await assert.rejects(readSubmissionBody(request("hello", "text/plain")), (error) => error instanceof SubmissionBodyError && error.status === 415);
++});
++test("rejects malformed JSON", async () => {
++  await assert.rejects(readSubmissionBody(request("{")), (error) => error instanceof SubmissionBodyError && error.status === 400);
++});
++test("rejects oversized bodies without trusting Content-Length", async () => {
++  await assert.rejects(readSubmissionBody(request(JSON.stringify("x".repeat(MAX_SUBMISSION_BYTES)))), (error) => error instanceof SubmissionBodyError && error.status === 413);
++});
++test("generates distinct references", () => {
++  const ids = new Set(Array.from({ length: 1000 }, createSubmissionReference));
++  assert.equal(ids.size, 1000);
++  assert.match([...ids][0], /^OS-[0-9A-F-]{36}$/);
++});
+--- a/tests/validation.test.ts
++++ b/tests/validation.test.ts
+@@ -2,6 +2,7 @@
+ import assert from "node:assert/strict";
+ import {
+   learnerApplicationSchema,
++  contactPhoneSchema,
+   serviceQuoteSchema,
+   partnerEnquirySchema,
+   generalContactSchema,
+@@ -63,37 +64,20 @@
+   assert.equal(validMinor.success, true);
+ });
+ 
+-test("serviceQuoteSchema validates quote details, optional email, and rejects oversize photos", () => {
+-  const valid = serviceQuoteSchema.safeParse({
+-    type: "quote",
+-    fullName: "David Petersen",
+-    phone: "082 595 8175",
+-    email: "david@example.co.za",
+-    pillar: "Old S Green (Greenery & Home Maintenance)",
+-    propertyType: "Residential Home",
+-    suburb: "Durbanville",
+-    preferredDate: "2026-12-15",
+-    notes: "Full front and back lawn cut plus hedge trimming.",
+-    photoName: "garden.jpg",
+-    photoSize: 1024 * 500,
+-    popiaConsent: true,
+-    website: "",
+-  });
+-  assert.equal(valid.success, true);
++test("serviceQuoteSchema requires a service or meaningful notes", () => {
++  const base = {
++    type: "quote", fullName: "David Petersen", phone: "082 595 8175",
++    pillar: "Old S Green (Greenery & Home Maintenance)", suburb: "Durbanville",
++    popiaConsent: true, website: "",
++  };
++  assert.equal(serviceQuoteSchema.safeParse({ ...base, notes: "Full lawn cut." }).success, true);
++  assert.equal(serviceQuoteSchema.safeParse({ ...base, notes: "", selectedServices: ["Lawn cutting"] }).success, true);
++  assert.equal(serviceQuoteSchema.safeParse({ ...base, notes: "", selectedServices: [] }).success, false);
++});
+ 
+-  const oversizePhoto = serviceQuoteSchema.safeParse({
+-    type: "quote",
+-    fullName: "David Petersen",
+-    phone: "082 595 8175",
+-    pillar: "Old S Green (Greenery & Home Maintenance)",
+-    suburb: "Durbanville",
+-    notes: "Full front and back lawn cut plus hedge trimming.",
+-    photoName: "huge.jpg",
+-    photoSize: 8 * 1024 * 1024,
+-    popiaConsent: true,
+-    website: "",
+-  });
+-  assert.equal(oversizePhoto.success, false);
++test("South African phone validation rejects alphabetic input", () => {
++  for (const value of ["082 595 8175", "+27 82 595 8175", "021 555 0199"]) assert.equal(contactPhoneSchema.safeParse(value).success, true);
++  for (const value of ["abcdefghij", "123", "+27 82 abc 8175"]) assert.equal(contactPhoneSchema.safeParse(value).success, false);
+ });
+ 
+ test("partnerEnquirySchema requires valid business email and phone", () => {
+@@ -164,3 +148,8 @@
+   assert.equal(resolveSubsidiaryPillar("waste-recycling"), "waste");
+   assert.equal(resolveSubsidiaryPillar(undefined), "greenery");
+ });
++
++test("repeated subsidiary parameters do not throw", () => {
++  assert.equal(resolveSubsidiaryPillar(["hopndrop", "waste"]), "hopndrop");
++  assert.equal(resolveSubsidiaryPillar([]), "greenery");
++});

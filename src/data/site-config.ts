@@ -5,12 +5,6 @@ export const SITE_CONFIG = {
   ethos:
     "Professional, never rigid; traditional in our dealings, never boring in our approach.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.old-school.co.za",
-  homeHeroPhoto: {
-    src: "/images/greenery-team.jpg",
-    alt: "Two people pruning a garden and doing exterior maintenance at a home",
-    mobilePosition: "90% 50%",
-    desktopPosition: "50% 59%",
-  },
   // Editable client contact config — update email/phone here to propagate site-wide
   contact: {
     founderName: "Charles Carstens",
@@ -28,8 +22,9 @@ export const SITE_CONFIG = {
   },
   navLinks: [
     { label: "Home", href: "/" },
+    { label: "About", href: "/about" },
     { label: "Services", href: "/subsidiaries" },
-    { label: "Business Support", href: "/it-partnerships" },
+    { label: "Business Development", href: "/business-development" },
     { label: "Academy", href: "/academy" },
     { label: "R.E.A.C.H.", href: "/reach" },
     { label: "Our Work", href: "/experience" },
@@ -43,15 +38,17 @@ export const SITE_CONFIG = {
       { label: "Learner Application (Gr 10+)", href: "/academy#apply" },
     ],
     subsidiaries: [
-      { label: "All Operating Divisions", href: "/subsidiaries" },
-      { label: "Old S Green (Greenery & Home)", href: "/services/old-s-green" },
-      { label: "HOP n Drop (Logistics & Moves)", href: "/services/hop-n-drop" },
-      { label: "Garage Cleaning (GCWR)", href: "/services/gcwr" },
-      { label: "Waste Cleaning & Recycling", href: "/services/waste-recycling" },
+      { label: "All Local Services", href: "/subsidiaries" },
+      { label: "Old School Greenery & Maintenance", href: "/services/old-s-green" },
+      { label: "Hop & Drop (Logistics & Moves)", href: "/services/hop-n-drop" },
+      { label: "GCWR · Garage Cleaning", href: "/services/gcwr" },
+      { label: "GCWR · Waste & Recycling", href: "/services/waste-recycling" },
       { label: "Request a Service Quote", href: "/subsidiaries#quote" },
     ],
     partners: [
-      { label: "Business Support, IT & Funding", href: "/it-partnerships" },
+      { label: "Business Development", href: "/business-development" },
+      { label: "IT & Funding", href: "/it-partnerships" },
+      { label: "About Old School", href: "/about" },
       { label: "Our Work & Track Record", href: "/experience" },
       { label: "RLabs & SOAR/SOAK Collaborations", href: "/experience#partners" },
       { label: "Work With Old School", href: "/contact" },
@@ -59,9 +56,9 @@ export const SITE_CONFIG = {
   },
   verifiedFacts: [
     {
-      figure: "04",
-      label: "Active Operating Service Pillars",
-      detail: "Old S Green, HOP n Drop, Garage Cleaning & Waste Recycling",
+      figure: "03",
+      label: "Commercial service brands",
+      detail: "Old School Greenery, Hop & Drop and GCWR",
     },
     {
       figure: "05",
