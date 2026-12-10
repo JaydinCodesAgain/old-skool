@@ -81,20 +81,26 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="font-display text-xl font-bold">5. Your Rights &amp; Contact</h2>
+            <h2 className="font-display text-xl font-bold">5. Optional website analytics</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              If enabled, optional analytics count selected website interactions by day, without recording form contents, visitor profiles or page URLs. They are off unless you allow them using the website footer. Your choice is stored on this device and can be changed at any time. Browser privacy signals are respected. A pseudonymous network-based rate-limit token may be used to prevent abuse; hosting infrastructure may maintain technical logs. Operational totals of stored enquiries are separate from optional analytics.
+            </p>
+          </section>
+          <section>
+            <h2 className="font-display text-xl font-bold">6. Your Rights &amp; Contact</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
               You may request access to, correction of, or deletion of your personal information at
               any time by contacting us at{" "}
               <a
                 href={`mailto:${SITE_CONFIG.contact.email}`}
-                className="font-semibold text-brand-orange underline underline-offset-4"
+                className="font-semibold text-brand-orange-cta underline underline-offset-4"
               >
                 {SITE_CONFIG.contact.email}
               </a>{" "}
               or calling{" "}
               <a
                 href={SITE_CONFIG.contact.phoneHref}
-                className="font-semibold text-brand-orange underline underline-offset-4"
+                className="font-semibold text-brand-orange-cta underline underline-offset-4"
               >
                 {SITE_CONFIG.contact.phoneDisplay}
               </a>

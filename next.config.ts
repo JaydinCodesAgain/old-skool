@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { canIndexSite } from "./src/lib/indexing";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -8,6 +9,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
   },
@@ -15,8 +17,12 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/(.*)",
-        headers: securityHeaders,
+        headers: [
+          ...securityHeaders,
+          ...(!canIndexSite() ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
+        ],
       },
+      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
     ];
   },
 };

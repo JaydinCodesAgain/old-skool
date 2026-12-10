@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { AnalyticsPreferences } from "./AnalyticsPreferences";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -169,6 +170,8 @@ export function Footer() {
             </div>
           </div>
         </div>
+
+        <AnalyticsPreferences />
 
         {/* Bottom Editorial Colophon */}
         <div className="mt-6 flex flex-col gap-2 border-t border-white/12 pt-4 text-xs text-[#F8F5F0]/65 sm:flex-row sm:items-center sm:justify-between sm:pr-32">

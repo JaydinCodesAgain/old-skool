@@ -120,7 +120,7 @@ export function ContactHubClient() {
               </p>
               <h1 className="mt-4 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-white sm:text-5xl">
                 Direct, reliable communication —{" "}
-                <span className="text-brand-orange">built on old-school accountability.</span>
+                <span className="text-brand-orange-cta">built on old-school accountability.</span>
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#F8F5F0]/80 sm:text-lg">
                 Whether you need a commercial service quote, SME advisory and funding support,
@@ -131,7 +131,7 @@ export function ContactHubClient() {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <a
                   href="#contact-form"
-                  className="btn-sheen inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-orange px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-orange/25 transition-colors hover:bg-[#DC4400]"
+                  className="btn-sheen inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-orange-cta px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-orange/25 transition-colors hover:bg-brand-orange-hover"
                 >
                   <span>Send an Enquiry</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
@@ -208,7 +208,7 @@ export function ContactHubClient() {
                   >
                     <Icon className="h-5 w-5" strokeWidth={1.85} />
                   </span>
-                  <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-orange" />
+                  <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-orange-cta" />
                 </div>
                 <div className="mt-4">
                   <p className="text-[11px] font-bold tracking-[0.12em] text-brand-brown uppercase">
@@ -275,7 +275,7 @@ export function ContactHubClient() {
               </div>
 
               <div className="p-6 sm:p-7">
-                <p className="text-xs font-bold tracking-[0.14em] text-brand-orange uppercase">
+                <p className="text-xs font-bold tracking-[0.14em] text-brand-orange-cta uppercase">
                   Leadership &amp; Direct Desk
                 </p>
                 <h3 className="mt-1 font-display text-2xl font-bold text-white">
@@ -290,7 +290,7 @@ export function ContactHubClient() {
                     href={SITE_CONFIG.contact.phoneHref}
                     className="flex items-center gap-3 text-white transition-colors hover:text-[#FFB88C]"
                   >
-                    <Phone className="h-4 w-4 shrink-0 text-brand-orange" />
+                    <Phone className="h-4 w-4 shrink-0 text-brand-orange-cta" />
                     <div>
                       <span className="block font-semibold">{SITE_CONFIG.contact.phoneDisplay}</span>
                       <span className="block text-[11px] text-[#F8F5F0]/65">Direct phone &amp; WhatsApp</span>
@@ -300,7 +300,7 @@ export function ContactHubClient() {
                     href={`mailto:${SITE_CONFIG.contact.email}`}
                     className="flex items-center gap-3 text-white transition-colors hover:text-[#FFB88C]"
                   >
-                    <Mail className="h-4 w-4 shrink-0 text-brand-orange" />
+                    <Mail className="h-4 w-4 shrink-0 text-brand-orange-cta" />
                     <div className="min-w-0">
                       <span className="block truncate font-semibold">{SITE_CONFIG.contact.email}</span>
                       <span className="block text-[11px] text-[#F8F5F0]/65">General enquiries, quotes &amp; Academy</span>
@@ -330,7 +330,7 @@ export function ContactHubClient() {
 
                 <div className="mt-5 space-y-3 border-t border-white/12 pt-5 text-xs text-[#F8F5F0]/80">
                   <div className="flex items-start gap-2.5">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange" />
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange-cta" />
                     <div>
                       <p className="font-semibold text-white">Service Area</p>
                       <p className="mt-0.5">{SITE_CONFIG.contact.location}</p>
@@ -341,7 +341,7 @@ export function ContactHubClient() {
                     </div>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange" />
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange-cta" />
                     <div>
                       <p className="font-semibold text-white">Business Hours</p>
                       <p className="mt-0.5">{SITE_CONFIG.contact.hours}</p>

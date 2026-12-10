@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import { AlertCircle, CheckCircle2, MessageCircle } from "lucide-react";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -37,8 +38,12 @@ export function SuccessPanel({
   whatsappHref?: string;
   onReset: () => void;
 }) {
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => { panel.current?.focus(); }, []);
   return (
     <motion.div
+      ref={panel}
+      tabIndex={-1}
       role="status"
       aria-live="polite"
       initial={{ opacity: 0, scale: 0.94 }}

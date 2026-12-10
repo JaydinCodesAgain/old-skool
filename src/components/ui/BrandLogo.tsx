@@ -158,6 +158,7 @@ export function BrandLogo({
         height={meta.height}
         style={{ aspectRatio: `${meta.width} / ${meta.height}` }}
         fetchPriority={priority ? "high" : "auto"}
+        loading={priority ? "eager" : "lazy"}
         decoding="async"
         onError={() => setHasError(true)}
         className={cn(

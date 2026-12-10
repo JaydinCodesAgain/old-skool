@@ -169,6 +169,7 @@ export function LearnerApplicationForm({
                 Highest Grade Passed *
               </label>
               <select
+                aria-describedby={errors.gradePassed ? "learner-grade-error" : undefined}
                 id="learner-grade"
                 aria-invalid={Boolean(errors.gradePassed)}
                 className={inputBase}
@@ -179,7 +180,7 @@ export function LearnerApplicationForm({
                 <option value="Matric / Grade 12">Matric / Grade 12</option>
                 <option value="Post-School">Post-School / Certificate</option>
               </select>
-              <FieldError message={errors.gradePassed?.message} />
+              <FieldError id="learner-grade-error" message={errors.gradePassed?.message} />
             </div>
           </div>
 
@@ -188,6 +189,7 @@ export function LearnerApplicationForm({
               Track of Interest *
             </label>
             <select
+                aria-describedby={errors.trackOfInterest ? "learner-track-error" : undefined}
               id="learner-track"
               aria-invalid={Boolean(errors.trackOfInterest)}
               className={inputBase}
@@ -199,7 +201,7 @@ export function LearnerApplicationForm({
                 </option>
               ))}
             </select>
-            <FieldError message={errors.trackOfInterest?.message} />
+            <FieldError id="learner-track-error" message={errors.trackOfInterest?.message} />
           </div>
 
           {/* Under-18 parent/guardian consent */}
@@ -264,6 +266,8 @@ export function LearnerApplicationForm({
                 <div>
                   <label className="flex items-start gap-2.5 text-xs text-[#374151] cursor-pointer">
                     <input
+                aria-describedby={errors.guardianConsent ? "learnerapplication-guardianConsent-error" : undefined}
+                id="learnerapplication-guardianConsent"
                       type="checkbox"
                       aria-invalid={Boolean(errors.guardianConsent)}
                       className="mt-0.5 h-4 w-4 rounded border-border accent-brand-green"
@@ -275,7 +279,7 @@ export function LearnerApplicationForm({
                       begins. *
                     </span>
                   </label>
-                  <FieldError message={errors.guardianConsent?.message} />
+                  <FieldError id="learnerapplication-guardianConsent-error" message={errors.guardianConsent?.message} />
                 </div>
               </div>
             )}
@@ -285,6 +289,8 @@ export function LearnerApplicationForm({
           <div>
             <label className="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
               <input
+                aria-describedby={errors.popiaConsent ? "learnerapplication-popiaConsent-error" : undefined}
+                id="learnerapplication-popiaConsent"
                 type="checkbox"
                 aria-invalid={Boolean(errors.popiaConsent)}
                 className="mt-0.5 h-4 w-4 rounded border-border accent-brand-orange-cta"
@@ -301,7 +307,7 @@ export function LearnerApplicationForm({
                 . *
               </span>
             </label>
-            <FieldError message={errors.popiaConsent?.message} />
+            <FieldError id="learnerapplication-popiaConsent-error" message={errors.popiaConsent?.message} />
           </div>
 
           {/* Honeypot */}

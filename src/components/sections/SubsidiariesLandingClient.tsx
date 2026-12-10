@@ -528,7 +528,6 @@ export function SubsidiariesLandingClient({
                       variant={currentSubsidiary.logoVariant}
                       className="h-24 w-auto max-w-[240px] sm:h-28"
                       imgClassName="h-24 w-auto max-w-[240px] sm:h-28"
-                      priority
                     />
                     <span
                       aria-hidden="true"

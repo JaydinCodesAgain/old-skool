@@ -1,3 +1,5 @@
+import { ANALYTICS_PREFERENCE, isInteractionEvent } from "./analytics-events";
+
 export interface AnalyticsEventMap {
   pathway_card_click: {
     destination: string;
@@ -32,33 +34,23 @@ export interface AnalyticsEventMap {
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;
 
-declare global {
-  interface Window {
-    dataLayer?: Array<Record<string, unknown>>;
-  }
-}
-
+/** Only an allowlisted interaction name is transmitted, never the supplied properties.
+ * Genuine conversions are counted from stored submissions in the database. */
 export function trackEvent<K extends AnalyticsEventName>(
   name: K,
-  properties: AnalyticsEventMap[K]
+  _properties: AnalyticsEventMap[K]
 ): void {
-  if (typeof window === "undefined") return;
-
-  const payload = {
-    event: name,
-    timestamp: new Date().toISOString(),
-    ...properties,
-  };
-
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push(payload);
-
-  if (process.env.NODE_ENV !== "production") {
-    console.info(
-      `%c[OSBD Analytics] %c${name}`,
-      "color: #FE5000; font-weight: 700;",
-      "color: #006747; font-weight: 600;",
-      properties
-    );
-  }
+  void _properties;
+  if (typeof window === "undefined" || process.env.NEXT_PUBLIC_ANALYTICS_ENABLED !== "true" || !isInteractionEvent(name)) return;
+  // Respect privacy choices and storage restrictions; tracking is off by default.
+  try {
+    if (localStorage.getItem(ANALYTICS_PREFERENCE) !== "allowed") return;
+    if (navigator.doNotTrack === "1" || (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) return;
+    // Only the origin may appear as referrer; never forward page paths, free-text fields, IDs, or event properties.
+    void fetch("/api/analytics", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: name }), keepalive: true, referrerPolicy: "origin",
+      credentials: "omit", cache: "no-store",
+    }).catch(() => undefined);
+  } catch { /* privacy settings may block localStorage */ }
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isSameOriginRequest } from "@/lib/request-origin";
 import { submissionSchema } from "@/lib/validation";
 import { createSubmissionReference, readSubmissionBody, SubmissionBodyError } from "@/lib/submission-http";
 
@@ -12,18 +13,9 @@ export const maxDuration = 45;
 
 export async function POST(req: NextRequest) {
   try {
-    const url = process.env.SUPABASE_URL;
-    const key = process.env.SUPABASE_SECRET_KEY;
-    const secret = process.env.SUBMISSION_RATE_LIMIT_SECRET;
-    if (!url || !key || !secret) {
-      return NextResponse.json({ ok: false, error: "Online submissions are temporarily unavailable. Please contact us via WhatsApp or phone." }, { status: 503 });
+    if (!isSameOriginRequest(req)) {
+      return NextResponse.json({ ok: false, error: "Request origin not allowed." }, { status: 403 });
     }
-    const store = createSubmissionStore(url, key);
-    const bucket = rateLimitBucket(req.headers, secret, process.env.VERCEL === "1");
-    if (!(await store.takeRateLimit(bucket))) {
-      return NextResponse.json({ ok: false, error: "Too many submissions. Please wait a few minutes or contact us via WhatsApp." }, { status: 429, headers: { "Retry-After": "600" } });
-    }
-
     const body = await readSubmissionBody(req);
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return NextResponse.json(
@@ -47,6 +39,18 @@ export async function POST(req: NextRequest) {
         },
         { status: 400 }
       );
+    }
+
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SECRET_KEY;
+    const secret = process.env.SUBMISSION_RATE_LIMIT_SECRET;
+    if (!url || !key || !secret) {
+      return NextResponse.json({ ok: false, error: "Online submissions are temporarily unavailable. Please contact us via WhatsApp or phone." }, { status: 503 });
+    }
+    const store = createSubmissionStore(url, key);
+    const bucket = rateLimitBucket(req.headers, secret, process.env.VERCEL === "1");
+    if (!(await store.takeRateLimit(bucket))) {
+      return NextResponse.json({ ok: false, error: "Too many submissions. Please wait a few minutes or contact us via WhatsApp." }, { status: 429, headers: { "Retry-After": "600" } });
     }
 
     const data = parsed.data;

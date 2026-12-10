@@ -1,0 +1,1897 @@
+diff --git a/.env.example b/.env.example
+index d66be70..a5f4680 100644
+--- a/.env.example
++++ b/.env.example
+@@ -14,3 +14,8 @@ SUBMISSION_WEBHOOK_TOKEN=
+ 
+ # Approved production domain
+ NEXT_PUBLIC_SITE_URL=https://www.old-school.co.za
++
++# Only enable indexing in the approved production deployment (never previews).
++SITE_ALLOW_INDEXING=false
++# Optional analytics: enable only after applying the second SQL migration and owner approval.
++NEXT_PUBLIC_ANALYTICS_ENABLED=false
+diff --git a/.github/workflows/quality.yml b/.github/workflows/quality.yml
+new file mode 100644
+index 0000000..678ff8c
+--- /dev/null
++++ b/.github/workflows/quality.yml
+@@ -0,0 +1,69 @@
++name: Website quality checks
++on:
++  pull_request:
++  push:
++    branches: [main]
++  workflow_dispatch:
++permissions:
++  contents: read
++concurrency:
++  group: quality-${{ github.ref }}
++  cancel-in-progress: true
++jobs:
++  quality:
++    runs-on: ubuntu-latest
++    timeout-minutes: 25
++    env:
++      SITE_ALLOW_INDEXING: 'false'
++      NEXT_PUBLIC_ANALYTICS_ENABLED: 'false'
++      NEXT_PUBLIC_SITE_URL: 'https://www.old-school.co.za'
++      NEXT_TELEMETRY_DISABLED: '1'
++      # Never use production database or mail credentials in CI.
++      SUPABASE_URL: ''
++      SUPABASE_SECRET_KEY: ''
++      SUBMISSION_RATE_LIMIT_SECRET: ''
++      RESEND_API_KEY: ''
++      SUBMISSION_WEBHOOK_URL: ''
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-node@v4
++        with:
++          node-version: '22'
++          cache: npm
++      - run: npm ci
++      - run: npm run lint
++      - run: npm run typecheck
++      - run: npm test
++      - run: npm run build
++      - name: Audit production dependencies
++        run: npm audit --omit=dev --audit-level=high
++      - name: Install isolated browser tools
++        run: |
++          if [ -f qa/package-lock.json ]; then npm ci --prefix qa --no-audit --no-fund; else npm --prefix qa install --no-package-lock --no-audit --no-fund; fi
++      - name: Install Chromium
++        working-directory: qa
++        run: npx --no-install playwright install --with-deps chromium
++      - name: Browser smoke tests
++        shell: bash
++        run: |
++          ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3000 > /tmp/old-school-server.log 2>&1 &
++          SERVER=$!
++          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
++          for i in {1..60}; do
++            if curl --fail --silent http://127.0.0.1:3000/ >/dev/null; then break; fi
++            sleep 2
++          done
++          curl --fail --silent http://127.0.0.1:3000/ >/dev/null
++          npm --prefix qa run smoke
++      - name: Lighthouse lab audit
++        if: success()
++        run: ./qa/node_modules/.bin/lhci autorun --config=lighthouserc.cjs
++      - uses: actions/upload-artifact@v4
++        if: always()
++        with:
++          name: website-qa-results
++          path: |
++            qa-results/
++            /tmp/old-school-server.log
++          if-no-files-found: ignore
++          retention-days: 7
+diff --git a/.gitignore b/.gitignore
+index 64a83ba..0e65a87 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -41,3 +41,8 @@ dev.err
+ next-env.d.ts
+ 
+ !.env.example
++
++# Phase 4 local quality reports and isolated QA tool install
++/qa/node_modules/
++/qa-results/
++/.lighthouseci/
+diff --git a/OWNER_INPUT_REQUIRED.md b/OWNER_INPUT_REQUIRED.md
+index 05a84aa..66f6d69 100644
+--- a/OWNER_INPUT_REQUIRED.md
++++ b/OWNER_INPUT_REQUIRED.md
+@@ -43,3 +43,10 @@ This document lists all business, legal, operational, and domain details that Ol
+ - Confirm retention and deletion schedule, staff access, MFA, backups and notification exception monitoring. Assign a named owner for reviewing the restricted enquiry table; email notification is not the source of truth.
+ - Approve the revised privacy notice and the consent verification process for minors.
+ - Configure and verify separate staging and production projects, provider credentials and actual delivery before launch.
++
++## Phase 4 launch approvals
++
++- Approve canonical domain and explicitly approve search indexing only once the final site is live; leave previews noindex and access-protected.
++- Approve the optional analytics design and retention before enabling it. It is disabled by default. Operational enquiry counts remain separate from visitor analytics.
++- Approve staff monitoring of stored enquiries while xneelo access and Resend DNS verification are outstanding.
++- Complete staging tests, accessibility review, performance review, CI checks, and deployment approval before accepting real enquiries or learner information.
+diff --git a/PHASE_4_SETUP.md b/PHASE_4_SETUP.md
+new file mode 100644
+index 0000000..a992aeb
+--- /dev/null
++++ b/PHASE_4_SETUP.md
+@@ -0,0 +1,108 @@
++# Old School — Phase 4: launch preparation
++
++This release builds on the exact Phase 3 ZIP. It does not deploy anything or require the Resend domain to be verified to work on the frontend. Phase 3 database setup is still required for online enquiries; if notifications are unconfigured, staff must check saved enquiries in Supabase. Do not collect real information until the owner approves the data handling arrangements.
++
++## Changes
++
++- Native scrolling replaces the global Lenis animation-frame loop. ScrollPhaseSection no longer fades or transforms readable content. Other visual effects remain; check reduced-motion and real devices.
++- Mobile navigation is a non-modal disclosure, not a modal. Native Tab order, Escape/focus return, outside click and desktop resize closing are supported. The skip link now has a focusable main target. Form validation errors are associated with controls and success panels receive focus.
++- Selected contrast corrections and lazy loading for non-priority logos; the original brand palette and official logos are preserved. No performance scores are claimed.
++- Indexing is explicitly opt-in and disabled on Vercel previews. Both an HTTP X-Robots-Tag and root metadata provide noindex when disabled. Preview robots.txt still permits crawling to discover noindex; noindex is not access control. Use Vercel Deployment Protection for private previews. Removed misleading sitemap lastModified values. Confirm the final canonical domain and verify live metadata.
++- Submission API rejects cross-origin browser POSTs and sends API no-store headers. Invalid payloads are rejected before contacting the database. This is not an authentication or bot-proofing mechanism; distributed rate limiting is still needed for valid requests. No strict CSP is enforced in this release; review a report-only policy on staging first.
++- Existing analytics call sites retain their types, but free-text fields and other properties are not transmitted or pushed into a data layer. Optional first-party aggregate counts record four allowlisted interaction names only, by South African calendar day. No page URLs, profiles or form contents are stored by the analytics table. Hosting providers may retain request logs; pseudonymous network tokens are used for rate limiting. Counts are sampled by consent and rate limiting (10 events per 10 minutes per bucket, separate from form limits); not a measure of unique visitors or conversion rate. Genuine enquiry totals come from persisted records, not UI events. Analytics is off until explicitly enabled and a visitor opts in; choice can be changed in the footer. The endpoint is not a proof of human consent or immune to spoofed traffic.
++- Added GitHub Actions, isolated Playwright/axe and Lighthouse tooling, tests, SQL smoke tests and operational aggregate reporting queries. No new production dependencies and no changes to the root dependency lockfile.
++
++## 1. Apply
++
++From a clean branch containing Phase 3:
++
++```bash
++git switch -c improvement/phase-4
++git apply --check old-school-phase4.patch
++git apply old-school-phase4.patch
++npm ci
++npm run lint
++npm run typecheck
++npm test
++npm run build
++```
++
++Node 22 is used by CI and is required for the current test script's strip-types flag. Next/font fetches fonts during build, so the build environment needs network access to those fonts as well as the npm registry. Preserve your real environment file; never commit secrets. If applying over a later version, inspect the diff rather than forcing a patch.
++
++## 2. Environment
++
++In Vercel Preview (and local staging):
++
++```env
++SITE_ALLOW_INDEXING=false
++NEXT_PUBLIC_ANALYTICS_ENABLED=false
++```
++
++Keep `NEXT_PUBLIC_SITE_URL` set to the approved canonical domain. In the actual Production environment only, after Charles approves the site and the final domain serves it, set `SITE_ALLOW_INDEXING=true` and redeploy. Verify `X-Robots-Tag`, robots meta, sitemap, canonical URLs and `VERCEL_ENV` behavior against the actual deployment. Restrict access to previews separately if required.
++
++Keep Phase 3 Supabase variables configured. For staging, use a separate Supabase project and synthetic test records. If Resend domain verification is pending, leave the notification credentials blank or use the provider's restricted test sender/recipient; monitor unconfigured/failed notifications in the database. Do not treat storage confirmation as email delivery.
++
++## 3. Optional analytics and reporting
++
++Only if Charles approves the data processing and retention arrangements:
++
++1. Run `supabase/migrations/202612100002_analytics.sql` after the Phase 3 migration, in a staging project first. Do not rerun migrations already applied.
++2. Run `supabase/tests/analytics_smoke.sql` in staging; it rolls back test rows. This has not been executed here.
++3. Set `NEXT_PUBLIC_ANALYTICS_ENABLED=true` and rebuild/redeploy. Verify no analytics request before consent; enable in the footer, perform a service or WhatsApp interaction (do not send a message) and check the daily count. Decline and ensure no further request is issued. Verify browser privacy signals and the API origin check in real staging.
++4. Run `supabase/launch_reporting.sql` in restricted staff SQL access. The first two read-only queries work with the Phase 3 database. Run the final optional query only if migration 002 exists. Never expose the tables or service key to browsers. Establish a retention schedule for submissions, expired rate buckets and aggregate reports.
++
++No new custom staff dashboard is included. Store/review notification failures through the restricted Supabase dashboard. Automatic notification retries remain outstanding.
++
++## 4. Local browser and accessibility checks
++
++Use a local production build without real database or notification credentials. Set indexing and analytics flags false before building. For PowerShell use `$env:SITE_ALLOW_INDEXING="false"` and `$env:NEXT_PUBLIC_ANALYTICS_ENABLED="false"`; for Bash use `export SITE_ALLOW_INDEXING=false NEXT_PUBLIC_ANALYTICS_ENABLED=false`.
++
++```bash
++npm --prefix qa install --no-package-lock --no-audit --no-fund
++cd qa
++npx --no-install playwright install chromium
++cd ..
++npm run build
++npm run start -- --hostname 127.0.0.1 --port 3000
++```
++
++On Ubuntu, Chromium may require `npx --no-install playwright install --with-deps chromium` from `qa/` (requires permission for system dependencies).
++
++In a second terminal at the project root:
++
++```bash
++npm --prefix qa run smoke
++```
++
++Tests exercise 15 routes at 320, 390 and 1440 pixels, staging headers, invalid API payloads, mobile menu keyboard navigation, and a mock contact-form failure/retry/acceptance. The browser blocks external requests and form submissions except its explicit contact-form mock. API tests use only invalid/cross-site synthetic inputs. The script refuses non-local targets. It writes screenshots and `qa-results/report.json`; open and review them. Functional failures fail the run. Automated axe findings are reported by default; set `QA_STRICT_A11Y=true` to fail on violations once reviewed. Manual accessibility review is still required, including real keyboard navigation, screen readers, touch targets, zoom and forms for all audiences.
++
++QA tools have exact direct versions in a separate package; a transitive QA lockfile could not be generated without the registry. Generate it with `npm install --prefix qa --package-lock-only` once online, review and commit it, and use `npm ci --prefix qa` for reproducibility; CI detects the lockfile automatically.
++
++## 5. Lighthouse
++
++Stop the local smoke-test server before running Lighthouse CI, which launches its own server. With Chrome/Chromium installed:
++
++```bash
++npm exec --prefix qa -- lhci autorun --config=lighthouserc.cjs
++```
++
++Run from the root (or call the local `qa/node_modules/.bin/lhci` executable directly on Linux). Set `CHROME_PATH` to your Chrome executable if auto-discovery fails. Three runs per page for home, subsidiaries and contact; reports in `qa-results/lighthouse`. Targets are warnings: performance >= 90, accessibility >= 95, best practices >= 90, LCP <= 2.5s, CLS <= 0.1, TBT <= 200ms. TBT is a lab diagnostic, not field INP. Field Core Web Vitals need real user data. The staging build intentionally uses noindex, so SEO scores may reflect that. Run real production SEO checks after launch approval.
++
++## 6. GitHub Actions
++
++`.github/workflows/quality.yml` runs on PRs, pushes to main, and manual dispatch. It installs the root lockfile, lints, typechecks, runs unit tests, builds, audits production dependencies, installs isolated QA tooling, runs browser checks and then Lighthouse. Reports are uploaded privately as workflow artifacts for seven days. No production DB/email credentials are supplied. Configure the GitHub repository's branch protection to require this check before merging; configure Vercel to deploy only approved main commits. This workflow does not automatically deploy or write to a database.
++
++## 7. Release gate
++
++- [ ] Owner approval for brand, offerings, testimonials, insurance, learner ages/consent, courses, funding terms, contact details and canonical domain.
++- [ ] Supabase staging migration 001 tested; actual synthetic quote, learner, partner and contact stored and reviewed; exercise duplicate retries and outages. Confirm retention/deletion and staff access; obtain provider/region approval. Optional migration 002 only if approved.
++- [ ] Run full lint, typecheck, npm test, production build, dependency audit and CI browser suite. Review all screenshots and accessibility findings. Run Lighthouse and address regressions.
++- [ ] Test real mobile browsers and keyboard/screen readers. Test guardian consent process and review security/CSP before launch.
++- [ ] Confirm notification workflow. xneelo DNS records and Resend verification remain pending; use approved test mode or an explicit staff review process until complete. No existing MX/SPF changes.
++- [ ] Confirm preview noindex/protection and correct final domain. Enable production indexing only when ready. Submit production sitemap in Search Console, check local business profiles and monitor crawl errors.
++- [ ] Confirm staff can access the restricted enquiry database and manually follow up on failed/unconfigured notifications. No automatic retry worker or CRM is supplied.
++- [ ] Deploy only after approvals and successful checks, keep a rollback plan to Phase 3 code (do not roll back database records blindly).
++
++## Actual verification in the delivery environment
++
++21 selected dependency-free Node regression tests passed (18 prior + 3 new). All 69 TypeScript/TSX files passed syntax-only transpilation; QA JavaScript passed node syntax checks; the indexing, origin, analytics parser and client modules passed a standalone strict TypeScript check. Root `npm ci --offline` failed because Zod 3.25.76 was not cached. A registry connectivity check did not return a response, so full dependency installation, validation tests requiring Zod, full typecheck, ESLint, npm audit, Next production build, Playwright/axe, Lighthouse, CI execution and live database checks were not completed. No runtime performance or accessibility score has been measured. The source is delivered for local verification; it is not certified production-ready.
+diff --git a/eslint.config.mjs b/eslint.config.mjs
+index ebe72c0..4f03b8e 100644
+--- a/eslint.config.mjs
++++ b/eslint.config.mjs
+@@ -12,7 +12,7 @@ const compat = new FlatCompat({
+ const eslintConfig = [
+   ...compat.extends("next/core-web-vitals", "next/typescript"),
+   {
+-    ignores: [".next/**", "node_modules/**", "out/**", "next-env.d.ts"],
++    ignores: [".next/**", "node_modules/**", "out/**", "next-env.d.ts", "qa/**", "qa-results/**", ".lighthouseci/**"],
+   },
+ ];
+ 
+diff --git a/lighthouserc.cjs b/lighthouserc.cjs
+new file mode 100644
+index 0000000..2256bca
+--- /dev/null
++++ b/lighthouserc.cjs
+@@ -0,0 +1,20 @@
++module.exports = {
++  ci: {
++    collect: {
++      startServerCommand: 'npm run start -- --hostname 127.0.0.1 --port 3000',
++      startServerReadyPattern: 'Ready',
++      url: ['http://127.0.0.1:3000/', 'http://127.0.0.1:3000/subsidiaries', 'http://127.0.0.1:3000/contact'],
++      numberOfRuns: 3,
++      settings: { chromeFlags: '--headless --no-sandbox' },
++    },
++    assert: { assertions: {
++      'categories:performance': ['warn', { minScore: 0.9 }],
++      'categories:accessibility': ['warn', { minScore: 0.95 }],
++      'categories:best-practices': ['warn', { minScore: 0.9 }],
++      'largest-contentful-paint': ['warn', { maxNumericValue: 2500 }],
++      'cumulative-layout-shift': ['warn', { maxNumericValue: 0.1 }],
++      'total-blocking-time': ['warn', { maxNumericValue: 200 }],
++    } },
++    upload: { target: 'filesystem', outputDir: './qa-results/lighthouse' },
++  },
++};
+diff --git a/next.config.ts b/next.config.ts
+index e3eb35d..5edba70 100644
+--- a/next.config.ts
++++ b/next.config.ts
+@@ -1,4 +1,5 @@
+ import type { NextConfig } from "next";
++import { canIndexSite } from "./src/lib/indexing";
+ 
+ const securityHeaders = [
+   { key: "X-Content-Type-Options", value: "nosniff" },
+@@ -8,6 +9,7 @@ const securityHeaders = [
+ ];
+ 
+ const nextConfig: NextConfig = {
++  poweredByHeader: false,
+   images: {
+     formats: ["image/avif", "image/webp"],
+   },
+@@ -15,8 +17,12 @@ const nextConfig: NextConfig = {
+     return [
+       {
+         source: "/(.*)",
+-        headers: securityHeaders,
++        headers: [
++          ...securityHeaders,
++          ...(!canIndexSite() ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
++        ],
+       },
++      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
+     ];
+   },
+ };
+diff --git a/package.json b/package.json
+index 7f036d2..bab8122 100644
+--- a/package.json
++++ b/package.json
+@@ -8,7 +8,9 @@
+     "start": "next start",
+     "lint": "eslint .",
+     "test": "node --experimental-strip-types --test tests/*.test.ts",
+-    "typecheck": "tsc --noEmit"
++    "typecheck": "tsc --noEmit",
++    "test:e2e": "npm --prefix qa run smoke",
++    "test:lighthouse": "npm exec --prefix qa -- lhci autorun --config=lighthouserc.cjs"
+   },
+   "dependencies": {
+     "@hookform/resolvers": "^5.0.1",
+diff --git a/qa/package.json b/qa/package.json
+new file mode 100644
+index 0000000..1310936
+--- /dev/null
++++ b/qa/package.json
+@@ -0,0 +1,11 @@
++{
++  "name": "old-school-quality-tools",
++  "private": true,
++  "type": "module",
++  "scripts": { "smoke": "node smoke.mjs" },
++  "devDependencies": {
++    "playwright": "1.65.2",
++    "axe-core": "4.14.1",
++    "@lhci/cli": "0.15.1"
++  }
++}
+diff --git a/qa/smoke.mjs b/qa/smoke.mjs
+new file mode 100644
+index 0000000..627be03
+--- /dev/null
++++ b/qa/smoke.mjs
+@@ -0,0 +1,119 @@
++import assert from "node:assert/strict";
++import { mkdir, writeFile } from "node:fs/promises";
++import { createRequire } from "node:module";
++import { fileURLToPath } from "node:url";
++import { chromium, request } from "playwright";
++
++// Run against a local production build with no real customer credentials.
++const base = process.env.QA_BASE_URL || "http://127.0.0.1:3000";
++if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base)) throw new Error("QA only runs against a local test server");
++const require = createRequire(import.meta.url);
++const reportDir = new URL("../qa-results/", import.meta.url);
++await mkdir(reportDir, { recursive: true });
++const routes = ["/", "/about", "/business-development", "/subsidiaries", "/services/old-s-green", "/services/hop-n-drop", "/services/gcwr", "/services/waste-recycling", "/academy", "/reach", "/courses", "/it-partnerships", "/experience", "/contact", "/privacy"];
++const findings = [];
++const failures = [];
++const browser = await chromium.launch();
++const http = await request.newContext({ baseURL: base });
++const expectStatus = async (url, status, options = {}) => {
++  const response = await http.fetch(url, options);
++  assert.equal(response.status(), status, url);
++  return response;
++};
++async function check(label, fn) {
++  try { await fn(); console.log(`PASS ${label}`); }
++  catch (error) { failures.push({ label, error: String(error) }); console.error(`FAIL ${label}: ${error}`); }
++}
++try {
++  await check("API and staging safeguards", async () => {
++    const home = await expectStatus("/", 200);
++    assert.match(home.headers()["x-robots-tag"] || "", /noindex/);
++    assert.equal(home.headers()["x-content-type-options"], "nosniff");
++    await expectStatus("/robots.txt", 200);
++    const sitemap = await expectStatus("/sitemap.xml", 200);
++    assert.match(await sitemap.text(), /business-development/);
++    await expectStatus("/not-a-real-old-school-page", 404);
++    const endpoint = "/api/submissions";
++    await expectStatus(endpoint, 403, { method: "POST", headers: { origin: "https://example.invalid" }, data: {} });
++    await expectStatus(endpoint, 400, { method: "POST", data: {} });
++    await expectStatus(endpoint, 415, { method: "POST", headers: { "content-type": "text/plain" }, data: "test" });
++    await expectStatus(endpoint, 413, { method: "POST", data: { message: "x".repeat(33 * 1024) } });
++    await expectStatus("/api/analytics", 404, { method: "POST", data: { event: "whatsapp_cta_click" } });
++  });
++  for (const width of [320, 390, 1440]) {
++    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
++    const page = await context.newPage();
++    // Prevent external destinations, analytics, and real submission delivery.
++    await page.route("**/*", route => {
++      const url = new URL(route.request().url());
++      if (url.origin !== base || url.pathname === "/api/submissions" || url.pathname === "/api/analytics") return route.abort();
++      return route.continue();
++    });
++    const pageErrors = [];
++    page.on("pageerror", error => pageErrors.push(error.message));
++    for (const path of routes) {
++      await check(`${width}px ${path}`, async () => {
++        pageErrors.length = 0;
++        const response = await page.goto(base + path, { waitUntil: "networkidle" });
++        assert.equal(response?.status(), 200);
++        await page.locator("main h1").first().waitFor({ state: "visible" });
++        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Horizontal overflow");
++        assert.equal(pageErrors.length, 0, pageErrors.join("; "));
++        if (width !== 320 && ["/", "/subsidiaries", "/contact", "/academy"].includes(path)) {
++          await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
++          const results = await page.evaluate(async () => window.axe.run({ runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } }));
++          findings.push({ path, width, violations: results.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, targets: v.nodes.map(n => n.target) })), incomplete: results.incomplete.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) })) });
++          await page.screenshot({ path: fileURLToPath(new URL(`${width}-${path.slice(1) || "home"}.png`, reportDir)), fullPage: true, animations: "disabled" });
++        }
++      });
++    }
++    if (width === 390) {
++      await check("Mobile keyboard disclosure", async () => {
++        await page.goto(base + "/");
++        const open = page.getByRole("button", { name: "Open navigation menu" });
++        await open.focus(); await page.keyboard.press("Enter");
++        await page.locator("#mobile-nav-drawer").waitFor({ state: "visible" });
++        await page.keyboard.press("Tab");
++        assert.ok(await page.evaluate(() => Boolean(document.activeElement?.closest("#mobile-nav-drawer"))));
++        await page.keyboard.press("Escape");
++        await page.locator("#mobile-nav-drawer").waitFor({ state: "detached" });
++        assert.ok(await open.evaluate(el => el === document.activeElement));
++      });
++      await check("Contact form errors, failure and mocked acceptance", async () => {
++        await page.goto(base + "/contact");
++        const name = page.locator("#contact-name");
++        const submit = page.getByRole("button", { name: "Send Message", exact: true });
++        await submit.click();
++        await page.locator("#contact-name-error").waitFor({ state: "visible" });
++        assert.equal(await name.getAttribute("aria-describedby"), "contact-name-error");
++        await name.fill("Synthetic QA Test");
++        await page.locator("#contact-email").fill("qa@example.invalid");
++        await page.locator("#contact-phone").fill("0820000000");
++        await page.locator("#contact-message").fill("Synthetic test message; never deliver this externally.");
++        await page.locator("#generalcontact-popiaConsent").check();
++        let calls = 0;
++        let requestId;
++        await page.route("**/api/submissions", async route => {
++          calls++;
++          const id = route.request().headers()["idempotency-key"];
++          assert.ok(id);
++          if (calls === 1) requestId = id;
++          else assert.equal(id, requestId, "Retry should preserve request ID");
++          await route.fulfill({ status: calls === 1 ? 503 : 201, contentType: "application/json", body: JSON.stringify(calls === 1 ? { ok: false, error: "Synthetic unavailable" } : { ok: true, id: "OS-QA-MOCK", delivery: "stored" }) });
++        });
++        await submit.click();
++        await page.getByText("Synthetic unavailable", { exact: true }).waitFor();
++        await submit.click();
++        await page.getByText("Reference: OS-QA-MOCK", { exact: true }).waitFor();
++        assert.equal(calls, 2);
++      });
++    }
++    await context.close();
++  }
++} finally {
++  await http.dispose(); await browser.close();
++  await writeFile(new URL("report.json", reportDir), JSON.stringify({ failures, accessibility: findings }, null, 2));
++}
++const violations = findings.reduce((sum, item) => sum + item.violations.length, 0);
++console.log(`Accessibility findings: ${violations}; functional failures: ${failures.length}. See qa-results/report.json.`);
++if (failures.length || (process.env.QA_STRICT_A11Y === "true" && violations)) process.exitCode = 1;
+diff --git a/src/app/api/analytics/route.ts b/src/app/api/analytics/route.ts
+new file mode 100644
+index 0000000..1c72f07
+--- /dev/null
++++ b/src/app/api/analytics/route.ts
+@@ -0,0 +1,32 @@
++import { createHmac } from "node:crypto";
++import { NextRequest, NextResponse } from "next/server";
++import { parseInteraction } from "@/lib/analytics-events";
++import { isSameOriginRequest } from "@/lib/request-origin";
++import { readSubmissionBody } from "@/lib/submission-http";
++import { createSubmissionStore, rateLimitBucket } from "@/lib/submissions/store";
++
++export const runtime = "nodejs";
++export const maxDuration = 15;
++
++export async function POST(request: NextRequest) {
++  if (process.env.NEXT_PUBLIC_ANALYTICS_ENABLED !== "true") return new NextResponse(null, { status: 404 });
++  if (!isSameOriginRequest(request, true)) return new NextResponse(null, { status: 403 });
++  if (request.headers.get("sec-gpc") === "1" || request.headers.get("dnt") === "1") return new NextResponse(null, { status: 204 });
++  let event;
++  try { event = parseInteraction(await readSubmissionBody(request)); }
++  catch { return new NextResponse(null, { status: 400 }); }
++  if (!event) return new NextResponse(null, { status: 400 });
++  const { SUPABASE_URL: url, SUPABASE_SECRET_KEY: key, SUBMISSION_RATE_LIMIT_SECRET: secret } = process.env;
++  if (!url || !key || !secret) return new NextResponse(null, { status: 503 });
++  try {
++    const store = createSubmissionStore(url, key);
++    // Separate rate buckets so analytics can never consume the submission allowance.
++    const bucket = createHmac("sha256", secret).update("analytics:" + rateLimitBucket(request.headers, secret, process.env.VERCEL === "1")).digest("hex");
++    if (!(await store.takeRateLimit(bucket))) return new NextResponse(null, { status: 429 });
++    const res = await fetch(new URL("/rest/v1/rpc/old_school_count_interaction", url), {
++      method: "POST", headers: { apikey: key, "Content-Type": "application/json" },
++      body: JSON.stringify({ p_event: event }), cache: "no-store", redirect: "error", signal: AbortSignal.timeout(6000),
++    });
++    return new NextResponse(null, { status: res.ok ? 204 : 503 });
++  } catch { return new NextResponse(null, { status: 503 }); }
++}
+diff --git a/src/app/api/submissions/route.ts b/src/app/api/submissions/route.ts
+index 3a9324c..429a571 100644
+--- a/src/app/api/submissions/route.ts
++++ b/src/app/api/submissions/route.ts
+@@ -1,4 +1,5 @@
+ import { NextRequest, NextResponse } from "next/server";
++import { isSameOriginRequest } from "@/lib/request-origin";
+ import { submissionSchema } from "@/lib/validation";
+ import { createSubmissionReference, readSubmissionBody, SubmissionBodyError } from "@/lib/submission-http";
+ 
+@@ -12,18 +13,9 @@ export const maxDuration = 45;
+ 
+ export async function POST(req: NextRequest) {
+   try {
+-    const url = process.env.SUPABASE_URL;
+-    const key = process.env.SUPABASE_SECRET_KEY;
+-    const secret = process.env.SUBMISSION_RATE_LIMIT_SECRET;
+-    if (!url || !key || !secret) {
+-      return NextResponse.json({ ok: false, error: "Online submissions are temporarily unavailable. Please contact us via WhatsApp or phone." }, { status: 503 });
+-    }
+-    const store = createSubmissionStore(url, key);
+-    const bucket = rateLimitBucket(req.headers, secret, process.env.VERCEL === "1");
+-    if (!(await store.takeRateLimit(bucket))) {
+-      return NextResponse.json({ ok: false, error: "Too many submissions. Please wait a few minutes or contact us via WhatsApp." }, { status: 429, headers: { "Retry-After": "600" } });
++    if (!isSameOriginRequest(req)) {
++      return NextResponse.json({ ok: false, error: "Request origin not allowed." }, { status: 403 });
+     }
+-
+     const body = await readSubmissionBody(req);
+     if (!body || typeof body !== "object" || Array.isArray(body)) {
+       return NextResponse.json(
+@@ -49,6 +41,18 @@ export async function POST(req: NextRequest) {
+       );
+     }
+ 
++    const url = process.env.SUPABASE_URL;
++    const key = process.env.SUPABASE_SECRET_KEY;
++    const secret = process.env.SUBMISSION_RATE_LIMIT_SECRET;
++    if (!url || !key || !secret) {
++      return NextResponse.json({ ok: false, error: "Online submissions are temporarily unavailable. Please contact us via WhatsApp or phone." }, { status: 503 });
++    }
++    const store = createSubmissionStore(url, key);
++    const bucket = rateLimitBucket(req.headers, secret, process.env.VERCEL === "1");
++    if (!(await store.takeRateLimit(bucket))) {
++      return NextResponse.json({ ok: false, error: "Too many submissions. Please wait a few minutes or contact us via WhatsApp." }, { status: 429, headers: { "Retry-After": "600" } });
++    }
++
+     const data = parsed.data;
+     const suppliedId = req.headers.get("Idempotency-Key");
+     if (suppliedId && !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(suppliedId)) {
+diff --git a/src/app/globals.css b/src/app/globals.css
+index 81c1b70..a8e4bfb 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -51,6 +51,7 @@
+   html {
+     background-color: var(--color-canvas);
+     color: var(--color-ink);
++    scroll-padding-top: 7.5rem;
+   }
+ 
+   body {
+@@ -68,7 +69,7 @@
+   }
+ 
+   *:focus-visible {
+-    outline: 2px solid var(--color-brand-orange);
++    outline: 2px solid var(--color-brand-orange-cta);
+     outline-offset: 2px;
+   }
+ }
+diff --git a/src/app/layout.tsx b/src/app/layout.tsx
+index 5acab73..ba2ad6d 100644
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -1,6 +1,7 @@
+ import type { Metadata } from "next";
+ import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+ import "./globals.css";
++import { canIndexSite } from "@/lib/indexing";
+ import { SITE_CONFIG } from "@/data/site-config";
+ import { MotionProvider } from "@/components/motion/MotionPrimitives";
+ import { Header } from "@/components/layout/Header";
+@@ -24,6 +25,7 @@ const plusJakarta = Plus_Jakarta_Sans({
+ 
+ export const metadata: Metadata = {
+   metadataBase: new URL(SITE_CONFIG.url),
++  robots: canIndexSite() ? { index: true, follow: true } : { index: false, follow: false },
+   icons: { icon: "/logos/main-logo.png" },
+   title: {
+     default:
+@@ -112,18 +114,17 @@ export default function RootLayout({
+ }>) {
+   return (
+     <html
+-      lang="en"
++      lang="en-ZA"
+       suppressHydrationWarning
+-      data-scroll-behavior="smooth"
+       className={`${fraunces.variable} ${plusJakarta.variable}`}
+     >
+       <head>
+         <script
+           type="application/ld+json"
+-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
++          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+         />
+       </head>
+-      <body className="min-h-screen bg-[#F8F5F0] text-ink antialiased selection:bg-brand-orange selection:text-white">
++      <body className="min-h-screen bg-[#F8F5F0] text-ink antialiased selection:bg-brand-orange-cta selection:text-white">
+         <a
+           href="#main-content"
+           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-brand-brown-dark focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:outline-2 focus:outline-brand-orange"
+@@ -132,7 +133,7 @@ export default function RootLayout({
+         </a>
+         <MotionProvider>
+           <Header />
+-          <main id="main-content" className="min-h-[calc(100svh-5rem)]">
++          <main id="main-content" tabIndex={-1} className="min-h-[calc(100svh-5rem)]">
+             {children}
+           </main>
+           <Footer />
+diff --git a/src/app/privacy/page.tsx b/src/app/privacy/page.tsx
+index 0b4f467..81fe1b1 100644
+--- a/src/app/privacy/page.tsx
++++ b/src/app/privacy/page.tsx
+@@ -81,20 +81,26 @@ export default function PrivacyPage() {
+           </section>
+ 
+           <section>
+-            <h2 className="font-display text-xl font-bold">5. Your Rights &amp; Contact</h2>
++            <h2 className="font-display text-xl font-bold">5. Optional website analytics</h2>
++            <p className="mt-2 text-sm leading-relaxed text-muted">
++              If enabled, optional analytics count selected website interactions by day, without recording form contents, visitor profiles or page URLs. They are off unless you allow them using the website footer. Your choice is stored on this device and can be changed at any time. Browser privacy signals are respected. A pseudonymous network-based rate-limit token may be used to prevent abuse; hosting infrastructure may maintain technical logs. Operational totals of stored enquiries are separate from optional analytics.
++            </p>
++          </section>
++          <section>
++            <h2 className="font-display text-xl font-bold">6. Your Rights &amp; Contact</h2>
+             <p className="mt-2 text-sm leading-relaxed text-muted">
+               You may request access to, correction of, or deletion of your personal information at
+               any time by contacting us at{" "}
+               <a
+                 href={`mailto:${SITE_CONFIG.contact.email}`}
+-                className="font-semibold text-brand-orange underline underline-offset-4"
++                className="font-semibold text-brand-orange-cta underline underline-offset-4"
+               >
+                 {SITE_CONFIG.contact.email}
+               </a>{" "}
+               or calling{" "}
+               <a
+                 href={SITE_CONFIG.contact.phoneHref}
+-                className="font-semibold text-brand-orange underline underline-offset-4"
++                className="font-semibold text-brand-orange-cta underline underline-offset-4"
+               >
+                 {SITE_CONFIG.contact.phoneDisplay}
+               </a>
+diff --git a/src/app/sitemap.ts b/src/app/sitemap.ts
+index b24e8e7..b5d0181 100644
+--- a/src/app/sitemap.ts
++++ b/src/app/sitemap.ts
+@@ -22,7 +22,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
+ 
+   return routes.map((route) => ({
+     url: `${SITE_CONFIG.url}${route}`,
+-    lastModified: new Date(),
+     changeFrequency: route === "" ? "weekly" : "monthly",
+     priority: route === "" ? 1 : route.startsWith("/services/") ? 0.9 : 0.85,
+   }));
+diff --git a/src/components/forms/FormPrimitives.tsx b/src/components/forms/FormPrimitives.tsx
+index 9d0640e..6d05c0a 100644
+--- a/src/components/forms/FormPrimitives.tsx
++++ b/src/components/forms/FormPrimitives.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { useEffect, useRef } from "react";
+ import { motion } from "motion/react";
+ import { AlertCircle, CheckCircle2, MessageCircle } from "lucide-react";
+ import { MagneticButton } from "@/components/ui/MagneticButton";
+@@ -37,8 +38,12 @@ export function SuccessPanel({
+   whatsappHref?: string;
+   onReset: () => void;
+ }) {
++  const panel = useRef<HTMLDivElement>(null);
++  useEffect(() => { panel.current?.focus(); }, []);
+   return (
+     <motion.div
++      ref={panel}
++      tabIndex={-1}
+       role="status"
+       aria-live="polite"
+       initial={{ opacity: 0, scale: 0.94 }}
+diff --git a/src/components/forms/GeneralContactForm.tsx b/src/components/forms/GeneralContactForm.tsx
+index 1a1257d..cf66200 100644
+--- a/src/components/forms/GeneralContactForm.tsx
++++ b/src/components/forms/GeneralContactForm.tsx
+@@ -77,6 +77,7 @@ export function GeneralContactForm() {
+                 Full Name *
+               </label>
+               <input
++                aria-describedby={errors.fullName ? "contact-name-error" : undefined}
+                 id="contact-name"
+                 type="text"
+                 autoComplete="name"
+@@ -85,7 +86,7 @@ export function GeneralContactForm() {
+                 className={inputBase}
+                 {...register("fullName")}
+               />
+-              <FieldError message={errors.fullName?.message} />
++              <FieldError id="contact-name-error" message={errors.fullName?.message} />
+             </div>
+ 
+             <div>
+@@ -109,6 +110,7 @@ export function GeneralContactForm() {
+                 Email Address *
+               </label>
+               <input
++                aria-describedby={errors.email ? "contact-email-error" : undefined}
+                 id="contact-email"
+                 type="email"
+                 autoComplete="email"
+@@ -117,7 +119,7 @@ export function GeneralContactForm() {
+                 className={inputBase}
+                 {...register("email")}
+               />
+-              <FieldError message={errors.email?.message} />
++              <FieldError id="contact-email-error" message={errors.email?.message} />
+             </div>
+ 
+             <div>
+@@ -125,6 +127,7 @@ export function GeneralContactForm() {
+                 Phone / WhatsApp *
+               </label>
+               <input
++                aria-describedby={errors.phone ? "contact-phone-error" : undefined}
+                 id="contact-phone"
+                 type="tel"
+                 autoComplete="tel"
+@@ -133,7 +136,7 @@ export function GeneralContactForm() {
+                 className={inputBase}
+                 {...register("phone")}
+               />
+-              <FieldError message={errors.phone?.message} />
++              <FieldError id="contact-phone-error" message={errors.phone?.message} />
+             </div>
+           </div>
+ 
+@@ -142,6 +145,8 @@ export function GeneralContactForm() {
+               How Can We Help? *
+             </label>
+             <select
++                aria-describedby={errors.enquiryType ? "contact-topic-error" : undefined}
++                aria-invalid={Boolean(errors.enquiryType)}
+               id="contact-topic"
+               className={inputBase}
+               {...register("enquiryType")}
+@@ -162,7 +167,7 @@ export function GeneralContactForm() {
+                 Corporate Partnership / CSI Sponsorship
+               </option>
+             </select>
+-            <FieldError message={errors.enquiryType?.message} />
++            <FieldError id="contact-topic-error" message={errors.enquiryType?.message} />
+           </div>
+ 
+           <div>
+@@ -170,6 +175,7 @@ export function GeneralContactForm() {
+               Your Message *
+             </label>
+             <textarea
++                aria-describedby={errors.message ? "contact-message-error" : undefined}
+               id="contact-message"
+               rows={5}
+               aria-invalid={Boolean(errors.message)}
+@@ -177,12 +183,14 @@ export function GeneralContactForm() {
+               className={inputBase}
+               {...register("message")}
+             />
+-            <FieldError message={errors.message?.message} />
++            <FieldError id="contact-message-error" message={errors.message?.message} />
+           </div>
+ 
+           <div>
+             <label className="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
+               <input
++                aria-describedby={errors.popiaConsent ? "generalcontact-popiaConsent-error" : undefined}
++                id="generalcontact-popiaConsent"
+                 type="checkbox"
+                 aria-invalid={Boolean(errors.popiaConsent)}
+                 className="mt-0.5 h-4 w-4 rounded border-border accent-brand-orange-cta"
+@@ -199,7 +207,7 @@ export function GeneralContactForm() {
+                 . *
+               </span>
+             </label>
+-            <FieldError message={errors.popiaConsent?.message} />
++            <FieldError id="generalcontact-popiaConsent-error" message={errors.popiaConsent?.message} />
+           </div>
+ 
+           <input
+diff --git a/src/components/forms/LearnerApplicationForm.tsx b/src/components/forms/LearnerApplicationForm.tsx
+index c615dd8..746a6cc 100644
+--- a/src/components/forms/LearnerApplicationForm.tsx
++++ b/src/components/forms/LearnerApplicationForm.tsx
+@@ -169,6 +169,7 @@ export function LearnerApplicationForm({
+                 Highest Grade Passed *
+               </label>
+               <select
++                aria-describedby={errors.gradePassed ? "learner-grade-error" : undefined}
+                 id="learner-grade"
+                 aria-invalid={Boolean(errors.gradePassed)}
+                 className={inputBase}
+@@ -179,7 +180,7 @@ export function LearnerApplicationForm({
+                 <option value="Matric / Grade 12">Matric / Grade 12</option>
+                 <option value="Post-School">Post-School / Certificate</option>
+               </select>
+-              <FieldError message={errors.gradePassed?.message} />
++              <FieldError id="learner-grade-error" message={errors.gradePassed?.message} />
+             </div>
+           </div>
+ 
+@@ -188,6 +189,7 @@ export function LearnerApplicationForm({
+               Track of Interest *
+             </label>
+             <select
++                aria-describedby={errors.trackOfInterest ? "learner-track-error" : undefined}
+               id="learner-track"
+               aria-invalid={Boolean(errors.trackOfInterest)}
+               className={inputBase}
+@@ -199,7 +201,7 @@ export function LearnerApplicationForm({
+                 </option>
+               ))}
+             </select>
+-            <FieldError message={errors.trackOfInterest?.message} />
++            <FieldError id="learner-track-error" message={errors.trackOfInterest?.message} />
+           </div>
+ 
+           {/* Under-18 parent/guardian consent */}
+@@ -264,6 +266,8 @@ export function LearnerApplicationForm({
+                 <div>
+                   <label className="flex items-start gap-2.5 text-xs text-[#374151] cursor-pointer">
+                     <input
++                aria-describedby={errors.guardianConsent ? "learnerapplication-guardianConsent-error" : undefined}
++                id="learnerapplication-guardianConsent"
+                       type="checkbox"
+                       aria-invalid={Boolean(errors.guardianConsent)}
+                       className="mt-0.5 h-4 w-4 rounded border-border accent-brand-green"
+@@ -275,7 +279,7 @@ export function LearnerApplicationForm({
+                       begins. *
+                     </span>
+                   </label>
+-                  <FieldError message={errors.guardianConsent?.message} />
++                  <FieldError id="learnerapplication-guardianConsent-error" message={errors.guardianConsent?.message} />
+                 </div>
+               </div>
+             )}
+@@ -285,6 +289,8 @@ export function LearnerApplicationForm({
+           <div>
+             <label className="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
+               <input
++                aria-describedby={errors.popiaConsent ? "learnerapplication-popiaConsent-error" : undefined}
++                id="learnerapplication-popiaConsent"
+                 type="checkbox"
+                 aria-invalid={Boolean(errors.popiaConsent)}
+                 className="mt-0.5 h-4 w-4 rounded border-border accent-brand-orange-cta"
+@@ -301,7 +307,7 @@ export function LearnerApplicationForm({
+                 . *
+               </span>
+             </label>
+-            <FieldError message={errors.popiaConsent?.message} />
++            <FieldError id="learnerapplication-popiaConsent-error" message={errors.popiaConsent?.message} />
+           </div>
+ 
+           {/* Honeypot */}
+diff --git a/src/components/forms/PartnerFundingForm.tsx b/src/components/forms/PartnerFundingForm.tsx
+index a3b96cf..b0173a8 100644
+--- a/src/components/forms/PartnerFundingForm.tsx
++++ b/src/components/forms/PartnerFundingForm.tsx
+@@ -98,6 +98,7 @@ export function PartnerFundingForm({
+                 Organisation / Business Name *
+               </label>
+               <input
++                aria-describedby={errors.organisationName ? "partner-org-error" : undefined}
+                 id="partner-org"
+                 type="text"
+                 autoComplete="organization"
+@@ -106,7 +107,7 @@ export function PartnerFundingForm({
+                 className={inputBase}
+                 {...register("organisationName")}
+               />
+-              <FieldError message={errors.organisationName?.message} />
++              <FieldError id="partner-org-error" message={errors.organisationName?.message} />
+             </div>
+ 
+             <div>
+@@ -114,6 +115,7 @@ export function PartnerFundingForm({
+                 Contact Person *
+               </label>
+               <input
++                aria-describedby={errors.contactPerson ? "partner-person-error" : undefined}
+                 id="partner-person"
+                 type="text"
+                 autoComplete="name"
+@@ -122,7 +124,7 @@ export function PartnerFundingForm({
+                 className={inputBase}
+                 {...register("contactPerson")}
+               />
+-              <FieldError message={errors.contactPerson?.message} />
++              <FieldError id="partner-person-error" message={errors.contactPerson?.message} />
+             </div>
+           </div>
+ 
+@@ -132,6 +134,7 @@ export function PartnerFundingForm({
+                 Business Email *
+               </label>
+               <input
++                aria-describedby={errors.contactEmail ? "partner-email-error" : undefined}
+                 id="partner-email"
+                 type="email"
+                 autoComplete="email"
+@@ -140,7 +143,7 @@ export function PartnerFundingForm({
+                 className={inputBase}
+                 {...register("contactEmail")}
+               />
+-              <FieldError message={errors.contactEmail?.message} />
++              <FieldError id="partner-email-error" message={errors.contactEmail?.message} />
+             </div>
+ 
+             <div>
+@@ -148,6 +151,7 @@ export function PartnerFundingForm({
+                 Phone / WhatsApp *
+               </label>
+               <input
++                aria-describedby={errors.contactPhone ? "partner-phone-error" : undefined}
+                 id="partner-phone"
+                 type="tel"
+                 autoComplete="tel"
+@@ -156,7 +160,7 @@ export function PartnerFundingForm({
+                 className={inputBase}
+                 {...register("contactPhone")}
+               />
+-              <FieldError message={errors.contactPhone?.message} />
++              <FieldError id="partner-phone-error" message={errors.contactPhone?.message} />
+             </div>
+           </div>
+ 
+@@ -166,6 +170,7 @@ export function PartnerFundingForm({
+                 Your Role / Title *
+               </label>
+               <input
++                aria-describedby={errors.role ? "partner-role-error" : undefined}
+                 id="partner-role"
+                 type="text"
+                 autoComplete="organization-title"
+@@ -174,7 +179,7 @@ export function PartnerFundingForm({
+                 className={inputBase}
+                 {...register("role")}
+               />
+-              <FieldError message={errors.role?.message} />
++              <FieldError id="partner-role-error" message={errors.role?.message} />
+             </div>
+ 
+             <div>
+@@ -182,11 +187,14 @@ export function PartnerFundingForm({
+                 Preferred Call Date (Optional)
+               </label>
+               <input
++                aria-describedby={errors.preferredCallDate ? "partner-date-error" : undefined}
++                aria-invalid={Boolean(errors.preferredCallDate)}
+                 id="partner-date"
+                 type="date"
+                 className={inputBase}
+                 {...register("preferredCallDate")}
+               />
++              <FieldError id="partner-date-error" message={errors.preferredCallDate?.message} />
+             </div>
+           </div>
+ 
+@@ -195,6 +203,8 @@ export function PartnerFundingForm({
+               Engagement Model *
+             </label>
+             <select
++                aria-describedby={errors.partnershipModel ? "partner-model-error" : undefined}
++                aria-invalid={Boolean(errors.partnershipModel)}
+               id="partner-model"
+               className={inputBase}
+               {...register("partnershipModel")}
+@@ -209,7 +219,7 @@ export function PartnerFundingForm({
+                 Co-Deliver Empowerment Programmes (Ecosystem)
+               </option>
+             </select>
+-            <FieldError message={errors.partnershipModel?.message} />
++            <FieldError id="partner-model-error" message={errors.partnershipModel?.message} />
+           </div>
+ 
+           <div>
+@@ -217,6 +227,7 @@ export function PartnerFundingForm({
+               Brief / Goals *
+             </label>
+             <textarea
++                aria-describedby={errors.brief ? "partner-brief-error" : undefined}
+               id="partner-brief"
+               rows={3}
+               aria-invalid={Boolean(errors.brief)}
+@@ -224,12 +235,14 @@ export function PartnerFundingForm({
+               className={inputBase}
+               {...register("brief")}
+             />
+-            <FieldError message={errors.brief?.message} />
++            <FieldError id="partner-brief-error" message={errors.brief?.message} />
+           </div>
+ 
+           <div>
+             <label className="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
+               <input
++                aria-describedby={errors.popiaConsent ? "partnerfunding-popiaConsent-error" : undefined}
++                id="partnerfunding-popiaConsent"
+                 type="checkbox"
+                 aria-invalid={Boolean(errors.popiaConsent)}
+                 className="mt-0.5 h-4 w-4 rounded border-border accent-brand-orange-cta"
+@@ -246,7 +259,7 @@ export function PartnerFundingForm({
+                 . *
+               </span>
+             </label>
+-            <FieldError message={errors.popiaConsent?.message} />
++            <FieldError id="partnerfunding-popiaConsent-error" message={errors.popiaConsent?.message} />
+           </div>
+ 
+           <input
+diff --git a/src/components/forms/ServiceQuoteForm.tsx b/src/components/forms/ServiceQuoteForm.tsx
+index e0b5631..195d264 100644
+--- a/src/components/forms/ServiceQuoteForm.tsx
++++ b/src/components/forms/ServiceQuoteForm.tsx
+@@ -144,6 +144,8 @@ export function ServiceQuoteForm({
+                 Service Needed <span className="text-brand-orange-cta">*</span>
+               </label>
+               <select
++                aria-describedby={errors.subsidiary ? "quote-subsidiary-error" : undefined}
++                aria-invalid={Boolean(errors.subsidiary)}
+                 id="quote-subsidiary"
+                 className={inputBase}
+                 {...register("subsidiary")}
+@@ -161,7 +163,7 @@ export function ServiceQuoteForm({
+                   Waste, eWaste &amp; Site Clearing (GCWR)
+                 </option>
+               </select>
+-              <FieldError message={errors.subsidiary?.message} />
++              <FieldError id="quote-subsidiary-error" message={errors.subsidiary?.message} />
+             </div>
+           )}
+ 
+@@ -172,6 +174,7 @@ export function ServiceQuoteForm({
+                 Full Name <span className="text-brand-orange-cta">*</span>
+               </label>
+               <input
++                aria-describedby={errors.contactName ? "quote-name-error" : undefined}
+                 id="quote-name"
+                 type="text"
+                 autoComplete="name"
+@@ -180,7 +183,7 @@ export function ServiceQuoteForm({
+                 className={inputBase}
+                 {...register("contactName")}
+               />
+-              <FieldError message={errors.contactName?.message} />
++              <FieldError id="quote-name-error" message={errors.contactName?.message} />
+             </div>
+ 
+             <div>
+@@ -188,6 +191,7 @@ export function ServiceQuoteForm({
+                 Phone / WhatsApp <span className="text-brand-orange-cta">*</span>
+               </label>
+               <input
++                aria-describedby={errors.contactPhone ? "quote-phone-error" : undefined}
+                 id="quote-phone"
+                 type="tel"
+                 autoComplete="tel"
+@@ -196,7 +200,7 @@ export function ServiceQuoteForm({
+                 className={inputBase}
+                 {...register("contactPhone")}
+               />
+-              <FieldError message={errors.contactPhone?.message} />
++              <FieldError id="quote-phone-error" message={errors.contactPhone?.message} />
+             </div>
+           </div>
+ 
+@@ -208,6 +212,7 @@ export function ServiceQuoteForm({
+                 <span className="font-normal text-[#6B7280]">(optional)</span>
+               </label>
+               <input
++                aria-describedby={errors.contactEmail ? "quote-email-error" : undefined}
+                 id="quote-email"
+                 type="email"
+                 autoComplete="email"
+@@ -216,7 +221,7 @@ export function ServiceQuoteForm({
+                 className={inputBase}
+                 {...register("contactEmail")}
+               />
+-              <FieldError message={errors.contactEmail?.message} />
++              <FieldError id="quote-email-error" message={errors.contactEmail?.message} />
+             </div>
+ 
+             <div>
+@@ -224,6 +229,7 @@ export function ServiceQuoteForm({
+                 Location / Suburb <span className="text-brand-orange-cta">*</span>
+               </label>
+               <input
++                aria-describedby={errors.location ? "quote-location-error" : undefined}
+                 id="quote-location"
+                 type="text"
+                 autoComplete="address-level2"
+@@ -232,7 +238,7 @@ export function ServiceQuoteForm({
+                 className={inputBase}
+                 {...register("location")}
+               />
+-              <FieldError message={errors.location?.message} />
++              <FieldError id="quote-location-error" message={errors.location?.message} />
+             </div>
+           </div>
+ 
+@@ -243,6 +249,8 @@ export function ServiceQuoteForm({
+                 Property / Business Type <span className="text-brand-orange-cta">*</span>
+               </label>
+               <select
++                aria-describedby={errors.propertyType ? "quote-property-error" : undefined}
++                aria-invalid={Boolean(errors.propertyType)}
+                 id="quote-property"
+                 className={inputBase}
+                 {...register("propertyType")}
+@@ -251,7 +259,7 @@ export function ServiceQuoteForm({
+                 <option value="Commercial / Office">Commercial / Office</option>
+                 <option value="Estate / Complex">Estate / Complex</option>
+               </select>
+-              <FieldError message={errors.propertyType?.message} />
++              <FieldError id="quote-property-error" message={errors.propertyType?.message} />
+             </div>
+ 
+             <div>
+@@ -260,11 +268,14 @@ export function ServiceQuoteForm({
+                 <span className="font-normal text-[#6B7280]">(optional)</span>
+               </label>
+               <input
++                aria-describedby={errors.preferredDate ? "quote-date-error" : undefined}
++                aria-invalid={Boolean(errors.preferredDate)}
+                 id="quote-date"
+                 type="date"
+                 className={inputBase}
+                 {...register("preferredDate")}
+               />
++              <FieldError id="quote-date-error" message={errors.preferredDate?.message} />
+             </div>
+           </div>
+ 
+@@ -293,6 +304,8 @@ export function ServiceQuoteForm({
+           <div>
+             <label className="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
+               <input
++                aria-describedby={errors.popiaConsent ? "servicequote-popiaConsent-error" : undefined}
++                id="servicequote-popiaConsent"
+                 type="checkbox"
+                 aria-invalid={Boolean(errors.popiaConsent)}
+                 className="mt-0.5 h-4 w-4 rounded border-[#D8D1C6] accent-brand-orange-cta"
+@@ -309,7 +322,7 @@ export function ServiceQuoteForm({
+                 . *
+               </span>
+             </label>
+-            <FieldError message={errors.popiaConsent?.message} />
++            <FieldError id="servicequote-popiaConsent-error" message={errors.popiaConsent?.message} />
+           </div>
+ 
+           <input
+diff --git a/src/components/layout/AnalyticsPreferences.tsx b/src/components/layout/AnalyticsPreferences.tsx
+new file mode 100644
+index 0000000..db3a794
+--- /dev/null
++++ b/src/components/layout/AnalyticsPreferences.tsx
+@@ -0,0 +1,28 @@
++"use client";
++import { useEffect, useState } from "react";
++import { ANALYTICS_PREFERENCE } from "@/lib/analytics-events";
++
++export function AnalyticsPreferences() {
++  const [preference, setPreference] = useState("not chosen");
++  const [privacySignal, setPrivacySignal] = useState(false);
++  useEffect(() => {
++    setPrivacySignal(navigator.doNotTrack === "1" || Boolean((navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl));
++    try { setPreference(localStorage.getItem(ANALYTICS_PREFERENCE) ?? "not chosen"); } catch { setPreference("unavailable"); }
++  }, []);
++  if (process.env.NEXT_PUBLIC_ANALYTICS_ENABLED !== "true") return null;
++  function choose(value: "allowed" | "declined") {
++    try { localStorage.setItem(ANALYTICS_PREFERENCE, value); setPreference(value); }
++    catch { setPreference("unavailable"); }
++  }
++  return (
++    <section aria-label="Optional website analytics" className="mt-5 rounded-xl border border-white/20 p-3 text-xs text-white">
++      <p className="font-semibold">Optional website analytics</p>
++      <p className="mt-1">Allow aggregate interaction counts to help improve the website. No enquiry details are included. Off unless you allow it.</p>
++      <div className="mt-2 flex flex-wrap gap-2">
++        <button type="button" disabled={privacySignal} aria-pressed={preference === "allowed" && !privacySignal} onClick={() => choose("allowed")} className="min-h-11 rounded-lg border border-white/50 px-3 disabled:opacity-50">Allow analytics</button>
++        <button type="button" aria-pressed={preference === "declined"} onClick={() => choose("declined")} className="min-h-11 rounded-lg border border-white/50 px-3">Decline analytics</button>
++      </div>
++      <p aria-live="polite" className="mt-2">{privacySignal ? "Analytics off — browser privacy preference detected." : `Preference: ${preference}.`}</p>
++    </section>
++  );
++}
+diff --git a/src/components/layout/Footer.tsx b/src/components/layout/Footer.tsx
+index de0d412..72271da 100644
+--- a/src/components/layout/Footer.tsx
++++ b/src/components/layout/Footer.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ import React from "react";
++import { AnalyticsPreferences } from "./AnalyticsPreferences";
+ import Link from "next/link";
+ import { usePathname } from "next/navigation";
+ import {
+@@ -170,6 +171,8 @@ export function Footer() {
+           </div>
+         </div>
+ 
++        <AnalyticsPreferences />
++
+         {/* Bottom Editorial Colophon */}
+         <div className="mt-6 flex flex-col gap-2 border-t border-white/12 pt-4 text-xs text-[#F8F5F0]/65 sm:flex-row sm:items-center sm:justify-between sm:pr-32">
+           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+diff --git a/src/components/layout/Header.tsx b/src/components/layout/Header.tsx
+index 46265bc..c4d595c 100644
+--- a/src/components/layout/Header.tsx
++++ b/src/components/layout/Header.tsx
+@@ -1,9 +1,9 @@
+ "use client";
+ 
+-import React, { useState, useEffect } from "react";
++import React, { useState, useEffect, useRef } from "react";
+ import Link from "next/link";
+ import { usePathname } from "next/navigation";
+-import { AnimatePresence, motion, useScroll, useMotionValueEvent } from "motion/react";
++import { motion, useScroll, useMotionValueEvent } from "motion/react";
+ import {
+   Menu,
+   X,
+@@ -27,7 +27,7 @@ const MOBILE_PATHWAYS = [
+     label: "Learners",
+     detail: "Academy & R.E.A.C.H. (Gr 10+)",
+     href: "/academy",
+-    accent: "#FE5000",
++    accent: "#C43B00",
+     icon: GraduationCap,
+   },
+   {
+@@ -51,6 +51,8 @@ export function Header() {
+   const [mobileOpen, setMobileOpen] = useState(false);
+   const [isScrolled, setIsScrolled] = useState(false);
+   const { scrollY } = useScroll();
++  const headerRef = useRef<HTMLElement>(null);
++  const triggerRef = useRef<HTMLButtonElement>(null);
+ 
+   useMotionValueEvent(scrollY, "change", (latest) => {
+     setIsScrolled(latest > 36);
+@@ -60,12 +62,22 @@ export function Header() {
+     setMobileOpen(false);
+   }, [pathname]);
+ 
++  // This is a non-modal disclosure: native Tab order and page scrolling stay available.
+   useEffect(() => {
+     if (!mobileOpen) return;
+-    const prevOverflow = document.body.style.overflow;
+-    document.body.style.overflow = "hidden";
++    const desktop = window.matchMedia("(min-width: 80rem)");
++    const closeOnDesktop = () => { if (desktop.matches) setMobileOpen(false); };
++    const closeOutside = (event: PointerEvent) => {
++      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
++        setMobileOpen(false);
++      }
++    };
++    desktop.addEventListener("change", closeOnDesktop);
++    document.addEventListener("pointerdown", closeOutside);
++    closeOnDesktop();
+     return () => {
+-      document.body.style.overflow = prevOverflow;
++      desktop.removeEventListener("change", closeOnDesktop);
++      document.removeEventListener("pointerdown", closeOutside);
+     };
+   }, [mobileOpen]);
+ 
+@@ -84,6 +96,10 @@ export function Header() {
+ 
+   return (
+     <header
++      ref={headerRef}
++      onBlur={(event) => {
++        if (mobileOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMobileOpen(false);
++      }}
+       className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+         isScrolled
+           ? "glass-parchment border-b border-brand-brown/15 shadow-[0_10px_34px_-16px_rgba(44,24,11,0.18)]"
+@@ -92,11 +108,7 @@ export function Header() {
+       onKeyDown={(event) => {
+         if (event.key === "Escape" && mobileOpen) {
+           setMobileOpen(false);
+-          event.currentTarget
+-            .querySelector<HTMLButtonElement>(
+-              "[aria-controls='mobile-nav-drawer']"
+-            )
+-            ?.focus();
++          triggerRef.current?.focus();
+         }
+       }}
+     >
+@@ -174,9 +186,10 @@ export function Header() {
+ 
+           <button
+             type="button"
++            ref={triggerRef}
+             onClick={() => setMobileOpen((prev) => !prev)}
+             aria-expanded={mobileOpen}
+-            aria-controls="mobile-nav-drawer"
++            aria-controls={mobileOpen ? "mobile-nav-drawer" : undefined}
+             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+             className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brand-brown/20 bg-white text-ink shadow-xs transition-colors hover:border-brand-orange-cta hover:text-brand-orange-cta xl:hidden cursor-pointer"
+           >
+@@ -193,25 +206,10 @@ export function Header() {
+       <ScrollProgressBar className="absolute right-0 bottom-0 left-0" />
+ 
+       {/* Polished Mobile Menu Experience */}
+-      <AnimatePresence>
+-        {mobileOpen && (
+-          <>
+-            <motion.div
+-              initial={{ opacity: 0 }}
+-              animate={{ opacity: 1 }}
+-              exit={{ opacity: 0 }}
+-              transition={{ duration: 0.2 }}
+-              onClick={() => setMobileOpen(false)}
+-              className="fixed inset-0 top-20 z-40 bg-brand-brown-dark/55 backdrop-blur-xs xl:hidden"
+-              aria-hidden="true"
+-            />
+-            <motion.div
++      {mobileOpen && (
++            <div
+               id="mobile-nav-drawer"
+-              initial={{ opacity: 0, y: -12 }}
+-              animate={{ opacity: 1, y: 0 }}
+-              exit={{ opacity: 0, y: -12 }}
+-              transition={SPRING_PHYSICS}
+-              className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto border-b border-border bg-canvas px-4 pt-5 pb-7 shadow-2xl xl:hidden"
++              className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain border-b border-border bg-canvas px-4 pt-5 pb-7 shadow-2xl xl:hidden"
+             >
+               {/* Direct Audience Pathways */}
+               <div>
+@@ -341,10 +339,8 @@ export function Header() {
+                   </a>
+                 </div>
+               </div>
+-            </motion.div>
+-          </>
+-        )}
+-      </AnimatePresence>
++            </div>
++      )}
+     </header>
+   );
+ }
+diff --git a/src/components/motion/MotionPrimitives.tsx b/src/components/motion/MotionPrimitives.tsx
+index 9d56e32..e99a36f 100644
+--- a/src/components/motion/MotionPrimitives.tsx
++++ b/src/components/motion/MotionPrimitives.tsx
+@@ -1,7 +1,6 @@
+ "use client";
+ 
+ import React, { useEffect, useRef, useState } from "react";
+-import Lenis from "lenis";
+ import {
+   MotionConfig,
+   motion,
+@@ -31,63 +30,9 @@ export const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
+ 
+ export const VIEWPORT_ONCE = { once: true, amount: 0.15 } as const;
+ 
+-function SmoothScrollController() {
+-  const prefersReduced = useReducedMotion();
+-
+-  useEffect(() => {
+-    if (prefersReduced || typeof window === "undefined") return;
+-
+-    const lenis = new Lenis({
+-      duration: 1.15,
+-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+-      smoothWheel: true,
+-      touchMultiplier: 1.35,
+-    });
+-
+-    let rafId = 0;
+-    const raf = (time: number) => {
+-      lenis.raf(time);
+-      rafId = requestAnimationFrame(raf);
+-    };
+-    rafId = requestAnimationFrame(raf);
+-
+-    const handleAnchorClick = (event: MouseEvent) => {
+-      const target = (event.target as HTMLElement | null)?.closest("a");
+-      if (!target) return;
+-      const href = target.getAttribute("href");
+-      if (!href) return;
+-
+-      const isPureHash = href.startsWith("#") && href.length > 1;
+-      const isRootHash =
+-        href.startsWith("/#") && window.location.pathname === "/";
+-
+-      if (!isPureHash && !isRootHash) return;
+-
+-      const hash = isRootHash ? href.slice(1) : href;
+-      const destination = document.querySelector<HTMLElement>(hash);
+-      if (!destination) return;
+-
+-      event.preventDefault();
+-      lenis.scrollTo(destination, { offset: -96, duration: 1.25 });
+-      window.history.pushState(null, "", hash);
+-    };
+-
+-    document.addEventListener("click", handleAnchorClick);
+-
+-    return () => {
+-      document.removeEventListener("click", handleAnchorClick);
+-      cancelAnimationFrame(rafId);
+-      lenis.destroy();
+-    };
+-  }, [prefersReduced]);
+-
+-  return null;
+-}
+-
+ export function MotionProvider({ children }: { children: React.ReactNode }) {
+   return (
+     <MotionConfig reducedMotion="user">
+-      <SmoothScrollController />
+       {children}
+     </MotionConfig>
+   );
+@@ -114,84 +59,20 @@ export function ScrollProgressBar({ className }: { className?: string }) {
+   );
+ }
+ 
+-/**
+- * Scroll-driven Phase-In / Phase-Out wrapper.
+- * Gently phases in as a section enters the viewport, holds crisp 100% clarity
+- * across the readable zone, and phases out gracefully as it scrolls past the top.
+- */
++/** Readable static sections; keep existing props for route compatibility. */
+ interface ScrollPhaseSectionProps {
+   children: React.ReactNode;
+   className?: string;
+   id?: string;
+   ariaLabelledBy?: string;
+   disablePhaseOut?: boolean;
+-  /** Skip transform on the wrapper so descendant position:sticky works cleanly */
+   preserveSticky?: boolean;
+ }
+ 
+-export function ScrollPhaseSection({
+-  children,
+-  className,
+-  id,
+-  ariaLabelledBy,
+-  disablePhaseOut = false,
+-  preserveSticky = false,
+-}: ScrollPhaseSectionProps) {
+-  const ref = useRef<HTMLElement>(null);
+-  const prefersReduced = useReducedMotion();
+-
+-  const { scrollYProgress } = useScroll({
+-    target: ref,
+-    offset: ["start end", "end start"],
+-  });
+-
+-  const smoothProgress = useSpring(scrollYProgress, {
+-    stiffness: 135,
+-    damping: 26,
+-    mass: 0.35,
+-  });
+-
+-  const opacity = useTransform(
+-    smoothProgress,
+-    disablePhaseOut ? [0, 0.14, 1] : [0, 0.12, 0.88, 1],
+-    disablePhaseOut ? [0.22, 1, 1] : [0.22, 1, 1, 0.24]
+-  );
+-
+-  const y = useTransform(
+-    smoothProgress,
+-    disablePhaseOut ? [0, 0.15, 1] : [0, 0.14, 0.86, 1],
+-    disablePhaseOut ? [40, 0, 0] : [40, 0, 0, -26]
+-  );
+-
+-  const scale = useTransform(
+-    smoothProgress,
+-    disablePhaseOut ? [0, 0.15, 1] : [0, 0.14, 0.86, 1],
+-    disablePhaseOut ? [0.974, 1, 1] : [0.974, 1, 1, 0.978]
+-  );
+-
++export function ScrollPhaseSection({ children, className, id, ariaLabelledBy }: ScrollPhaseSectionProps) {
+   return (
+-    <section
+-      ref={ref}
+-      id={id}
+-      aria-labelledby={ariaLabelledBy}
+-      className={cn("relative", className)}
+-    >
+-      <motion.div
+-        style={
+-          prefersReduced
+-            ? undefined
+-            : preserveSticky
+-              ? { opacity, willChange: "opacity" }
+-              : {
+-                  opacity,
+-                  y,
+-                  scale,
+-                  willChange: "transform, opacity",
+-                }
+-        }
+-      >
+-        {children}
+-      </motion.div>
++    <section id={id} aria-labelledby={ariaLabelledBy} className={cn("relative", className)}>
++      {children}
+     </section>
+   );
+ }
+diff --git a/src/components/sections/ContactHubClient.tsx b/src/components/sections/ContactHubClient.tsx
+index 0b3439a..bad7d47 100644
+--- a/src/components/sections/ContactHubClient.tsx
++++ b/src/components/sections/ContactHubClient.tsx
+@@ -120,7 +120,7 @@ export function ContactHubClient() {
+               </p>
+               <h1 className="mt-4 font-display text-4xl leading-[1.06] font-extrabold tracking-tight text-white sm:text-5xl">
+                 Direct, reliable communication —{" "}
+-                <span className="text-brand-orange">built on old-school accountability.</span>
++                <span className="text-brand-orange-cta">built on old-school accountability.</span>
+               </h1>
+               <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#F8F5F0]/80 sm:text-lg">
+                 Whether you need a commercial service quote, SME advisory and funding support,
+@@ -131,7 +131,7 @@ export function ContactHubClient() {
+               <div className="mt-7 flex flex-wrap items-center gap-3">
+                 <a
+                   href="#contact-form"
+-                  className="btn-sheen inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-orange px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-orange/25 transition-colors hover:bg-[#DC4400]"
++                  className="btn-sheen inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-orange-cta px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-orange/25 transition-colors hover:bg-brand-orange-hover"
+                 >
+                   <span>Send an Enquiry</span>
+                   <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
+@@ -208,7 +208,7 @@ export function ContactHubClient() {
+                   >
+                     <Icon className="h-5 w-5" strokeWidth={1.85} />
+                   </span>
+-                  <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-orange" />
++                  <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-orange-cta" />
+                 </div>
+                 <div className="mt-4">
+                   <p className="text-[11px] font-bold tracking-[0.12em] text-brand-brown uppercase">
+@@ -275,7 +275,7 @@ export function ContactHubClient() {
+               </div>
+ 
+               <div className="p-6 sm:p-7">
+-                <p className="text-xs font-bold tracking-[0.14em] text-brand-orange uppercase">
++                <p className="text-xs font-bold tracking-[0.14em] text-brand-orange-cta uppercase">
+                   Leadership &amp; Direct Desk
+                 </p>
+                 <h3 className="mt-1 font-display text-2xl font-bold text-white">
+@@ -290,7 +290,7 @@ export function ContactHubClient() {
+                     href={SITE_CONFIG.contact.phoneHref}
+                     className="flex items-center gap-3 text-white transition-colors hover:text-[#FFB88C]"
+                   >
+-                    <Phone className="h-4 w-4 shrink-0 text-brand-orange" />
++                    <Phone className="h-4 w-4 shrink-0 text-brand-orange-cta" />
+                     <div>
+                       <span className="block font-semibold">{SITE_CONFIG.contact.phoneDisplay}</span>
+                       <span className="block text-[11px] text-[#F8F5F0]/65">Direct phone &amp; WhatsApp</span>
+@@ -300,7 +300,7 @@ export function ContactHubClient() {
+                     href={`mailto:${SITE_CONFIG.contact.email}`}
+                     className="flex items-center gap-3 text-white transition-colors hover:text-[#FFB88C]"
+                   >
+-                    <Mail className="h-4 w-4 shrink-0 text-brand-orange" />
++                    <Mail className="h-4 w-4 shrink-0 text-brand-orange-cta" />
+                     <div className="min-w-0">
+                       <span className="block truncate font-semibold">{SITE_CONFIG.contact.email}</span>
+                       <span className="block text-[11px] text-[#F8F5F0]/65">General enquiries, quotes &amp; Academy</span>
+@@ -330,7 +330,7 @@ export function ContactHubClient() {
+ 
+                 <div className="mt-5 space-y-3 border-t border-white/12 pt-5 text-xs text-[#F8F5F0]/80">
+                   <div className="flex items-start gap-2.5">
+-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange" />
++                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange-cta" />
+                     <div>
+                       <p className="font-semibold text-white">Service Area</p>
+                       <p className="mt-0.5">{SITE_CONFIG.contact.location}</p>
+@@ -341,7 +341,7 @@ export function ContactHubClient() {
+                     </div>
+                   </div>
+                   <div className="flex items-start gap-2.5">
+-                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange" />
++                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange-cta" />
+                     <div>
+                       <p className="font-semibold text-white">Business Hours</p>
+                       <p className="mt-0.5">{SITE_CONFIG.contact.hours}</p>
+diff --git a/src/components/sections/CoursesHubClient.tsx b/src/components/sections/CoursesHubClient.tsx
+index 3d21a1d..c68fee0 100644
+--- a/src/components/sections/CoursesHubClient.tsx
++++ b/src/components/sections/CoursesHubClient.tsx
+@@ -49,7 +49,7 @@ export function CoursesHubClient() {
+         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+           <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
+             <div className="max-w-2xl">
+-              <div className="inline-flex items-center gap-2 border border-border border-l-3 border-l-[#FE5000] bg-white px-3.5 py-1.5 text-xs font-bold tracking-[0.12em] text-brand-orange uppercase">
++              <div className="inline-flex items-center gap-2 border border-border border-l-3 border-l-[#FE5000] bg-white px-3.5 py-1.5 text-xs font-bold tracking-[0.12em] text-brand-orange-cta uppercase">
+                 <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
+                 <span>Old School Course Platform Hub</span>
+               </div>
+@@ -157,7 +157,7 @@ export function CoursesHubClient() {
+               {filteredCourses.length}
+             </strong>{" "}
+             practical modules in{" "}
+-            <strong className="font-semibold text-brand-orange">
++            <strong className="font-semibold text-brand-orange-cta">
+               {activeTrack}
+             </strong>
+           </span>
+@@ -238,12 +238,12 @@ export function CoursesHubClient() {
+                           setExpandedSyllabusId(isExpanded ? null : course.id)
+                         }
+                         aria-expanded={isExpanded}
+-                        className="flex min-h-10 w-full items-center justify-between text-xs font-bold tracking-wider text-ink uppercase hover:text-brand-orange cursor-pointer"
++                        className="flex min-h-10 w-full items-center justify-between text-xs font-bold tracking-wider text-ink uppercase hover:text-brand-orange-cta cursor-pointer"
+                       >
+                         <span>Syllabus Preview &amp; Placement</span>
+                         <ChevronDown
+                           className={`h-4 w-4 transition-transform duration-200 ${
+-                            isExpanded ? "rotate-180 text-brand-orange" : ""
++                            isExpanded ? "rotate-180 text-brand-orange-cta" : ""
+                           }`}
+                           strokeWidth={2}
+                         />
+@@ -312,7 +312,7 @@ export function CoursesHubClient() {
+           <div className="border-t-4 border-brand-orange bg-brand-brown-dark p-7 text-brand-brown-soft sm:p-10">
+             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+               <div className="lg:col-span-8">
+-                <p className="text-xs font-bold tracking-[0.14em] text-brand-orange uppercase">
++                <p className="text-xs font-bold tracking-[0.14em] text-brand-orange-cta uppercase">
+                   How To Access &amp; Learner Support
+                 </p>
+                 <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+@@ -340,7 +340,7 @@ export function CoursesHubClient() {
+                       key={s.num}
+                       className="border border-white/15 bg-white/5 p-4"
+                     >
+-                      <span className="text-sm font-bold text-brand-orange">
++                      <span className="text-sm font-bold text-brand-orange-cta">
+                         {s.num}
+                       </span>
+                       <h3 className="mt-1 font-display text-base font-bold text-white">
+diff --git a/src/components/sections/SubsidiariesLandingClient.tsx b/src/components/sections/SubsidiariesLandingClient.tsx
+index 616e6f4..62d6de7 100644
+--- a/src/components/sections/SubsidiariesLandingClient.tsx
++++ b/src/components/sections/SubsidiariesLandingClient.tsx
+@@ -528,7 +528,6 @@ export function SubsidiariesLandingClient({
+                       variant={currentSubsidiary.logoVariant}
+                       className="h-24 w-auto max-w-[240px] sm:h-28"
+                       imgClassName="h-24 w-auto max-w-[240px] sm:h-28"
+-                      priority
+                     />
+                     <span
+                       aria-hidden="true"
+diff --git a/src/components/ui/BrandLogo.tsx b/src/components/ui/BrandLogo.tsx
+index 9d3ab0d..78d7ac9 100644
+--- a/src/components/ui/BrandLogo.tsx
++++ b/src/components/ui/BrandLogo.tsx
+@@ -158,6 +158,7 @@ export function BrandLogo({
+         height={meta.height}
+         style={{ aspectRatio: `${meta.width} / ${meta.height}` }}
+         fetchPriority={priority ? "high" : "auto"}
++        loading={priority ? "eager" : "lazy"}
+         decoding="async"
+         onError={() => setHasError(true)}
+         className={cn(
+diff --git a/src/lib/analytics-events.ts b/src/lib/analytics-events.ts
+new file mode 100644
+index 0000000..6040440
+--- /dev/null
++++ b/src/lib/analytics-events.ts
+@@ -0,0 +1,13 @@
++export const INTERACTION_EVENTS = [
++  "pathway_card_click", "subsidiary_click", "course_platform_entry", "whatsapp_cta_click",
++] as const;
++export type InteractionEvent = typeof INTERACTION_EVENTS[number];
++export const ANALYTICS_PREFERENCE = "old-school-analytics-v1";
++export function isInteractionEvent(value: unknown): value is InteractionEvent {
++  return typeof value === "string" && (INTERACTION_EVENTS as readonly string[]).includes(value);
++}
++export function parseInteraction(body: unknown): InteractionEvent | null {
++  if (!body || typeof body !== "object" || Array.isArray(body)) return null;
++  const data = body as Record<string, unknown>;
++  return Object.keys(data).length === 1 && isInteractionEvent(data.event) ? data.event : null;
++}
+diff --git a/src/lib/analytics.ts b/src/lib/analytics.ts
+index 6652979..3dc7a5e 100644
+--- a/src/lib/analytics.ts
++++ b/src/lib/analytics.ts
+@@ -1,3 +1,5 @@
++import { ANALYTICS_PREFERENCE, isInteractionEvent } from "./analytics-events";
++
+ export interface AnalyticsEventMap {
+   pathway_card_click: {
+     destination: string;
+@@ -32,33 +34,23 @@ export interface AnalyticsEventMap {
+ 
+ export type AnalyticsEventName = keyof AnalyticsEventMap;
+ 
+-declare global {
+-  interface Window {
+-    dataLayer?: Array<Record<string, unknown>>;
+-  }
+-}
+-
++/** Only an allowlisted interaction name is transmitted, never the supplied properties.
++ * Genuine conversions are counted from stored submissions in the database. */
+ export function trackEvent<K extends AnalyticsEventName>(
+   name: K,
+-  properties: AnalyticsEventMap[K]
++  _properties: AnalyticsEventMap[K]
+ ): void {
+-  if (typeof window === "undefined") return;
+-
+-  const payload = {
+-    event: name,
+-    timestamp: new Date().toISOString(),
+-    ...properties,
+-  };
+-
+-  window.dataLayer = window.dataLayer || [];
+-  window.dataLayer.push(payload);
+-
+-  if (process.env.NODE_ENV !== "production") {
+-    console.info(
+-      `%c[OSBD Analytics] %c${name}`,
+-      "color: #FE5000; font-weight: 700;",
+-      "color: #006747; font-weight: 600;",
+-      properties
+-    );
+-  }
++  void _properties;
++  if (typeof window === "undefined" || process.env.NEXT_PUBLIC_ANALYTICS_ENABLED !== "true" || !isInteractionEvent(name)) return;
++  // Respect privacy choices and storage restrictions; tracking is off by default.
++  try {
++    if (localStorage.getItem(ANALYTICS_PREFERENCE) !== "allowed") return;
++    if (navigator.doNotTrack === "1" || (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) return;
++    // Only the origin may appear as referrer; never forward page paths, free-text fields, IDs, or event properties.
++    void fetch("/api/analytics", {
++      method: "POST", headers: { "Content-Type": "application/json" },
++      body: JSON.stringify({ event: name }), keepalive: true, referrerPolicy: "origin",
++      credentials: "omit", cache: "no-store",
++    }).catch(() => undefined);
++  } catch { /* privacy settings may block localStorage */ }
+ }
+diff --git a/src/lib/indexing.ts b/src/lib/indexing.ts
+new file mode 100644
+index 0000000..1fd9b7d
+--- /dev/null
++++ b/src/lib/indexing.ts
+@@ -0,0 +1,6 @@
++/** Explicit opt-in protects staging deployments even when built outside Vercel. */
++export function canIndexSite(env: Record<string, string | undefined> = process.env): boolean {
++  return env.SITE_ALLOW_INDEXING === "true" &&
++    env.VERCEL_ENV !== "preview" && env.VERCEL_ENV !== "development" &&
++    env.NODE_ENV === "production";
++}
+diff --git a/src/lib/request-origin.ts b/src/lib/request-origin.ts
+new file mode 100644
+index 0000000..a78a3ed
+--- /dev/null
++++ b/src/lib/request-origin.ts
+@@ -0,0 +1,12 @@
++/** Block browser cross-site writes; server clients without Origin can still submit. */
++export function isSameOriginRequest(request: Request, requireOrigin = false): boolean {
++  const site = request.headers.get("sec-fetch-site");
++  if (site === "cross-site" || site === "same-site") return false;
++  const origin = request.headers.get("origin");
++  if (!origin) return !requireOrigin;
++  try {
++    return origin === new URL(request.url).origin;
++  } catch {
++    return false;
++  }
++}
+diff --git a/supabase/launch_reporting.sql b/supabase/launch_reporting.sql
+new file mode 100644
+index 0000000..54d1537
+--- /dev/null
++++ b/supabase/launch_reporting.sql
+@@ -0,0 +1,16 @@
++-- Read-only operational reporting. Run only in restricted staff SQL access.
++-- Actual stored enquiries, not browser click events. Deleted records are excluded.
++select (created_at at time zone 'Africa/Johannesburg')::date as day,
++       submission_type, count(*) as recorded_enquiries
++from public.old_school_submissions
++where created_at >= now() - interval '30 days'
++group by 1,2 order by 1 desc,2;
++
++-- Notification status and review workload; no customer details in these totals.
++select notification_status, count(*) as records,
++       count(*) filter (where reviewed_at is null) as awaiting_review
++from public.old_school_submissions group by 1 order by 1;
++
++-- Optional (requires migration 002); counts are opt-in and rate-limited, not unique visitors.
++select day, event, hits from public.old_school_daily_interactions
++where day >= current_date - 30 order by day desc, event;
+diff --git a/supabase/migrations/202612100002_analytics.sql b/supabase/migrations/202612100002_analytics.sql
+new file mode 100644
+index 0000000..b396164
+--- /dev/null
++++ b/supabase/migrations/202612100002_analytics.sql
+@@ -0,0 +1,20 @@
++-- Optional analytics. Apply after 202612100001_submissions.sql.
++begin;
++create table public.old_school_daily_interactions (
++  day date not null,
++  event text not null check (event in ('pathway_card_click','subsidiary_click','course_platform_entry','whatsapp_cta_click')),
++  hits bigint not null check (hits > 0),
++  primary key (day, event)
++);
++alter table public.old_school_daily_interactions enable row level security;
++revoke all on public.old_school_daily_interactions from public, anon, authenticated;
++grant select, insert, update, delete on public.old_school_daily_interactions to service_role;
++create function public.old_school_count_interaction(p_event text)
++returns void language sql security invoker set search_path = '' as $$
++  insert into public.old_school_daily_interactions as i (day, event, hits)
++  values ((now() at time zone 'Africa/Johannesburg')::date, p_event, 1)
++  on conflict (day, event) do update set hits = i.hits + 1;
++$$;
++revoke all on function public.old_school_count_interaction(text) from public, anon, authenticated;
++grant execute on function public.old_school_count_interaction(text) to service_role;
++commit;
+diff --git a/supabase/tests/analytics_smoke.sql b/supabase/tests/analytics_smoke.sql
+new file mode 100644
+index 0000000..8549115
+--- /dev/null
++++ b/supabase/tests/analytics_smoke.sql
+@@ -0,0 +1,19 @@
++-- Owner-approved staging database only; transaction rolls back.
++begin;
++do $$
++declare n bigint; before_count bigint;
++begin
++  select coalesce((select hits from public.old_school_daily_interactions where day = (now() at time zone 'Africa/Johannesburg')::date and event = 'whatsapp_cta_click'),0) into before_count;
++  perform public.old_school_count_interaction('whatsapp_cta_click');
++  perform public.old_school_count_interaction('whatsapp_cta_click');
++  select hits into n from public.old_school_daily_interactions where day = (now() at time zone 'Africa/Johannesburg')::date and event = 'whatsapp_cta_click';
++  if n <> before_count + 2 then raise exception 'Aggregate counter test failed'; end if;
++  begin
++    perform public.old_school_count_interaction('not-allowlisted');
++    raise exception 'Invalid event was accepted';
++  exception when check_violation then null;
++  end;
++  if has_table_privilege('anon', 'public.old_school_daily_interactions', 'SELECT') then raise exception 'Anonymous analytics table access'; end if;
++  if has_function_privilege('authenticated', 'public.old_school_count_interaction(text)', 'EXECUTE') then raise exception 'Public RPC access'; end if;
++end $$;
++rollback;
+diff --git a/tests/launch-safeguards.test.ts b/tests/launch-safeguards.test.ts
+new file mode 100644
+index 0000000..94cab61
+--- /dev/null
++++ b/tests/launch-safeguards.test.ts
+@@ -0,0 +1,33 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { canIndexSite } from "../src/lib/indexing.ts";
++import { isSameOriginRequest } from "../src/lib/request-origin.ts";
++import { INTERACTION_EVENTS, parseInteraction } from "../src/lib/analytics-events.ts";
++
++test("indexing requires explicit production permission, and never applies to previews", () => {
++  assert.equal(canIndexSite({ NODE_ENV: "production" }), false);
++  assert.equal(canIndexSite({ NODE_ENV: "production", SITE_ALLOW_INDEXING: "true" }), true);
++  for (const environment of ["preview", "development"]) {
++    assert.equal(canIndexSite({ NODE_ENV: "production", SITE_ALLOW_INDEXING: "true", VERCEL_ENV: environment }), false);
++  }
++  assert.equal(canIndexSite({ NODE_ENV: "development", SITE_ALLOW_INDEXING: "true" }), false);
++});
++
++test("submission requests reject cross-origin and sibling-domain writes", () => {
++  const url = "https://www.old-school.co.za/api/submissions";
++  const req = (headers: Record<string, string>) => new Request(url, { method: "POST", headers });
++  assert.equal(isSameOriginRequest(req({ origin: "https://www.old-school.co.za", "sec-fetch-site": "same-origin" })), true);
++  assert.equal(isSameOriginRequest(req({ origin: "https://old-school.co.za", "sec-fetch-site": "same-site" })), false);
++  assert.equal(isSameOriginRequest(req({ origin: "https://other.example" })), false);
++  assert.equal(isSameOriginRequest(req({ "sec-fetch-site": "cross-site" })), false);
++  assert.equal(isSameOriginRequest(req({ origin: "null" })), false);
++  assert.equal(isSameOriginRequest(req({})), true);
++  assert.equal(isSameOriginRequest(req({}), true), false);
++});
++
++test("analytics accepts only allowlisted interaction names without extra properties", () => {
++  for (const event of INTERACTION_EVENTS) assert.equal(parseInteraction({ event }), event);
++  for (const invalid of [null, [], {}, { event: "general_enquiry_submit" }, { event: "whatsapp_cta_click", email: "test@example.invalid" }, { event: "whatsapp_cta_click", sourcePage: "/private" }, { event: 2 }]) {
++    assert.equal(parseInteraction(invalid), null);
++  }
++});

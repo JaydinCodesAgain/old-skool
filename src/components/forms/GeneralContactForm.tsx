@@ -77,6 +77,7 @@ export function GeneralContactForm() {
                 Full Name *
               </label>
               <input
+                aria-describedby={errors.fullName ? "contact-name-error" : undefined}
                 id="contact-name"
                 type="text"
                 autoComplete="name"
@@ -85,7 +86,7 @@ export function GeneralContactForm() {
                 className={inputBase}
                 {...register("fullName")}
               />
-              <FieldError message={errors.fullName?.message} />
+              <FieldError id="contact-name-error" message={errors.fullName?.message} />
             </div>
 
             <div>
@@ -109,6 +110,7 @@ export function GeneralContactForm() {
                 Email Address *
               </label>
               <input
+                aria-describedby={errors.email ? "contact-email-error" : undefined}
                 id="contact-email"
                 type="email"
                 autoComplete="email"
@@ -117,7 +119,7 @@ export function GeneralContactForm() {
                 className={inputBase}
                 {...register("email")}
               />
-              <FieldError message={errors.email?.message} />
+              <FieldError id="contact-email-error" message={errors.email?.message} />
             </div>
 
             <div>
@@ -125,6 +127,7 @@ export function GeneralContactForm() {
                 Phone / WhatsApp *
               </label>
               <input
+                aria-describedby={errors.phone ? "contact-phone-error" : undefined}
                 id="contact-phone"
                 type="tel"
                 autoComplete="tel"
@@ -133,7 +136,7 @@ export function GeneralContactForm() {
                 className={inputBase}
                 {...register("phone")}
               />
-              <FieldError message={errors.phone?.message} />
+              <FieldError id="contact-phone-error" message={errors.phone?.message} />
             </div>
           </div>
 
@@ -142,6 +145,8 @@ export function GeneralContactForm() {
               How Can We Help? *
             </label>
             <select
+                aria-describedby={errors.enquiryType ? "contact-topic-error" : undefined}
+                aria-invalid={Boolean(errors.enquiryType)}
               id="contact-topic"
               className={inputBase}
               {...register("enquiryType")}
@@ -162,7 +167,7 @@ export function GeneralContactForm() {
                 Corporate Partnership / CSI Sponsorship
               </option>
             </select>
-            <FieldError message={errors.enquiryType?.message} />
+            <FieldError id="contact-topic-error" message={errors.enquiryType?.message} />
           </div>
 
           <div>
@@ -170,6 +175,7 @@ export function GeneralContactForm() {
               Your Message *
             </label>
             <textarea
+                aria-describedby={errors.message ? "contact-message-error" : undefined}
               id="contact-message"
               rows={5}
               aria-invalid={Boolean(errors.message)}
@@ -177,12 +183,14 @@ export function GeneralContactForm() {
               className={inputBase}
               {...register("message")}
             />
-            <FieldError message={errors.message?.message} />
+            <FieldError id="contact-message-error" message={errors.message?.message} />
           </div>
 
           <div>
             <label className="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
               <input
+                aria-describedby={errors.popiaConsent ? "generalcontact-popiaConsent-error" : undefined}
+                id="generalcontact-popiaConsent"
                 type="checkbox"
                 aria-invalid={Boolean(errors.popiaConsent)}
                 className="mt-0.5 h-4 w-4 rounded border-border accent-brand-orange-cta"
@@ -199,7 +207,7 @@ export function GeneralContactForm() {
                 . *
               </span>
             </label>
-            <FieldError message={errors.popiaConsent?.message} />
+            <FieldError id="generalcontact-popiaConsent-error" message={errors.popiaConsent?.message} />
           </div>
 
           <input

@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "npm --prefix qa run smoke",
+    "test:lighthouse": "npm exec --prefix qa -- lhci autorun --config=lighthouserc.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.0.1",

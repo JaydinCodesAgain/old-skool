@@ -43,3 +43,10 @@ This document lists all business, legal, operational, and domain details that Ol
 - Confirm retention and deletion schedule, staff access, MFA, backups and notification exception monitoring. Assign a named owner for reviewing the restricted enquiry table; email notification is not the source of truth.
 - Approve the revised privacy notice and the consent verification process for minors.
 - Configure and verify separate staging and production projects, provider credentials and actual delivery before launch.
+
+## Phase 4 launch approvals
+
+- Approve canonical domain and explicitly approve search indexing only once the final site is live; leave previews noindex and access-protected.
+- Approve the optional analytics design and retention before enabling it. It is disabled by default. Operational enquiry counts remain separate from visitor analytics.
+- Approve staff monitoring of stored enquiries while xneelo access and Resend DNS verification are outstanding.
+- Complete staging tests, accessibility review, performance review, CI checks, and deployment approval before accepting real enquiries or learner information.

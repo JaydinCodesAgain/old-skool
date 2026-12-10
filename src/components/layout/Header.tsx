@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useScroll, useMotionValueEvent } from "motion/react";
+import { motion, useScroll, useMotionValueEvent } from "motion/react";
 import {
   Menu,
   X,
@@ -27,7 +27,7 @@ const MOBILE_PATHWAYS = [
     label: "Learners",
     detail: "Academy & R.E.A.C.H. (Gr 10+)",
     href: "/academy",
-    accent: "#FE5000",
+    accent: "#C43B00",
     icon: GraduationCap,
   },
   {
@@ -51,6 +51,8 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const { scrollY } = useScroll();
+  const headerRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     setIsScrolled(latest > 36);
@@ -60,12 +62,22 @@ export function Header() {
     setMobileOpen(false);
   }, [pathname]);
 
+  // This is a non-modal disclosure: native Tab order and page scrolling stay available.
   useEffect(() => {
     if (!mobileOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const desktop = window.matchMedia("(min-width: 80rem)");
+    const closeOnDesktop = () => { if (desktop.matches) setMobileOpen(false); };
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
+        setMobileOpen(false);
+      }
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    document.addEventListener("pointerdown", closeOutside);
+    closeOnDesktop();
     return () => {
-      document.body.style.overflow = prevOverflow;
+      desktop.removeEventListener("change", closeOnDesktop);
+      document.removeEventListener("pointerdown", closeOutside);
     };
   }, [mobileOpen]);
 
@@ -84,6 +96,10 @@ export function Header() {
 
   return (
     <header
+      ref={headerRef}
+      onBlur={(event) => {
+        if (mobileOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMobileOpen(false);
+      }}
       className={`sticky top-0 z-50 w-full transition-all duration-300 ${
         isScrolled
           ? "glass-parchment border-b border-brand-brown/15 shadow-[0_10px_34px_-16px_rgba(44,24,11,0.18)]"
@@ -92,11 +108,7 @@ export function Header() {
       onKeyDown={(event) => {
         if (event.key === "Escape" && mobileOpen) {
           setMobileOpen(false);
-          event.currentTarget
-            .querySelector<HTMLButtonElement>(
-              "[aria-controls='mobile-nav-drawer']"
-            )
-            ?.focus();
+          triggerRef.current?.focus();
         }
       }}
     >
@@ -174,9 +186,10 @@ export function Header() {
 
           <button
             type="button"
+            ref={triggerRef}
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-drawer"
+            aria-controls={mobileOpen ? "mobile-nav-drawer" : undefined}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brand-brown/20 bg-white text-ink shadow-xs transition-colors hover:border-brand-orange-cta hover:text-brand-orange-cta xl:hidden cursor-pointer"
           >
@@ -193,25 +206,10 @@ export function Header() {
       <ScrollProgressBar className="absolute right-0 bottom-0 left-0" />
 
       {/* Polished Mobile Menu Experience */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 top-20 z-40 bg-brand-brown-dark/55 backdrop-blur-xs xl:hidden"
-              aria-hidden="true"
-            />
-            <motion.div
+      {mobileOpen && (
+            <div
               id="mobile-nav-drawer"
-              initial={{ opacity: 0, y: -12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={SPRING_PHYSICS}
-              className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto border-b border-border bg-canvas px-4 pt-5 pb-7 shadow-2xl xl:hidden"
+              className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain border-b border-border bg-canvas px-4 pt-5 pb-7 shadow-2xl xl:hidden"
             >
               {/* Direct Audience Pathways */}
               <div>
@@ -341,10 +339,8 @@ export function Header() {
                   </a>
                 </div>
               </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+            </div>
+      )}
     </header>
   );
 }

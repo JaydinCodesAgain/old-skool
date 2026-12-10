@@ -49,7 +49,7 @@ export function CoursesHubClient() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 border border-border border-l-3 border-l-[#FE5000] bg-white px-3.5 py-1.5 text-xs font-bold tracking-[0.12em] text-brand-orange uppercase">
+              <div className="inline-flex items-center gap-2 border border-border border-l-3 border-l-[#FE5000] bg-white px-3.5 py-1.5 text-xs font-bold tracking-[0.12em] text-brand-orange-cta uppercase">
                 <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>Old School Course Platform Hub</span>
               </div>
@@ -157,7 +157,7 @@ export function CoursesHubClient() {
               {filteredCourses.length}
             </strong>{" "}
             practical modules in{" "}
-            <strong className="font-semibold text-brand-orange">
+            <strong className="font-semibold text-brand-orange-cta">
               {activeTrack}
             </strong>
           </span>
@@ -238,12 +238,12 @@ export function CoursesHubClient() {
                           setExpandedSyllabusId(isExpanded ? null : course.id)
                         }
                         aria-expanded={isExpanded}
-                        className="flex min-h-10 w-full items-center justify-between text-xs font-bold tracking-wider text-ink uppercase hover:text-brand-orange cursor-pointer"
+                        className="flex min-h-10 w-full items-center justify-between text-xs font-bold tracking-wider text-ink uppercase hover:text-brand-orange-cta cursor-pointer"
                       >
                         <span>Syllabus Preview &amp; Placement</span>
                         <ChevronDown
                           className={`h-4 w-4 transition-transform duration-200 ${
-                            isExpanded ? "rotate-180 text-brand-orange" : ""
+                            isExpanded ? "rotate-180 text-brand-orange-cta" : ""
                           }`}
                           strokeWidth={2}
                         />
@@ -312,7 +312,7 @@ export function CoursesHubClient() {
           <div className="border-t-4 border-brand-orange bg-brand-brown-dark p-7 text-brand-brown-soft sm:p-10">
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
               <div className="lg:col-span-8">
-                <p className="text-xs font-bold tracking-[0.14em] text-brand-orange uppercase">
+                <p className="text-xs font-bold tracking-[0.14em] text-brand-orange-cta uppercase">
                   How To Access &amp; Learner Support
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
@@ -340,7 +340,7 @@ export function CoursesHubClient() {
                       key={s.num}
                       className="border border-white/15 bg-white/5 p-4"
                     >
-                      <span className="text-sm font-bold text-brand-orange">
+                      <span className="text-sm font-bold text-brand-orange-cta">
                         {s.num}
                       </span>
                       <h3 className="mt-1 font-display text-base font-bold text-white">

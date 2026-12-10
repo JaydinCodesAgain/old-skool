@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Lenis from "lenis";
 import {
   MotionConfig,
   motion,
@@ -31,63 +30,9 @@ export const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
 
 export const VIEWPORT_ONCE = { once: true, amount: 0.15 } as const;
 
-function SmoothScrollController() {
-  const prefersReduced = useReducedMotion();
-
-  useEffect(() => {
-    if (prefersReduced || typeof window === "undefined") return;
-
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.35,
-    });
-
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-
-    const handleAnchorClick = (event: MouseEvent) => {
-      const target = (event.target as HTMLElement | null)?.closest("a");
-      if (!target) return;
-      const href = target.getAttribute("href");
-      if (!href) return;
-
-      const isPureHash = href.startsWith("#") && href.length > 1;
-      const isRootHash =
-        href.startsWith("/#") && window.location.pathname === "/";
-
-      if (!isPureHash && !isRootHash) return;
-
-      const hash = isRootHash ? href.slice(1) : href;
-      const destination = document.querySelector<HTMLElement>(hash);
-      if (!destination) return;
-
-      event.preventDefault();
-      lenis.scrollTo(destination, { offset: -96, duration: 1.25 });
-      window.history.pushState(null, "", hash);
-    };
-
-    document.addEventListener("click", handleAnchorClick);
-
-    return () => {
-      document.removeEventListener("click", handleAnchorClick);
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-    };
-  }, [prefersReduced]);
-
-  return null;
-}
-
 export function MotionProvider({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
-      <SmoothScrollController />
       {children}
     </MotionConfig>
   );
@@ -114,84 +59,20 @@ export function ScrollProgressBar({ className }: { className?: string }) {
   );
 }
 
-/**
- * Scroll-driven Phase-In / Phase-Out wrapper.
- * Gently phases in as a section enters the viewport, holds crisp 100% clarity
- * across the readable zone, and phases out gracefully as it scrolls past the top.
- */
+/** Readable static sections; keep existing props for route compatibility. */
 interface ScrollPhaseSectionProps {
   children: React.ReactNode;
   className?: string;
   id?: string;
   ariaLabelledBy?: string;
   disablePhaseOut?: boolean;
-  /** Skip transform on the wrapper so descendant position:sticky works cleanly */
   preserveSticky?: boolean;
 }
 
-export function ScrollPhaseSection({
-  children,
-  className,
-  id,
-  ariaLabelledBy,
-  disablePhaseOut = false,
-  preserveSticky = false,
-}: ScrollPhaseSectionProps) {
-  const ref = useRef<HTMLElement>(null);
-  const prefersReduced = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 135,
-    damping: 26,
-    mass: 0.35,
-  });
-
-  const opacity = useTransform(
-    smoothProgress,
-    disablePhaseOut ? [0, 0.14, 1] : [0, 0.12, 0.88, 1],
-    disablePhaseOut ? [0.22, 1, 1] : [0.22, 1, 1, 0.24]
-  );
-
-  const y = useTransform(
-    smoothProgress,
-    disablePhaseOut ? [0, 0.15, 1] : [0, 0.14, 0.86, 1],
-    disablePhaseOut ? [40, 0, 0] : [40, 0, 0, -26]
-  );
-
-  const scale = useTransform(
-    smoothProgress,
-    disablePhaseOut ? [0, 0.15, 1] : [0, 0.14, 0.86, 1],
-    disablePhaseOut ? [0.974, 1, 1] : [0.974, 1, 1, 0.978]
-  );
-
+export function ScrollPhaseSection({ children, className, id, ariaLabelledBy }: ScrollPhaseSectionProps) {
   return (
-    <section
-      ref={ref}
-      id={id}
-      aria-labelledby={ariaLabelledBy}
-      className={cn("relative", className)}
-    >
-      <motion.div
-        style={
-          prefersReduced
-            ? undefined
-            : preserveSticky
-              ? { opacity, willChange: "opacity" }
-              : {
-                  opacity,
-                  y,
-                  scale,
-                  willChange: "transform, opacity",
-                }
-        }
-      >
-        {children}
-      </motion.div>
+    <section id={id} aria-labelledby={ariaLabelledBy} className={cn("relative", className)}>
+      {children}
     </section>
   );
 }

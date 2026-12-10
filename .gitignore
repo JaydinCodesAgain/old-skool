@@ -41,3 +41,8 @@ dev.err
 next-env.d.ts
 
 !.env.example
+
+# Phase 4 local quality reports and isolated QA tool install
+/qa/node_modules/
+/qa-results/
+/.lighthouseci/

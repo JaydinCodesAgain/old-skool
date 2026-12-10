@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { canIndexSite } from "@/lib/indexing";
 import { SITE_CONFIG } from "@/data/site-config";
 import { MotionProvider } from "@/components/motion/MotionPrimitives";
 import { Header } from "@/components/layout/Header";
@@ -24,6 +25,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
+  robots: canIndexSite() ? { index: true, follow: true } : { index: false, follow: false },
   icons: { icon: "/logos/main-logo.png" },
   title: {
     default:
@@ -112,18 +114,17 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="en-ZA"
       suppressHydrationWarning
-      data-scroll-behavior="smooth"
       className={`${fraunces.variable} ${plusJakarta.variable}`}
     >
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       </head>
-      <body className="min-h-screen bg-[#F8F5F0] text-ink antialiased selection:bg-brand-orange selection:text-white">
+      <body className="min-h-screen bg-[#F8F5F0] text-ink antialiased selection:bg-brand-orange-cta selection:text-white">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-brand-brown-dark focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:outline-2 focus:outline-brand-orange"
@@ -132,7 +133,7 @@ export default function RootLayout({
         </a>
         <MotionProvider>
           <Header />
-          <main id="main-content" className="min-h-[calc(100svh-5rem)]">
+          <main id="main-content" tabIndex={-1} className="min-h-[calc(100svh-5rem)]">
             {children}
           </main>
           <Footer />

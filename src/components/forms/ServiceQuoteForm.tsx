@@ -144,6 +144,8 @@ export function ServiceQuoteForm({
                 Service Needed <span className="text-brand-orange-cta">*</span>
               </label>
               <select
+                aria-describedby={errors.subsidiary ? "quote-subsidiary-error" : undefined}
+                aria-invalid={Boolean(errors.subsidiary)}
                 id="quote-subsidiary"
                 className={inputBase}
                 {...register("subsidiary")}
@@ -161,7 +163,7 @@ export function ServiceQuoteForm({
                   Waste, eWaste &amp; Site Clearing (GCWR)
                 </option>
               </select>
-              <FieldError message={errors.subsidiary?.message} />
+              <FieldError id="quote-subsidiary-error" message={errors.subsidiary?.message} />
             </div>
           )}
 
@@ -172,6 +174,7 @@ export function ServiceQuoteForm({
                 Full Name <span className="text-brand-orange-cta">*</span>
               </label>
               <input
+                aria-describedby={errors.contactName ? "quote-name-error" : undefined}
                 id="quote-name"
                 type="text"
                 autoComplete="name"
@@ -180,7 +183,7 @@ export function ServiceQuoteForm({
                 className={inputBase}
                 {...register("contactName")}
               />
-              <FieldError message={errors.contactName?.message} />
+              <FieldError id="quote-name-error" message={errors.contactName?.message} />
             </div>
 
             <div>
@@ -188,6 +191,7 @@ export function ServiceQuoteForm({
                 Phone / WhatsApp <span className="text-brand-orange-cta">*</span>
               </label>
               <input
+                aria-describedby={errors.contactPhone ? "quote-phone-error" : undefined}
                 id="quote-phone"
                 type="tel"
                 autoComplete="tel"
@@ -196,7 +200,7 @@ export function ServiceQuoteForm({
                 className={inputBase}
                 {...register("contactPhone")}
               />
-              <FieldError message={errors.contactPhone?.message} />
+              <FieldError id="quote-phone-error" message={errors.contactPhone?.message} />
             </div>
           </div>
 
@@ -208,6 +212,7 @@ export function ServiceQuoteForm({
                 <span className="font-normal text-[#6B7280]">(optional)</span>
               </label>
               <input
+                aria-describedby={errors.contactEmail ? "quote-email-error" : undefined}
                 id="quote-email"
                 type="email"
                 autoComplete="email"
@@ -216,7 +221,7 @@ export function ServiceQuoteForm({
                 className={inputBase}
                 {...register("contactEmail")}
               />
-              <FieldError message={errors.contactEmail?.message} />
+              <FieldError id="quote-email-error" message={errors.contactEmail?.message} />
             </div>
 
             <div>
@@ -224,6 +229,7 @@ export function ServiceQuoteForm({
                 Location / Suburb <span className="text-brand-orange-cta">*</span>
               </label>
               <input
+                aria-describedby={errors.location ? "quote-location-error" : undefined}
                 id="quote-location"
                 type="text"
                 autoComplete="address-level2"
@@ -232,7 +238,7 @@ export function ServiceQuoteForm({
                 className={inputBase}
                 {...register("location")}
               />
-              <FieldError message={errors.location?.message} />
+              <FieldError id="quote-location-error" message={errors.location?.message} />
             </div>
           </div>
 
@@ -243,6 +249,8 @@ export function ServiceQuoteForm({
                 Property / Business Type <span className="text-brand-orange-cta">*</span>
               </label>
               <select
+                aria-describedby={errors.propertyType ? "quote-property-error" : undefined}
+                aria-invalid={Boolean(errors.propertyType)}
                 id="quote-property"
                 className={inputBase}
                 {...register("propertyType")}
@@ -251,7 +259,7 @@ export function ServiceQuoteForm({
                 <option value="Commercial / Office">Commercial / Office</option>
                 <option value="Estate / Complex">Estate / Complex</option>
               </select>
-              <FieldError message={errors.propertyType?.message} />
+              <FieldError id="quote-property-error" message={errors.propertyType?.message} />
             </div>
 
             <div>
@@ -260,11 +268,14 @@ export function ServiceQuoteForm({
                 <span className="font-normal text-[#6B7280]">(optional)</span>
               </label>
               <input
+                aria-describedby={errors.preferredDate ? "quote-date-error" : undefined}
+                aria-invalid={Boolean(errors.preferredDate)}
                 id="quote-date"
                 type="date"
                 className={inputBase}
                 {...register("preferredDate")}
               />
+              <FieldError id="quote-date-error" message={errors.preferredDate?.message} />
             </div>
           </div>
 
@@ -293,6 +304,8 @@ export function ServiceQuoteForm({
           <div>
             <label className="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
               <input
+                aria-describedby={errors.popiaConsent ? "servicequote-popiaConsent-error" : undefined}
+                id="servicequote-popiaConsent"
                 type="checkbox"
                 aria-invalid={Boolean(errors.popiaConsent)}
                 className="mt-0.5 h-4 w-4 rounded border-[#D8D1C6] accent-brand-orange-cta"
@@ -309,7 +322,7 @@ export function ServiceQuoteForm({
                 . *
               </span>
             </label>
-            <FieldError message={errors.popiaConsent?.message} />
+            <FieldError id="servicequote-popiaConsent-error" message={errors.popiaConsent?.message} />
           </div>
 
           <input

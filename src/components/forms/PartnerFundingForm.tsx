@@ -98,6 +98,7 @@ export function PartnerFundingForm({
                 Organisation / Business Name *
               </label>
               <input
+                aria-describedby={errors.organisationName ? "partner-org-error" : undefined}
                 id="partner-org"
                 type="text"
                 autoComplete="organization"
@@ -106,7 +107,7 @@ export function PartnerFundingForm({
                 className={inputBase}
                 {...register("organisationName")}
               />
-              <FieldError message={errors.organisationName?.message} />
+              <FieldError id="partner-org-error" message={errors.organisationName?.message} />
             </div>
 
             <div>
@@ -114,6 +115,7 @@ export function PartnerFundingForm({
                 Contact Person *
               </label>
               <input
+                aria-describedby={errors.contactPerson ? "partner-person-error" : undefined}
                 id="partner-person"
                 type="text"
                 autoComplete="name"
@@ -122,7 +124,7 @@ export function PartnerFundingForm({
                 className={inputBase}
                 {...register("contactPerson")}
               />
-              <FieldError message={errors.contactPerson?.message} />
+              <FieldError id="partner-person-error" message={errors.contactPerson?.message} />
             </div>
           </div>
 
@@ -132,6 +134,7 @@ export function PartnerFundingForm({
                 Business Email *
               </label>
               <input
+                aria-describedby={errors.contactEmail ? "partner-email-error" : undefined}
                 id="partner-email"
                 type="email"
                 autoComplete="email"
@@ -140,7 +143,7 @@ export function PartnerFundingForm({
                 className={inputBase}
                 {...register("contactEmail")}
               />
-              <FieldError message={errors.contactEmail?.message} />
+              <FieldError id="partner-email-error" message={errors.contactEmail?.message} />
             </div>
 
             <div>
@@ -148,6 +151,7 @@ export function PartnerFundingForm({
                 Phone / WhatsApp *
               </label>
               <input
+                aria-describedby={errors.contactPhone ? "partner-phone-error" : undefined}
                 id="partner-phone"
                 type="tel"
                 autoComplete="tel"
@@ -156,7 +160,7 @@ export function PartnerFundingForm({
                 className={inputBase}
                 {...register("contactPhone")}
               />
-              <FieldError message={errors.contactPhone?.message} />
+              <FieldError id="partner-phone-error" message={errors.contactPhone?.message} />
             </div>
           </div>
 
@@ -166,6 +170,7 @@ export function PartnerFundingForm({
                 Your Role / Title *
               </label>
               <input
+                aria-describedby={errors.role ? "partner-role-error" : undefined}
                 id="partner-role"
                 type="text"
                 autoComplete="organization-title"
@@ -174,7 +179,7 @@ export function PartnerFundingForm({
                 className={inputBase}
                 {...register("role")}
               />
-              <FieldError message={errors.role?.message} />
+              <FieldError id="partner-role-error" message={errors.role?.message} />
             </div>
 
             <div>
@@ -182,11 +187,14 @@ export function PartnerFundingForm({
                 Preferred Call Date (Optional)
               </label>
               <input
+                aria-describedby={errors.preferredCallDate ? "partner-date-error" : undefined}
+                aria-invalid={Boolean(errors.preferredCallDate)}
                 id="partner-date"
                 type="date"
                 className={inputBase}
                 {...register("preferredCallDate")}
               />
+              <FieldError id="partner-date-error" message={errors.preferredCallDate?.message} />
             </div>
           </div>
 
@@ -195,6 +203,8 @@ export function PartnerFundingForm({
               Engagement Model *
             </label>
             <select
+                aria-describedby={errors.partnershipModel ? "partner-model-error" : undefined}
+                aria-invalid={Boolean(errors.partnershipModel)}
               id="partner-model"
               className={inputBase}
               {...register("partnershipModel")}
@@ -209,7 +219,7 @@ export function PartnerFundingForm({
                 Co-Deliver Empowerment Programmes (Ecosystem)
               </option>
             </select>
-            <FieldError message={errors.partnershipModel?.message} />
+            <FieldError id="partner-model-error" message={errors.partnershipModel?.message} />
           </div>
 
           <div>
@@ -217,6 +227,7 @@ export function PartnerFundingForm({
               Brief / Goals *
             </label>
             <textarea
+                aria-describedby={errors.brief ? "partner-brief-error" : undefined}
               id="partner-brief"
               rows={3}
               aria-invalid={Boolean(errors.brief)}
@@ -224,12 +235,14 @@ export function PartnerFundingForm({
               className={inputBase}
               {...register("brief")}
             />
-            <FieldError message={errors.brief?.message} />
+            <FieldError id="partner-brief-error" message={errors.brief?.message} />
           </div>
 
           <div>
             <label className="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
               <input
+                aria-describedby={errors.popiaConsent ? "partnerfunding-popiaConsent-error" : undefined}
+                id="partnerfunding-popiaConsent"
                 type="checkbox"
                 aria-invalid={Boolean(errors.popiaConsent)}
                 className="mt-0.5 h-4 w-4 rounded border-border accent-brand-orange-cta"
@@ -246,7 +259,7 @@ export function PartnerFundingForm({
                 . *
               </span>
             </label>
-            <FieldError message={errors.popiaConsent?.message} />
+            <FieldError id="partnerfunding-popiaConsent-error" message={errors.popiaConsent?.message} />
           </div>
 
           <input
