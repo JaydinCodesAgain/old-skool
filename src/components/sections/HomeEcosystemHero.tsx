@@ -156,7 +156,7 @@ export function HomeEcosystemHero() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
                 href="#ecosystem"
-                className="btn-sheen btn-tactile inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[#FE5000] px-7 py-3 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(254,80,0,0.5)] transition-colors hover:bg-[#DC4400] sm:text-base"
+                className="btn-sheen btn-tactile inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[#C43B00] px-7 py-3 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(254,80,0,0.5)] transition-colors hover:bg-[#A83200] sm:text-base"
               >
                 <span>Explore What We Do</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2.2} />

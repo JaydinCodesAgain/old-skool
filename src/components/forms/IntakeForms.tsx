@@ -12,8 +12,6 @@ import {
   MessageCircle,
   Sparkles,
   ShieldCheck,
-  ImagePlus,
-  X,
 } from "lucide-react";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { trackEvent } from "@/lib/analytics";
@@ -22,6 +20,7 @@ import { SPRING_PHYSICS } from "@/components/motion/MotionPrimitives";
 import { z } from "zod";
 import {
   LEARNER_TRACK_OPTIONS,
+  contactPhoneSchema,
   learnerApplicationSchema,
   generalContactSchema,
   type LearnerFormData,
@@ -472,9 +471,9 @@ const quoteSchema = z.object({
   location: z.string().trim().min(2, "Please provide your Cape Town suburb/area."),
   propertyType: z.enum(["Residential Home", "Commercial / Office", "Estate / Complex"]),
   preferredDate: z.string().optional(),
-  scope: z.string().trim().min(10, "Tell us a quick sentence about the job scope."),
+  scope: z.string().trim().max(2000),
   contactName: z.string().trim().min(2, "Please enter your name."),
-  contactPhone: z.string().trim().min(9, "Please enter your phone or WhatsApp number."),
+  contactPhone: contactPhoneSchema,
   contactEmail: z
     .string()
     .trim()
@@ -509,15 +508,13 @@ export function ServiceQuoteForm({
   const [submitted, setSubmitted] = useState(false);
   const [referenceId, setReferenceId] = useState<string | undefined>();
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [photoFile, setPhotoFile] = useState<{ name: string; size: number } | null>(null);
-  const [photoError, setPhotoError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
     reset,
     watch,
-    setValue,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<LocalQuoteFormData>({
     resolver: zodResolver(quoteSchema),
@@ -526,22 +523,11 @@ export function ServiceQuoteForm({
       propertyType: "Residential Home",
       preferredDate: "",
       contactEmail: "",
-      scope:
-        selectedServices.length > 0
-          ? `Interested in: ${selectedServices.join(", ")}.`
-          : "",
+      scope: "",
       popiaConsent: undefined,
       website: "",
     },
   });
-
-  useEffect(() => {
-    if (selectedServices.length > 0) {
-      setValue("scope", `Interested in: ${selectedServices.join(", ")}.`, {
-        shouldValidate: false,
-      });
-    }
-  }, [selectedServices, setValue]);
 
   const watchedSubsidiary = watch("subsidiary");
   const watchedLocation = watch("location");
@@ -550,11 +536,15 @@ export function ServiceQuoteForm({
   const whatsappPrefill = `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(
     `Hi Charles, I'd like a quote for ${watchedSubsidiary}${
       watchedLocation ? ` in ${watchedLocation}` : ""
-    }.${watchedScope ? ` Scope: ${watchedScope}` : ""}`
+    }.${selectedServices.length ? ` Services: ${selectedServices.join(", ")}.` : ""}${watchedScope ? ` Scope: ${watchedScope}` : ""}`
   )}`;
 
   const onSubmit = async (data: LocalQuoteFormData) => {
     setSubmitError(null);
+    if (!selectedServices.length && data.scope.length < 8) {
+      setError("scope", { type: "manual", message: "Select a service or briefly describe the job." }, { shouldFocus: true });
+      return;
+    }
     const result = await submitToApi({
       type: "quote",
       fullName: data.contactName,
@@ -565,8 +555,7 @@ export function ServiceQuoteForm({
       suburb: data.location,
       preferredDate: data.preferredDate || "",
       notes: data.scope,
-      photoName: photoFile?.name,
-      photoSize: photoFile?.size,
+      selectedServices,
       popiaConsent: data.popiaConsent,
       website: data.website || "",
     });
@@ -592,18 +581,12 @@ export function ServiceQuoteForm({
       {submitted ? (
         <SuccessPanel
           key="success"
-          title="Quote Request Logged"
+          title="Quote Request Submitted"
           referenceId={referenceId}
-          whatsappHref={whatsappPrefill}
-          message={
-            photoFile
-              ? "Charles and our operations team have received your job details and will respond within 1 business day. If you would like to send site photos directly right now, tap WhatsApp below."
-              : "Charles and our operations team have received your job details and will respond within 1 business day with a clear, honest quote. Every job directly supports R.E.A.C.H. youth training."
-          }
+          whatsappHref={`https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(`Hi Charles, I would like to share site photos for quote ${referenceId ?? "request"}.`)}`}
+          message="Your request has been accepted for processing. To share site photographs, tap WhatsApp below and include your reference number."
           onReset={() => {
             reset();
-            setPhotoFile(null);
-            setPhotoError(null);
             setReferenceId(undefined);
             setSubmitted(false);
           }}
@@ -752,84 +735,23 @@ export function ServiceQuoteForm({
           {/* Row 4: Scope of Work */}
           <div>
             <label htmlFor="quote-scope" className={labelBase}>
-              Scope of Work <span className="text-[#C43B00]">*</span>
+              {selectedServices.length ? "Additional job details (optional)" : "Scope of Work *"}
             </label>
             <textarea
               id="quote-scope"
               rows={3}
               aria-invalid={Boolean(errors.scope)}
+              aria-describedby={errors.scope ? "quote-scope-error" : undefined}
               placeholder="Briefly describe what you need done (e.g. lawn & tree felling, 2-bedroom move, full garage clear-out)..."
               className={inputBase}
               {...register("scope")}
             />
-            <FieldError message={errors.scope?.message} />
+            <FieldError id="quote-scope-error" message={errors.scope?.message} />
           </div>
 
-          {/* Row 5: Clean Optional Photo Attachment */}
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-[#D8D1C6] bg-[#F7F3EC]/55 px-3.5 py-2.5">
-              <label
-                htmlFor="quote-photo"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-[#2C180B] cursor-pointer hover:text-[#C43B00]"
-              >
-                <ImagePlus className="h-4 w-4 text-[#653819]" strokeWidth={1.9} />
-                <span>
-                  {photoFile ? photoFile.name : "Attach a site photo"}
-                </span>
-                {!photoFile && (
-                  <span className="font-normal text-[#6B7280]">
-                    (optional, max 5MB)
-                  </span>
-                )}
-              </label>
-              <input
-                id="quote-photo"
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  setPhotoError(null);
-                  if (!file) {
-                    setPhotoFile(null);
-                    return;
-                  }
-                  if (!file.type.startsWith("image/")) {
-                    setPhotoError("Please select an image file (JPG, PNG, WebP).");
-                    setPhotoFile(null);
-                    return;
-                  }
-                  if (file.size > 5 * 1024 * 1024) {
-                    setPhotoError("Photo must be under 5MB.");
-                    setPhotoFile(null);
-                    return;
-                  }
-                  setPhotoFile({ name: file.name, size: file.size });
-                }}
-              />
-              {photoFile ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPhotoFile(null);
-                    setPhotoError(null);
-                  }}
-                  aria-label="Remove attached photo"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#653819] hover:text-[#C43B00] cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" />
-                  <span>Remove</span>
-                </button>
-              ) : (
-                <label
-                  htmlFor="quote-photo"
-                  className="rounded-md border border-[#D8D1C6] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1C1E21] hover:border-[#653819] cursor-pointer"
-                >
-                  Choose file
-                </label>
-              )}
-            </div>
-            {photoError && <FieldError message={photoError} />}
+          <div className="rounded-lg border border-dashed border-[#D8D1C6] bg-[#F7F3EC]/55 px-3.5 py-3 text-xs text-[#4B5563]">
+            <p className="font-semibold text-[#2C180B]">Have site photos?</p>
+            <p className="mt-1">Photos are not uploaded through this form. Submit your quote, then use WhatsApp to send them with your reference number.</p>
           </div>
 
           <div>
@@ -935,10 +857,7 @@ const partnerSchema = z.object({
   contactPerson: z.string().trim().min(2, "Please enter your full name."),
   role: z.string().trim().min(2, "Please share your role or title."),
   contactEmail: z.string().trim().email("Please enter a valid business email address."),
-  contactPhone: z
-    .string()
-    .trim()
-    .min(9, "Please enter a valid South African phone or WhatsApp number."),
+  contactPhone: contactPhoneSchema,
   partnershipModel: z.enum([
     "Hire IT & Business Solutions / Flexible Funding",
     "Sponsor & Fund R.E.A.C.H. Learners (CSI / B-BBEE)",

@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { submissionSchema } from "@/lib/validation";
 import { SITE_CONFIG } from "@/data/site-config";
 import type { z } from "zod";
+import { createSubmissionReference, postSubmission, readSubmissionBody, SubmissionBodyError } from "@/lib/submission-http";
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_REQUESTS_PER_WINDOW = 10;
+const MAX_LOCAL_RATE_LIMIT_KEYS = 10_000;
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 
 function getClientIp(req: NextRequest): string {
@@ -18,8 +20,15 @@ function getClientIp(req: NextRequest): string {
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
   const entry = rateLimitMap.get(ip);
+  // Bound memory use. This is still instance-local, not a distributed limiter.
+  if (!entry && rateLimitMap.size >= MAX_LOCAL_RATE_LIMIT_KEYS) {
+    for (const [key, value] of rateLimitMap) {
+      if (now >= value.resetAt) rateLimitMap.delete(key);
+    }
+    if (rateLimitMap.size >= MAX_LOCAL_RATE_LIMIT_KEYS) return true;
+  }
 
-  if (!entry || now > entry.resetAt) {
+  if (!entry || now >= entry.resetAt) {
     rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
     return false;
   }
@@ -52,7 +61,7 @@ function formatEmailText(referenceId: string, data: SubmissionPayload): string {
       `Suburb / Area: ${data.suburb}`,
       `Property Type: ${data.propertyType || "Not specified"}`,
       `Preferred Date: ${data.preferredDate || "Flexible"}`,
-      `Supporting Photo Reference: ${data.photoName ? `${data.photoName} (${Math.round((data.photoSize || 0) / 1024)} KB)` : "None attached"}`,
+      `Selected Services: ${data.selectedServices.join(", ") || "Not specified"}`,
       "",
       "Scope of Work:",
       data.notes,
@@ -127,8 +136,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json().catch(() => null);
-    if (!body || typeof body !== "object") {
+    const body = await readSubmissionBody(req);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
       return NextResponse.json(
         { ok: false, error: "Invalid request payload." },
         { status: 400 }
@@ -136,7 +145,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Honeypot check: silently accept to avoid tipping off bots
-    if (typeof body.website === "string" && body.website.trim().length > 0) {
+    if ("website" in body && typeof body.website === "string" && body.website.trim().length > 0) {
       return NextResponse.json({ ok: true, id: "filtered" }, { status: 200 });
     }
 
@@ -153,7 +162,7 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
-    const referenceId = `OS-${Date.now().toString(36).toUpperCase()}`;
+    const referenceId = createSubmissionReference();
 
     // Optional Resend email delivery
     const resendApiKey = process.env.RESEND_API_KEY;
@@ -171,7 +180,7 @@ export async function POST(req: NextRequest) {
 
       const replyTo = getReplyTo(data);
 
-      const res = await fetch("https://api.resend.com/emails", {
+      const res = await postSubmission("https://api.resend.com/emails", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${resendApiKey}`,
@@ -189,7 +198,7 @@ export async function POST(req: NextRequest) {
       });
 
       if (!res.ok) {
-        console.error("Resend delivery failed:", await res.text());
+        console.error("Resend delivery failed:", res.status, referenceId);
         return NextResponse.json(
           {
             ok: false,
@@ -210,7 +219,7 @@ export async function POST(req: NextRequest) {
     // Optional generic webhook delivery
     const webhookUrl = process.env.SUBMISSION_WEBHOOK_URL;
     if (webhookUrl) {
-      const res = await fetch(webhookUrl, {
+      const res = await postSubmission(webhookUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -221,7 +230,7 @@ export async function POST(req: NextRequest) {
       });
 
       if (!res.ok) {
-        console.error("Webhook delivery failed:", res.status);
+        console.error("Webhook delivery failed:", res.status, referenceId);
         return NextResponse.json(
           {
             ok: false,
@@ -239,22 +248,21 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Fallback when neither RESEND_API_KEY nor SUBMISSION_WEBHOOK_URL is configured
-    console.info(`[Submission ${referenceId}]`, {
-      type: data.type,
-      receivedAt: new Date().toISOString(),
-    });
-
-    return NextResponse.json({
-      ok: true,
-      id: referenceId,
-      delivery: "logged",
-    });
-  } catch (error) {
-    console.error("Submission handler error:", error);
+    // Do not acknowledge an enquiry that has neither been stored nor accepted by a provider.
+    console.error("Submission delivery is not configured.");
     return NextResponse.json(
-      { ok: false, error: "An unexpected error occurred. Please try again." },
-      { status: 500 }
+      { ok: false, error: "Online submissions are temporarily unavailable. Please contact us via WhatsApp or phone." },
+      { status: 503 }
+    );
+  } catch (error) {
+    if (error instanceof SubmissionBodyError) {
+      return NextResponse.json({ ok: false, error: error.message }, { status: error.status });
+    }
+    // Do not log raw provider errors or submission bodies (may contain personal information).
+    console.error("Submission handler failed.", error instanceof Error ? error.name : "UnknownError");
+    return NextResponse.json(
+      { ok: false, error: "We could not confirm your submission. Please contact us via WhatsApp or phone before retrying." },
+      { status: 503 }
     );
   }
 }

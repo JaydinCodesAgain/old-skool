@@ -393,7 +393,7 @@ export function SubsidiariesLandingClient({
       >
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
           <div
-            role="tablist"
+            role="group"
             aria-label="Old School Operating Divisions"
             className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
           >
@@ -405,8 +405,7 @@ export function SubsidiariesLandingClient({
                 <button
                   key={sub.id}
                   type="button"
-                  role="tab"
-                  aria-selected={isActive}
+                  aria-pressed={isActive}
                   onClick={() => selectDivision(sub.id, "services_tab_bar")}
                   className={`group flex items-center gap-3.5 rounded-xl border px-4 py-3.5 text-left transition-all duration-200 cursor-pointer ${
                     isActive
@@ -453,7 +452,6 @@ export function SubsidiariesLandingClient({
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
               transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
-              role="tabpanel"
               className="space-y-8"
             >
               {/* Active Division Summary Card — Clean Copy + Prominent Brand Logo Showcase (No Duplicate Photo) */}
@@ -850,6 +848,7 @@ export function SubsidiariesLandingClient({
                     <button
                       key={`quote-tab-${sub.id}`}
                       type="button"
+                      aria-pressed={isActive}
                       onClick={() => selectDivision(sub.id, "quote_form_tabs")}
                       className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                         isActive

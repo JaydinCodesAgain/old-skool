@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default async function SubsidiariesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ pillar?: string; division?: string }>;
+  searchParams: Promise<{ pillar?: string | string[]; division?: string | string[] }>;
 }) {
   const params = await searchParams;
   const initialPillar = resolveSubsidiaryPillar(params.pillar ?? params.division);
