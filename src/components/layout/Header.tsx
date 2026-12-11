@@ -100,10 +100,10 @@ export function Header() {
       onBlur={(event) => {
         if (mobileOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMobileOpen(false);
       }}
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+      className={`sticky top-0 z-50 w-full motion-safe:transition-all motion-safe:duration-300 ${
         isScrolled
           ? "glass-parchment border-b border-brand-brown/15 shadow-[0_10px_34px_-16px_rgba(44,24,11,0.18)]"
-          : "border-b border-border/80 bg-canvas/95 backdrop-blur-md"
+          : "border-b border-brand-brown/12 bg-[#FCF9F4]/95 backdrop-blur-md"
       } text-ink`}
       onKeyDown={(event) => {
         if (event.key === "Escape" && mobileOpen) {
@@ -113,23 +113,25 @@ export function Header() {
       }}
     >
       <div
-        className={`mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 transition-all duration-300 sm:px-6 lg:px-8 ${
-          isScrolled ? "h-[80px] lg:h-[86px]" : "h-[94px] sm:h-[100px] lg:h-[106px]"
+        className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 motion-safe:transition-all motion-safe:duration-300 sm:gap-4 sm:px-6 lg:px-8 ${
+          isScrolled
+            ? "h-[68px] sm:h-[74px] lg:h-[78px]"
+            : "h-[78px] sm:h-[88px] lg:h-[98px]"
         }`}
       >
-        {/* Official Old School Logo — generous padding above & below so text never collides with edges or progress bar */}
+        {/* Official Old School Logo — unobstructed on warm alabaster for crisp prominence without excess bar height */}
         <Link
           href="/"
           onClick={() => setMobileOpen(false)}
-          className="group flex shrink-0 items-center rounded-xl bg-white/92 px-3 py-1.5 shadow-[0_2px_10px_-4px_rgba(44,24,11,0.14)] ring-1 ring-brand-brown/12 transition-all duration-300 hover:bg-white hover:ring-brand-orange/35 focus-visible:rounded-xl"
+          className="group flex shrink-0 items-center rounded-lg py-1 pr-2 motion-safe:transition-opacity motion-safe:duration-200 hover:opacity-90 focus-visible:rounded-lg"
           aria-label="Old School — A business development company — Home"
         >
           <BrandLogo
             variant="main"
-            className={`w-auto shrink-0 transition-all duration-300 ${
+            className={`w-auto shrink-0 motion-safe:transition-all motion-safe:duration-300 ${
               isScrolled
-                ? "h-[54px] sm:h-[58px] lg:h-[62px]"
-                : "h-[66px] sm:h-[72px] lg:h-[78px]"
+                ? "h-[54px] sm:h-[60px] lg:h-[64px]"
+                : "h-[66px] sm:h-[74px] lg:h-[84px]"
             }`}
             imgClassName="h-full w-auto shrink-0"
             priority

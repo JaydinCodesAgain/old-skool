@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { BrandLogo } from "@/components/ui/BrandLogo";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Mail, MessageCircle, Phone } from "lucide-react";
 import { SITE_CONFIG } from "@/data/site-config";
@@ -97,21 +97,80 @@ export function HomeShowcaseClient() {
 
   return (
     <div className="bg-canvas text-ink">
-      <section aria-labelledby="home-hero-heading" className="paper-grain relative border-b border-brand-brown/20 bg-canvas">
-        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:px-8 lg:py-20">
-          <div>
-            <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.12em] text-brand-brown"><span aria-hidden="true" className="h-0.5 w-7 bg-brand-orange" />Cape Town · Old School Business Development</p>
-            <h1 id="home-hero-heading" className="mt-5 font-display text-[2.65rem] font-extrabold leading-[1.04] text-ink sm:text-5xl lg:text-[3.75rem]">Building businesses. <span className="block font-semibold italic text-brand-brown">Developing people.</span></h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">We help entrepreneurs grow, deliver practical local services and create opportunities for people in our communities. Traditional values with modern creative thinking.</p>
+      {/* Temporary licensed hero image: Desola Lanre-Ologun / NESA by Makers via Unsplash (Unsplash License, https://unsplash.com/photos/IgUR1iX0mqM).
+          Illustrative collaboration photography only — replace with approved Old School photography when available. */}
+      <section
+        aria-labelledby="home-hero-heading"
+        className="relative isolate overflow-hidden border-b border-brand-brown-dark bg-brand-brown-dark text-white"
+      >
+        <Image
+          src="/images/home-hero-collaboration.jpg"
+          alt=""
+          aria-hidden="true"
+          fill
+          priority
+          sizes="100vw"
+          quality={82}
+          className="object-cover object-[72%_24%] sm:object-[68%_28%] lg:object-[66%_28%]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[#1B110A]/74 lg:bg-[#1B110A]/26"
+        />
+        <div
+          aria-hidden="true"
+          className="hidden lg:block absolute inset-0 bg-[linear-gradient(90deg,rgba(24,14,8,0.9)_0%,rgba(24,14,8,0.78)_44%,rgba(24,14,8,0.28)_78%,rgba(24,14,8,0.12)_100%)]"
+        />
+
+        <div className="relative mx-auto flex min-h-[440px] max-w-6xl items-center px-5 py-12 sm:min-h-[490px] sm:px-6 sm:py-16 lg:min-h-[540px] lg:px-8 lg:py-20">
+          <div className="max-w-xl lg:max-w-[36rem]">
+            <p className="flex items-center gap-3 text-xs font-bold tracking-[0.14em] text-[#F9C6A3] uppercase">
+              <span aria-hidden="true" className="h-0.5 w-7 shrink-0 bg-brand-orange" />
+              <span>Cape Town · Old School Business Development</span>
+            </p>
+            <h1
+              id="home-hero-heading"
+              className="mt-4 font-display text-[2.45rem] leading-[1.05] font-extrabold text-white sm:text-5xl lg:text-[3.65rem]"
+            >
+              Building businesses.{" "}
+              <span className="mt-1 block font-semibold italic text-[#F3D8BE]">
+                Developing people.
+              </span>
+            </h1>
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-[#F2ECE3] sm:text-lg">
+              We help entrepreneurs grow, deliver practical local services and create opportunities for people in our communities. Traditional values with modern creative thinking.
+            </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/business-development" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-green px-6 py-3 text-sm font-bold text-white hover:bg-[#005238]">Grow your business <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
-              <Link href="/subsidiaries" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-brand-brown/40 px-6 py-3 text-sm font-bold text-brand-brown hover:bg-white">Explore local services</Link>
+              <Link
+                href="/business-development"
+                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-green px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#005238] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <span>Grow your business</span>
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/subsidiaries"
+                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-full border border-white/75 bg-[#1B110A]/55 px-6 py-3 text-sm font-bold text-white hover:bg-white hover:text-brand-brown-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <span>Explore local services</span>
+              </Link>
             </div>
-          </div>
-          <div className="relative overflow-hidden rounded-3xl border border-brand-brown/20 bg-brand-brown-dark p-5 text-canvas shadow-lg sm:p-8">
-            <div className="rounded-2xl border border-border bg-[#FFFCF7] px-6 py-7 text-center sm:px-10 sm:py-10"><BrandLogo variant="main" priority className="mx-auto max-w-full" imgClassName="h-auto max-h-52 w-auto" /></div>
-            <p className="mt-6 text-center font-display text-xl italic leading-relaxed">Good old-fashioned values.<br />A modern way of doing business.</p>
-            <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 border-t border-white/20 pt-5 text-xs font-bold tracking-wide text-[#FFB085]"><span>Honesty</span><span>Hard work</span><span>Integrity</span></div>
+
+            <div className="mt-8 flex flex-col gap-2 border-t border-white/20 pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+              <p className="font-display text-sm italic text-[#F3D8BE] sm:text-base">
+                Good old-fashioned values. A modern way of doing business.
+              </p>
+              <ul
+                aria-label="Core principles"
+                className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold tracking-wide text-[#F9C6A3]"
+              >
+                <li>Honesty</li>
+                <li aria-hidden="true" className="text-white/40">·</li>
+                <li>Hard work</li>
+                <li aria-hidden="true" className="text-white/40">·</li>
+                <li>Integrity</li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
@@ -215,9 +274,27 @@ export function HomeShowcaseClient() {
       </section>
 
       <section aria-labelledby="home-founder-heading" className="border-b border-brand-brown/15 bg-canvas">
-        <div className="mx-auto grid max-w-6xl gap-6 px-5 py-12 sm:px-6 lg:grid-cols-[1fr_1.5fr] lg:items-center lg:px-8">
-          <div className="rounded-2xl bg-brand-brown-dark p-6 text-canvas"><p className="text-xs font-bold uppercase tracking-widest text-[#FFB085]">Meet the founder</p><p className="mt-4 font-display text-3xl font-bold">{SITE_CONFIG.contact.founderName}</p><p className="mt-2 text-sm">{SITE_CONFIG.contact.founderTitle}</p></div>
-          <div><h2 id="home-founder-heading" className="font-display text-3xl font-bold text-brand-brown">Good business begins with people.</h2><p className="mt-3 leading-relaxed text-muted">Old School believes that honesty, hard work and integrity are the foundations of lasting business relationships. Get to know the values behind our work.</p><Link href="/about" className={`mt-3 inline-flex min-h-11 items-center gap-2 font-bold text-brand-green underline underline-offset-4 ${LINK_FOCUS}`}>Discover our story <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></div>
+        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-11 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:px-8">
+          <div className="max-w-2xl border-l-2 border-brand-orange-cta pl-5">
+            <p className="text-xs font-bold tracking-[0.14em] text-brand-brown uppercase">
+              Led by {SITE_CONFIG.contact.founderName}
+            </p>
+            <h2 id="home-founder-heading" className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
+              Good business begins with people.
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-muted sm:text-base">
+              Old School believes that honesty, hard work and integrity are the foundations of lasting business relationships.
+            </p>
+          </div>
+          <div className="shrink-0">
+            <Link
+              href="/about"
+              className={`inline-flex min-h-12 items-center gap-2 rounded-full border border-brand-brown/35 bg-white px-6 py-3 text-sm font-bold text-brand-brown transition-colors hover:border-brand-brown hover:bg-brand-brown-soft ${LINK_FOCUS}`}
+            >
+              <span>Meet Charles &amp; read our story</span>
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
 
